@@ -6,7 +6,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  MANTLE_APIS,
   isMantleRegion,
   judgeMantle,
   mantleEndpointOf,
@@ -166,15 +165,5 @@ describe("AC-003 モデル × 起点リージョンの判定", () => {
   it("mantle データそのものが無くても落ちない (AC-007)", () => {
     expect(judgeMantle(null, "anything", "ap-northeast-1")).toBeNull();
     expect(judgeMantle({}, "anything", "ap-northeast-1")).toBeNull();
-  });
-});
-
-describe("AC-005 bedrock-mantle が提供する API", () => {
-  it("OpenAI Responses / Chat Completions と Anthropic Messages の 3 本", () => {
-    expect(MANTLE_APIS).toEqual([
-      "OpenAI Responses",
-      "OpenAI Chat Completions",
-      "Anthropic Messages",
-    ]);
   });
 });

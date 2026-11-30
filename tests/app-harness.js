@@ -113,14 +113,13 @@ export function columnKeys(table = document.querySelector("#models-table table")
   return [...table.querySelectorAll("thead th[data-key]")].map((th) => th.dataset.key);
 }
 
-/** 行 (tr かモデル ID) の、列 key のセル。列が無ければ、ある列を挙げて失敗する。 */
+/** 行 (tr かモデル ID) の、列 key のセル (td[data-key])。列が無ければ、ある列を挙げて失敗する。 */
 export function cellOf(rowOrId, key) {
   const tr = typeof rowOrId === "string" ? rowFor(rowOrId) : rowOrId;
   if (!tr) throw new Error(`行がありません: ${rowOrId}`);
-  const keys = columnKeys(tr.closest("table"));
-  const index = keys.indexOf(key);
-  if (index < 0) throw new Error(`列 "${key}" がありません (ある列: ${keys.join(", ")})`);
-  return tr.children[index];
+  const cell = [...tr.children].find((td) => td.dataset.key === key);
+  if (!cell) throw new Error(`列 "${key}" がありません (ある列: ${columnKeys(tr.closest("table")).join(", ")})`);
+  return cell;
 }
 
 /** 列 key のヘッダセル。 */

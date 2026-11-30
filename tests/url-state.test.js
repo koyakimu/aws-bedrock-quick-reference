@@ -222,6 +222,13 @@ describe("SHARE-001 AC-010 limit のカスタム集合", () => {
     expect(parseState(`?${query}`, vocab).state).toEqual(before);
   });
 
+  it("正規化していないカスタムの値を渡されても、コードを昇順・重複なしにして書く (FILTER-001 AC-016)", () => {
+    expect(serializeState({ limit: "custom:us-east-1+ap-northeast-1+us-east-1" })).toBe(
+      "limit=custom%3Aap-northeast-1%2Bus-east-1",
+    );
+    expect(serializeState({ limit: "custom:" })).toBe("limit=custom");
+  });
+
   it("region-notes.json に無いコードだけを落として報告する (AC-008 と同じ扱い)", () => {
     const { state, ignored } = parseState(
       "?limit=custom:ap-northeast-1%2Bxx-nowhere-9%2Bzz-void-1",

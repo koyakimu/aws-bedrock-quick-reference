@@ -6,7 +6,8 @@ import {
   judgeGeo,
   judgeGlobal,
   regionStatus,
-  deniedRegions,
+  isFetchedStatus,
+  unfetchedRegions,
   selectableRegions,
   endpointOf,
   buildViewModel,
@@ -22,6 +23,8 @@ import {
   TOKYO,
   DENIED_REGION,
   EMPTY_REGION,
+  withAllFetched,
+  withRegionEntry,
 } from "./fixtures/bedrock-fixture.js";
 
 const R = "ap-northeast-1";
@@ -96,12 +99,21 @@ describe("AC-004 judgeGeo", () => {
     for (const entry of geo) expect(entry.destinations).toEqual(["a-region-1", "z-region-9"]);
   });
 
-  it("同じモデルに複数のプロファイルがあれば全て並べ、profileId の昇順にする", () => {
+  it("同じモデルに複数のプロファイルがあれば全て並べ、推論先が同数なら接頭辞の昇順にする", () => {
     const geo = judgeGeo(profiles, "m.target", R);
     expect(geo.map((entry) => entry.profileId)).toEqual(
       [...geo.map((entry) => entry.profileId)].sort(),
     );
     expect(geo).toHaveLength(OBSERVED_PREFIXES.length);
+  });
+
+  // 詳細パネル (DETAIL-001 AC-018) と同じ狭い順。東京起点の jp. (2 件) と apac. (8 件) なら jp → apac。
+  it("推論先の件数が少ないプロファイルを先に並べる (詳細パネルと同じ狭い順)", () => {
+    const mixed = {
+      "apac.m.target": { prefix: "apac", modelId: "m.target", sources: { [R]: ["a", "b", "c"] } },
+      "jp.m.target": { prefix: "jp", modelId: "m.target", sources: { [R]: ["a", "b"] } },
+    };
+    expect(judgeGeo(mixed, "m.target", R).map((entry) => entry.prefix)).toEqual(["jp", "apac"]);
   });
 
   it("global 接頭辞は Geo に混ぜない", () => {
@@ -319,6 +331,17 @@ describe("formatPrice", () => {
     expect(formatPrice(null)).toBeNull();
     expect(formatPrice(undefined)).toBeNull();
   });
+
+  it("有効数字 3 桁に丸めて $1 に届く値は小数 2 桁にする", () => {
+    expect(formatPrice(0.9995)).toBe("1.00");
+    expect(formatPrice(0.99949)).toBe("0.999");
+  });
+
+  it("小さな値も指数表記にせず小数で書く", () => {
+    expect(formatPrice(1e-7)).toBe("0.0000001");
+    expect(formatPrice(1.234e-9)).toBe("0.00000000123");
+    expect(formatPrice(0.00999999)).toBe("0.01");
+  });
 });
 
 describe("fetch-log の読み取り", () => {
@@ -339,8 +362,25 @@ describe("fetch-log の読み取り", () => {
     expect(regionStatus(fetchLog, "sa-east-1").status).toBe("unknown");
   });
 
-  it("denied のリージョン一覧を昇順で返す", () => {
-    expect(deniedRegions(fetchLog)).toEqual([DENIED_REGION]);
+  it("取得済みとみなすのは status が ok のときだけ", () => {
+    expect(isFetchedStatus("ok")).toBe(true);
+    for (const status of ["denied", "partial", "unknown", null, undefined]) {
+      expect(isFetchedStatus(status), String(status)).toBe(false);
+    }
+  });
+
+  it("未取得のリージョン一覧は選べるリージョン全件のうち ok 以外を昇順で返す", () => {
+    const all = withAllFetched(fetchLog);
+    expect(unfetchedRegions(all, regionNotes)).toEqual([]);
+    const log = withRegionEntry(
+      withRegionEntry(withRegionEntry(all, DENIED_REGION, { status: "denied", cause: "scp-deny" }), TOKYO, {
+        status: "partial",
+        cause: "timeout",
+      }),
+      EMPTY_REGION,
+      null,
+    );
+    expect(unfetchedRegions(log, regionNotes)).toEqual([TOKYO, EMPTY_REGION, DENIED_REGION].sort());
   });
 });
 
@@ -361,9 +401,10 @@ describe("buildViewModel", () => {
   const { models, profiles, fetchLog } = buildSnapshot();
   const base = { models, profiles, fetchLog, regionNotes };
 
-  it("東京では 5 行を provider → modelId 順で返す", () => {
+  // 並びは表が orderRows で決める (TABLE-001 AC-014) ので、ここでは集合だけを見る。
+  it("東京では 5 行を返す", () => {
     const view = buildViewModel({ ...base, region: TOKYO });
-    expect(view.rows.map((row) => row.modelId)).toEqual([
+    expect(view.rows.map((row) => row.modelId).sort()).toEqual([
       "amazon.nova-lite-v1:0",
       "amazon.titan-embed-text-v1:2:8k",
       "anthropic.claude-sonnet-4-5-20250929-v1:0",
@@ -401,6 +442,26 @@ describe("buildViewModel", () => {
     expect(JSON.stringify(view)).not.toContain("AccessDenied");
   });
 
+  // AC-009: partial (モデルかプロファイルの片方だけ取れた) も未取得。取れた分の行は出さない。
+  it("partial のリージョンは models.json に行があっても 0 行で、未取得の一覧に入る", () => {
+    const log = withRegionEntry(fetchLog, TOKYO, { status: "partial", cause: "timeout", models: 5, profiles: 0 });
+    const view = buildViewModel({ ...base, fetchLog: log, region: TOKYO });
+    expect(view.status).toBe("partial");
+    expect(isFetchedStatus(view.status)).toBe(false);
+    expect(view.rows).toEqual([]);
+    expect(view.unfetchedRegions).toContain(TOKYO);
+  });
+
+  // AC-009: fetch-log に記録が無いリージョンも未取得。
+  it("fetch-log に記録が無いリージョンは 0 行で、未取得の一覧に入る", () => {
+    const log = withRegionEntry(fetchLog, TOKYO, null);
+    const view = buildViewModel({ ...base, fetchLog: log, region: TOKYO });
+    expect(view.status).toBe("unknown");
+    expect(isFetchedStatus(view.status)).toBe(false);
+    expect(view.rows).toEqual([]);
+    expect(view.unfetchedRegions).toContain(TOKYO);
+  });
+
   // AC-010: ok かつ 0 件は「提供なし」。cause は無い。
   it("ok かつモデル 0 件のリージョンは 0 行だが status は ok", () => {
     const view = buildViewModel({ ...base, region: EMPTY_REGION });
@@ -413,7 +474,14 @@ describe("buildViewModel", () => {
     const view = buildViewModel({ ...base, region: TOKYO });
     expect(view.generatedAt).toBe("2026-09-14T08:10:00Z");
     expect(view.accountKind).toBe("sandbox");
-    expect(view.deniedRegions).toEqual([DENIED_REGION]);
+    // 素の fixture は 4 リージョンしか記録を持たないので、記録の無いリージョンも未取得に入る。
+    expect(view.unfetchedRegions).toContain(DENIED_REGION);
+    expect(view.unfetchedRegions).not.toContain(TOKYO);
+    expect(view.unfetchedRegions).toEqual(
+      Object.keys(regionNotes)
+        .filter((code) => code !== "_source" && fetchLog.regions[code]?.status !== "ok")
+        .sort(),
+    );
   });
 
   it("overrides.json の備考を行に載せる", () => {

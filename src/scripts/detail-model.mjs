@@ -4,7 +4,6 @@
 // DOM も i18n も知らない。表示名が要るものは lang と regionNotes を受け取って組み立てる。
 
 import {
-  GLOBAL_PREFIX,
   endpointOf,
   judgeGeo,
   judgeGlobal,
@@ -86,35 +85,9 @@ export function globalExtrasMissing(modelId, { prices, region } = {}) {
   return ["globalBatch", "globalCacheRead", "globalCacheWrite"].every((kind) => entry[kind] == null);
 }
 
-/**
- * Geo のプロファイルを**狭い順**に並べる (AC-018)。
- * `sources[R]` の件数の昇順、同数なら接頭辞の昇順。
- * 引数は judgeGeo が返す配列でも、profiles.json のオブジェクトそのものでもよい。
- */
-export function sortGeoProfiles(profiles, region) {
-  const list = Array.isArray(profiles)
-    ? [...profiles]
-    : Object.entries(profiles ?? {})
-        .filter(
-          ([, profile]) =>
-            typeof profile?.prefix === "string" &&
-            profile.prefix.length > 0 &&
-            profile.prefix !== GLOBAL_PREFIX &&
-            Array.isArray(profile?.sources?.[region]),
-        )
-        .map(([profileId, profile]) => ({
-          profileId,
-          prefix: profile.prefix,
-          destinations: [...profile.sources[region]].sort(),
-        }));
-  const count = (entry) => (entry.destinations ?? entry.sources?.[region] ?? []).length;
-  return list.sort(
-    (a, b) =>
-      count(a) - count(b) ||
-      String(a.prefix).localeCompare(String(b.prefix)) ||
-      String(a.profileId).localeCompare(String(b.profileId)),
-  );
-}
+// Geo のプロファイルの狭い順 (AC-018)。表と同じ並びにするため bedrock-view-model.mjs に置き、
+// judgeGeo がこの順で返す。この名前での export は既存の呼び出し元のために残す。
+export { sortGeoProfiles } from "./bedrock-view-model.mjs";
 
 /**
  * 3 レーン分の「常に見える 1 行の要約」の材料 (AC-014)。
@@ -124,7 +97,8 @@ export function buildLaneSummaries(
   modelId,
   { models, profiles, region, regionNotes, lang = "ja" } = {},
 ) {
-  const geoProfiles = sortGeoProfiles(judgeGeo(profiles, modelId, region), region);
+  // judgeGeo は狭い順 (sortGeoProfiles) で返す (AC-018)。
+  const geoProfiles = judgeGeo(profiles, modelId, region);
   const globalProfile = judgeGlobal(profiles, modelId, region);
 
   // Geo の国内 N / 国外 M は「そのレーンの全プロファイルの推論先の和集合」(AC-014)。
@@ -257,15 +231,14 @@ function mantleModelIdOf({ features, mantle, modelId }) {
  * 見出し行の項目 3 (MANTLE-001 AC-005) の判定。タブ・表・絞り込みと同じ接続先ごとの判定
  * (endpointAvailability、D-021) から決める。mantle.json だけで決めると、モデルカードの地域の表を
  * 見るタブと食い違う (タブはどれも Mantle 不可なのに見出しが ID を出す、またはその逆)。
- * どのレーンにも判定材料が無いときだけ mantle.json の判定 (無ければ null) に戻す。
+ * どのレーンにも判定材料が無いときは null (判定材料なし)。mantle.json にモデルがあれば
+ * endpointAvailability が In-Region に必ず true / false を入れるので、そのときはここに来ない。
  */
 function mantleHeader({ endpoints, features, mantle, modelId, region }) {
+  const verdicts = LANE_ORDER.map((lane) => endpoints[lane].mantle);
+  if (verdicts.every((verdict) => verdict == null)) return null;
   const fallback = judgeMantle(mantle, modelId, region);
   const mantleModelId = mantleModelIdOf({ features, mantle, modelId });
-  const verdicts = LANE_ORDER.map((lane) => endpoints[lane].mantle);
-  if (verdicts.every((verdict) => verdict == null)) {
-    return fallback ? { ...fallback, mantleModelId } : null;
-  }
   const available = verdicts.some((verdict) => verdict === true);
   // 「このモデルは Mantle で提供されていない」と言えるのは、モデルカードに bedrock-mantle の行が無いとき。
   // モデルカードが無いモデルは mantle.json の記載に従う。

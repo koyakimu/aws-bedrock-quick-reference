@@ -9,6 +9,9 @@ import {
   TOKYO,
   DENIED_REGION,
   EMPTY_REGION,
+  EXTRA_PROFILES,
+  CLAUDE_45,
+  withRegionEntry,
 } from "./fixtures/bedrock-fixture.js";
 import { cellOf, columnKeys, headerOf } from "./app-harness.js";
 
@@ -196,6 +199,12 @@ describe("AC-006 列構成と 1 行の中身", () => {
     expect(jp.querySelector(".geo-outside-count")).toBeNull();
   });
 
+  it("Geo のプロファイルが複数あれば、詳細パネルと同じ狭い順 (jp → apac) でブロックが並ぶ (AC-004)", () => {
+    mount({ mountOverrides: { profiles: { ...snapshot.profiles, ...EXTRA_PROFILES } } });
+    const cell = cellOf(rowFor(CLAUDE_45), "geo");
+    expect([...cell.querySelectorAll(".geo-entry")].map((entry) => entry.dataset.prefix)).toEqual(["jp", "apac"]);
+  });
+
   it("英語では地名と区切りと件数が英語になる (AC-004)", () => {
     const view = mount();
     setLang("en");
@@ -368,6 +377,27 @@ describe("AC-009 denied リージョンを選んだとき", () => {
     view.setRegion(TOKYO);
     expect(document.getElementById("denied-banner").hidden).toBe(true);
     expect(bodyRows()).toHaveLength(5);
+  });
+});
+
+// --- AC-009 partial / 記録なしも未取得 (issue #28) ---
+describe("AC-009 status が ok 以外のリージョンはすべて未取得", () => {
+  it.each([
+    ["partial", { status: "partial", cause: "timeout", models: 5, profiles: 0 }],
+    ["fetch-log に記録なし", null],
+  ])("%s の起点は未取得のバナー・選択肢の印・脚注の一覧がそろい、「提供なし」は出さない", (_label, entry) => {
+    const fetchLog = withRegionEntry(snapshot.fetchLog, TOKYO, entry);
+    mount({ mountOverrides: { fetchLog } });
+    expect(select().value).toBe(TOKYO);
+    expect(document.getElementById("denied-banner").hidden).toBe(false);
+    expect(document.getElementById("empty-state").hidden).toBe(true);
+    expect(bodyRows()).toHaveLength(0);
+    const option = [...select().options].find((o) => o.value === TOKYO);
+    expect(option.textContent).toContain("（未取得）");
+    expect(option.classList.contains("denied")).toBe(true);
+    expect(document.querySelector("#footnote .footnote-denied").textContent).toContain(TOKYO);
+    // 分類 (cause) は画面に出さない (D-008)
+    expect(document.body.textContent).not.toContain("timeout");
   });
 });
 

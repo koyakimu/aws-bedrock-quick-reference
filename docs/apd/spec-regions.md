@@ -1,7 +1,7 @@
 ---
 spec_id: "REGIONS-001"
 context: "regions"
-version: 1
+version: 2
 issue_ref: null
 title: "画面ビューの切り替えとモデル × 全リージョンの行列"
 decision_refs:
@@ -56,7 +56,7 @@ decision_refs:
   | ● | `availability[X]` が `ON_DEMAND` を含む | 直接提供（On-Demand） |
   | ○ | `availability[X]` にキーはあるが `ON_DEMAND` を含まない（`INFERENCE_PROFILE` のみ / `PROVISIONED` のみ / `[]`） | 推論プロファイル経由のみ。`[]` のときだけ「提供あり・推論タイプの指定なし」 |
   | — | `status` が `ok` で、`availability` に X のキーが無い | 提供なし |
-  | 空欄 | `status` が `ok` 以外（`denied` / `partial`） | 未取得 |
+  | 空欄 | `status` が `ok` 以外（`denied` / `partial`、または `fetch-log.json` に X の記録が無い） | 未取得 |
 
   - 空欄のセルには**取得できなかった理由（`cause`）を出さない**（D-008）。ツールチップも「未取得」だけにする
   - `PROVISIONED` を省略して「提供なし」に倒してはいけない（DETAIL-001 v7 AC-002 の要件をここが引き継ぐ）
@@ -67,9 +67,10 @@ decision_refs:
 - **Then**: 「● 直接提供（On-Demand） / ○ 推論プロファイル経由のみ / — 提供なし / 空欄 未取得」の 1 行が、それぞれ表中と同じ色で出る
 
 ### AC-007 (空欄の列についての注記)
-- **Given**: `fetch-log.json` に `status` が `ok` 以外のリージョンが N 件ある
+- **Given**: 列になるリージョン（`region-notes.json` の全件）のうち、`status` が `ok` 以外のもの（`fetch-log.json` に記録が無いものを含む）が N 件ある
 - **When**: 凡例の下を見る
 - **Then**: 「空欄の N リージョンは、データ取得に使ったアカウントで取得できていない。提供の有無は不明。」という淡色の注記が出る。N が 0 のときは注記を出さない。**理由（`cause`）・アカウント・権限・オプトインに触れる文言は出さない**（D-008、TABLE-001 AC-009 と同じ方針）
+- **And**（v2）: N は空欄の列の数と常に一致する。未取得の条件は TABLE-001 AC-009 と同じ「`status` が `ok` 以外」で、表の未取得のバナー・脚注の一覧と同じリージョンを指す
 
 ### AC-008 (現在の起点リージョンの列を示す)
 - **Given**: 「起点から」ビューの起点リージョンが `ap-northeast-1`
@@ -157,7 +158,7 @@ decision_refs:
 | AC-004 | unit + integration (vitest, jsdom) | `buildMatrixColumns(regionNotes)` が全 33 件を返しグループの並びが jp → apac → eu → us → au → 残り昇順 → other になること、未知の `geo` でコードが見出しになることを検証。描画側で `colspan` の合計が列数に一致することを検証 |
 | AC-005 | unit (vitest) | `matrixCellState(availability, status)` を 6 ケース（`ON_DEMAND` 含む / `INFERENCE_PROFILE` のみ / `PROVISIONED` のみ / `[]` / キー無し + ok / `denied`）で検証。`cause` が返り値に含まれないことも検証 |
 | AC-006 | integration (jsdom, vitest) | 凡例の 4 項目の文字列とクラス名を検証 |
-| AC-007 | integration (jsdom, vitest) | denied 2 件の fixture で注記の件数が 2 になること、0 件で注記が出ないこと、`cause` の文言が現れないことを検証 |
+| AC-007 | unit + integration (vitest, jsdom) | denied 2 件の fixture で注記の件数が 2 になること、0 件で注記が出ないこと、`cause` の文言が現れないことを検証。`partial` と記録なしのリージョンが空欄の列になり、注記の件数が空欄の列数と一致することを合成の fetch-log で検証 |
 | AC-008 | integration (jsdom, vitest) | 起点の列ヘッダにだけ「起点」タグと `is-origin` が付き、起点の切り替えで移ることを検証 |
 | AC-009 | integration (jsdom, vitest) | チップが `geo` の実値から生成されること、`jp` 選択で列数が 2 になり「すべて」で戻ること、URL が変わらないことを検証 |
 | AC-010 | integration (jsdom, vitest) | 提供元で行が減り、`q` / `callable` / `limit` のコントロールが行列ビューに無いことを検証 |
@@ -188,4 +189,5 @@ decision_refs:
 
 ## 変更履歴
 
+- **version 2** (2026-11-30): 未取得の母数を `fetch-log.json` の行から `region-notes.json` の全リージョンに改め、`fetch-log.json` に記録の無いリージョンも空欄・注記の件数に数えると定めた（AC-005 / AC-007 を改訂）。理由: 記録の無いリージョンは空欄の列になるのに注記の件数に入らず、注記の N が空欄の列数より少なくなっていたため（issue #28）。未取得の条件は TABLE-001 v14 AC-009 と同じにした
 - **version 1** (2026-09-15): 初版。ヘッダ直下の 2 ビュー（起点から / リージョン）と、モデル × 全リージョンの行列を定めた。行列は DETAIL-001 v7 の「提供状況」節（AC-002 / AC-003 / AC-004 / AC-007 / AC-008）が持っていた事実を引き継ぐ（D-013）。理由: 1 モデルずつ行を開かないと読めなかった横断の提供状況を、1 枚で読めるようにするため

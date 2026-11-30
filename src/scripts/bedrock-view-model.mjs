@@ -2,7 +2,7 @@
 // DOM も i18n も知らない。入力は data/*.json をそのまま渡す形にしてある。
 
 import { endpointAvailability, inferenceMismatches, modelDocsUrl } from "./feature-model.mjs";
-import { isMantleRegion, judgeMantle, mantleEndpointOf } from "./mantle-model.mjs";
+import { isMantleRegion, mantleEndpointOf } from "./mantle-model.mjs";
 
 // Global の接頭辞 (D-003)。これ以外の接頭辞はすべて地理圏 (Geo) として扱う (D-012)。
 // 接頭辞の閉じた一覧はコードにもデータにも持たない (DATA-001 AC-013)。
@@ -34,9 +34,10 @@ function servesRegion(profile, region) {
 
 // Geo: 接頭辞が global 以外のプロファイルのうち modelId が一致し sources[R] を持つ全件 (D-012)。
 // 接頭辞の固定リストを持たないので、新しい地理圏 (ca. / in. など) も自動的に拾う。
-// destination は昇順、プロファイルが複数あれば profileId の昇順で並べる (AC-004)。
+// destination は昇順、プロファイルが複数あれば sortGeoProfiles の狭い順で並べる
+// (AC-004。表と詳細パネルで同じ並びにする。DETAIL-001 AC-018)。
 export function judgeGeo(profiles, modelId, region) {
-  return Object.entries(profiles ?? {})
+  const list = Object.entries(profiles ?? {})
     .filter(
       ([, profile]) =>
         typeof profile?.prefix === "string" &&
@@ -49,8 +50,23 @@ export function judgeGeo(profiles, modelId, region) {
       profileId,
       prefix: profile.prefix,
       destinations: [...profile.sources[region]].sort(),
-    }))
-    .sort((a, b) => a.profileId.localeCompare(b.profileId));
+    }));
+  return sortGeoProfiles(list);
+}
+
+/**
+ * Geo のプロファイルを**狭い順**に並べる (DETAIL-001 AC-018)。
+ * 推論先 (destinations) の件数の昇順、同数なら接頭辞の昇順、それも同じならプロファイル ID の昇順。
+ * 引数は judgeGeo が返す形の配列。元の配列は変えない。
+ */
+export function sortGeoProfiles(profiles) {
+  const count = (entry) => (entry.destinations ?? []).length;
+  return [...(profiles ?? [])].sort(
+    (a, b) =>
+      count(a) - count(b) ||
+      String(a.prefix).localeCompare(String(b.prefix)) ||
+      String(a.profileId).localeCompare(String(b.profileId)),
+  );
 }
 
 // Global: 接頭辞 global のみ。destination は API から取れず sources[R] は ["*"] なので、
@@ -67,8 +83,9 @@ export function judgeGlobal(profiles, modelId, region) {
 }
 
 // リージョンの表示名は region-notes.json の ja / en が正 (I18N-001 AC-005)。
-// 辞書ではなくデータなので、この純関数群から直接引いてよい。
-function localName(regionNotes, code, lang) {
+// 辞書ではなくデータなので、この純関数群から直接引いてよい。名前が無ければコードを返す。
+// region-names.js の regionName もこれを使う。
+export function regionDisplayName(regionNotes, code, lang) {
   const name = regionNotes?.[code]?.[lang];
   return typeof name === "string" && name.length > 0 ? name : code;
 }
@@ -92,7 +109,7 @@ export function geoPlaces(destinations, { region, regionNotes, lang = "ja" } = {
       const country = regionNotes?.[code]?.country ?? null;
       return {
         code,
-        name: localName(regionNotes, code, lang),
+        name: regionDisplayName(regionNotes, code, lang),
         isSource: code === region,
         outside: sourceCountry != null && country !== sourceCountry,
       };
@@ -113,13 +130,15 @@ export function outsideCount(places) {
 // --- 行の並び (TABLE-001 AC-014 / D-011) ----------------------------------
 
 /**
- * 行を プロバイダ → モデル名 の 2 段で並べる純関数 (TABLE-001 AC-014)。
+ * 行の並び順を決める純関数 (TABLE-001 AC-014)。
  * table-engine.js の sortRows (列ヘッダでの並べ替え) とは別物なので orderRows と呼ぶ。
  *
  *  - `pinned` (既定): PINNED_PROVIDERS を先頭に固定し、残りをプロバイダ名の昇順
  *  - `alpha`: 全プロバイダを名前の昇順。固定は無い
+ *  - `newest`: Bedrock での提供開始日 (releasedAt) の新しい順。日付が分からない行は末尾。
+ *    同じ日付・日付不明の行どうしは `alpha` と同じ並び
  *
- * どちらの値でも同じプロバイダの中はモデル名の昇順。行を落としたり増やしたりはしない。
+ * どの値でも、ほかの条件が同じならプロバイダ → モデル名 の昇順。行を落としたり増やしたりはしない。
  * REGIONS-001 の行列も同じ関数で並べる (REGIONS-001 AC-003)。
  */
 export function orderRows(rows, { sort = DEFAULT_SORT, lang = "ja" } = {}) {
@@ -186,14 +205,19 @@ export function comparisonPrices(prices, modelId, region, globalAvailable = true
 
 /**
  * 単価の表示 (TABLE-001 v7 AC-013)。
- * $1 以上は小数 2 桁、$1 未満は有効数字 3 桁。値が無ければ null。
+ * $1 以上は小数 2 桁、$1 未満は有効数字 3 桁 (末尾の 0 は落とす)。値が無ければ null。
+ * 有効数字 3 桁に丸めて $1 に届く値 (0.9995) は $1 以上と同じ小数 2 桁にし、
+ * 小さな値も指数表記にせず小数で書く。
  */
 export function formatPrice(value) {
   if (typeof value !== "number" || !Number.isFinite(value)) return null;
   if (value === 0) return "0";
   if (Math.abs(value) >= 1) return value.toFixed(2);
+  // 有効数字 3 桁に丸めたときの桁 (toExponential の指数は丸めの繰り上がりも反映する)。
+  const exponent = Number(value.toExponential(2).split("e")[1]);
+  if (exponent >= 0) return Number(value.toPrecision(3)).toFixed(2);
   return value
-    .toPrecision(3)
+    .toFixed(Math.min(2 - exponent, 100))
     .replace(/(\.\d*?)0+$/, "$1")
     .replace(/\.$/, "");
 }
@@ -211,20 +235,27 @@ export function regionStatus(fetchLog, region) {
   };
 }
 
-// 取得できなかったリージョンのコード一覧 (脚注用、昇順)。
-export function deniedRegions(fetchLog) {
-  return Object.entries(fetchLog?.regions ?? {})
-    .filter(([, entry]) => entry?.status === "denied")
-    .map(([code]) => code)
-    .sort();
-}
-
 // 起点リージョンとして選べるコード。region-notes.json のキー全件 (D-004)。
 // `_source` はメタデータなので除く。
 export function selectableRegions(regionNotes) {
   return Object.keys(regionNotes ?? {})
     .filter((key) => key !== "_source")
     .sort();
+}
+
+// 取得済みとみなすのは fetch-log の status が ok のときだけ (TABLE-001 AC-009 / D-003)。
+// denied・partial・記録なし (unknown) はどれも「未取得」として表示する。
+// 画面のどこで未取得を判断するときも、この述語だけを使う。
+export function isFetchedStatus(status) {
+  return status === "ok";
+}
+
+// 未取得のリージョンのコード一覧 (脚注用、昇順)。母数は選べるリージョン全件なので、
+// fetch-log に記録が無いリージョンも数える (REGIONS-001 AC-007 と同じ母数)。
+export function unfetchedRegions(fetchLog, regionNotes) {
+  return selectableRegions(regionNotes).filter(
+    (code) => !isFetchedStatus(regionStatus(fetchLog, code).status),
+  );
 }
 
 export function endpointOf(regionNotes, region) {
@@ -251,7 +282,6 @@ function modelsVisibleFrom(models, region) {
 export function buildRow({ modelId, model, profiles, region, overrides, mantle = null, prices, features = {} }) {
   const geo = judgeGeo(profiles, modelId, region);
   const globalProfile = judgeGlobal(profiles, modelId, region);
-  const price = priceFor(prices, modelId, region);
   const comparison = comparisonPrices(prices, modelId, region, Boolean(globalProfile));
   // 推論先の限定が付くと Global は使えないので、Global を除いた比較価格も持っておく (PRICE-001 AC-020)。
   const limitedComparison = globalProfile ? comparisonPrices(prices, modelId, region, false) : comparison;
@@ -259,8 +289,6 @@ export function buildRow({ modelId, model, profiles, region, overrides, mantle =
   return {
     // In-Region / Geo / Global を bedrock-runtime / bedrock-mantle ごとに (表のセルの下段に出す)。
     endpoints: endpointAvailability({ features, mantle, modelId, region, row: { inRegion, geo, global: globalProfile } }),
-    // MANTLE-001 AC-003。判定材料が無ければ null (画面では「—」)。
-    mantle: judgeMantle(mantle, modelId, region),
     modelId,
     // 起点リージョン。Geo セルが「起点の国の外か」を判断するのに使う (AC-004)。
     sourceRegion: region,
@@ -275,8 +303,7 @@ export function buildRow({ modelId, model, profiles, region, overrides, mantle =
     inRegion,
     geo,
     global: globalProfile,
-    // 一覧は先頭に表示する比較価格で並べ替える。詳細は起点の価格を使う。
-    price,
+    // 一覧は先頭に表示する比較価格で並べ替える (詳細パネルは prices から起点の価格を引き直す)。
     comparisonPrices: comparison,
     limitedComparisonPrices: limitedComparison,
     // D-018: 価格未収録のときに案内する docs (モデルカード、無ければ料金ページ)。
@@ -298,9 +325,9 @@ export function buildRow({ modelId, model, profiles, region, overrides, mantle =
 
 /**
  * 画面 1 枚ぶんのビューモデル。
- * status が "denied" のとき rows は必ず 0 行 (AC-009)。cause はデータモデルに残るが
- * 画面には出さない (D-008)。
- * status が "ok" で rows が 0 行なら「提供なし」(AC-010)。
+ * status が ok 以外 (denied / partial / 記録なし) のとき rows は必ず 0 行で、
+ * 画面は「未取得」になる (AC-009)。cause はデータモデルに残るが画面には出さない (D-008)。
+ * status が ok で rows が 0 行なら「提供なし」(AC-010)。
  */
 export function buildViewModel({
   models,
@@ -314,21 +341,12 @@ export function buildViewModel({
   region,
 }) {
   const fetch = regionStatus(fetchLog, region);
-  const rows =
-    fetch.status === "ok"
-      ? modelsVisibleFrom(models, region)
-          .map(([modelId, model]) =>
-            buildRow({ modelId, model, profiles, region, overrides, mantle, prices, features }),
-          )
-          // 一覧は プロバイダ → モデル名 の昇順 (TABLE-001 v2 AC-006)。
-          // 同名のモデルが複数あるときだけモデル ID で決着させる。
-          .sort(
-            (a, b) =>
-              a.provider.localeCompare(b.provider) ||
-              a.name.localeCompare(b.name) ||
-              a.modelId.localeCompare(b.modelId),
-          )
-      : [];
+  // 行の並びはここでは決めない。表は描画のたびに orderRows で並べる (TABLE-001 AC-014)。
+  const rows = isFetchedStatus(fetch.status)
+    ? modelsVisibleFrom(models, region).map(([modelId, model]) =>
+        buildRow({ modelId, model, profiles, region, overrides, mantle, prices, features }),
+      )
+    : [];
 
   return {
     region,
@@ -342,7 +360,7 @@ export function buildViewModel({
     rows,
     generatedAt: fetchLog?.generatedAt ?? null,
     accountKind: fetchLog?.accountKind ?? null,
-    deniedRegions: deniedRegions(fetchLog),
+    unfetchedRegions: unfetchedRegions(fetchLog, regionNotes),
     // 価格の脚注 (PRICE-001 AC-009)。
     priceGeneratedAt: prices?.generatedAt ?? null,
     pricePublicationDate: prices?.publicationDate ?? null,

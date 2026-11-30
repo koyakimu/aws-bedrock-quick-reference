@@ -1,7 +1,7 @@
 ---
 spec_id: "TABLE-001"
 context: "table"
-version: 12
+version: 15
 issue_ref: null
 title: "起点リージョン選択とメイン比較表"
 decision_refs:
@@ -43,7 +43,7 @@ decision_refs:
 ### AC-004 (Geo 判定と推論先の地名表示)
 - **Given**: 起点リージョン R について、`profiles.json` に **`global` 以外の接頭辞**で `modelId` が M、かつ `sources` に R を持つプロファイル P がある
 - **When**: 表を描画する
-- **Then**: Geo 列に、プロファイル P ごとに 1 ブロックが出る。ブロックの見出しは P の接頭辞から導いた**地理圏の平易な名前**（`jp` = 日本国内 / `apac` = アジア太平洋 / `us` = 米国 / `eu` = EU / `au` = オーストラリア / `ca` = カナダ / `in` = インド）。**接頭辞の固定リストは持たず、`global` 以外はすべて地理圏として扱う**（D-012）。辞書にラベルが無い接頭辞は接頭辞そのものを見出しに出す。本文は `sources[R]` の destination リージョンを `region-notes.json` の `ja` / `en` の**地名**で「 ・ 」（en: `, `）で連ねたもの。同じ M に対し複数の Geo プロファイルがあれば全てのブロックを並べる。該当が無ければ「不可」
+- **Then**: Geo 列に、プロファイル P ごとに 1 ブロックが出る。ブロックの見出しは P の接頭辞から導いた**地理圏の平易な名前**（`jp` = 日本国内 / `apac` = アジア太平洋 / `us` = 米国 / `eu` = EU / `au` = オーストラリア / `ca` = カナダ / `in` = インド）。**接頭辞の固定リストは持たず、`global` 以外はすべて地理圏として扱う**（D-012）。辞書にラベルが無い接頭辞は接頭辞そのものを見出しに出す。本文は `sources[R]` の destination リージョンを `region-notes.json` の `ja` / `en` の**地名**で「 ・ 」（en: `, `）で連ねたもの。同じ M に対し複数の Geo プロファイルがあれば全てのブロックを並べる（v15: 並びは推論先の件数が少ない順、同数なら接頭辞の昇順。DETAIL-001 AC-018 の詳細パネルと同じ）。該当が無ければ「不可」
   - **リージョンコードはセルに出さない**（コードと表示名の併記は DETAIL-001 の詳細パネルで見る）。判定の根拠は `data-region` / `data-profile-id` の data 属性として残す
   - **プロファイル ID はセルに出さない**（DETAIL-001 の詳細パネルで見る）
   - 並びは **起点リージョン → 起点と同じ国（`region-notes.json` の `country`）→ それ以外** の順で、各段の中は表示名の昇順（その言語の照合順）
@@ -79,18 +79,19 @@ decision_refs:
 ### AC-008 (脚注)
 - **Given**: ページを開く
 - **When**: 表の下を見る
-- **Then**: `fetch-log.json` の `generatedAt`（取得日時）、`accountKind`、「未取得のリージョン」の見出しの下に `status` が `denied` のリージョンの一覧（取得できなかった理由は書かない）、および出典 docs（ListFoundationModels / ListInferenceProfiles / geographic cross-region inference / global cross-region inference / Bedrock エンドポイント）へのリンクが表示される
+- **Then**: `fetch-log.json` の `generatedAt`（取得日時）、`accountKind`、「未取得のリージョン」の見出しの下に、起点として選べるリージョン（`region-notes.json` の全件）のうち `status` が `ok` 以外のもの（`denied` / `partial` / `fetch-log.json` に記録なし）の一覧（取得できなかった理由は書かない）、および出典 docs（ListFoundationModels / ListInferenceProfiles / geographic cross-region inference / global cross-region inference / Bedrock エンドポイント）へのリンクが表示される
 - **And**: 価格データがあるときは、**価格の取得日**（`prices.json` の `generatedAt`）と**価格表の発行日**（`publicationDate`）、および AWS Price List Bulk API へのリンクが同じ脚注に出る（PRICE-001 AC-009）
 - **And**: 機能表のデータがあるときは、**機能表の取得日**（`features.json` の `generatedAt`）と出典（公式 docs のモデルカード）へのリンクが同じ脚注に出る（FEATURE-001 AC-012）
 
 ### AC-009 (Error Case: 未取得のリージョンを選んだとき)
-- **Given**: `fetch-log.json.regions["us-east-1"].status` が `"denied"` の状態で、起点リージョンに `us-east-1` を選ぶ
+- **Given**: `fetch-log.json.regions["us-east-1"].status` が `"ok"` 以外（`"denied"` / `"partial"`、または `fetch-log.json` に `us-east-1` の記録が無い）の状態で、起点リージョンに `us-east-1` を選ぶ
 - **When**: 表を描画する
 - **Then**: 表の上にバナーが出て、見出し「このリージョンのデータはまだ取得できていません」と本文「提供がないという意味ではありません。取得済みのリージョンを選ぶと表を表示できます。」の 2 文だけが表示される。**取得できなかった理由（`cause`）も、アカウント・権限・オプトインに触れる文言も表示しない**（D-008。`cause` はメンテナ向けの情報で `fetch-log.json` にのみ残る）。表は 0 行になり、「提供なし」とは異なる見た目（バナー付きの空状態）になる。空の表を無言で出してはいけない
 - **And**: 起点リージョンのセレクタでは、未取得のリージョンも選べるまま、選択肢のラベルに「（未取得）」の接尾辞が付く
+- **And**（v14）: `partial`（モデル一覧と推論プロファイルの片方だけ取れた）も `denied` と同じく未取得として扱い、取れた分の行は出さない。In-Region / Geo / Global の片方の材料が欠けた行は、判定が「不可」に倒れて誤読されるため。バナー・選択肢の接尾辞・脚注の一覧（AC-008）・REGIONS-001 の行列の空欄と注記（REGIONS-001 AC-005 / AC-007）は、すべて「`status` が `ok` 以外」という同じ条件で決まる
 
 ### AC-010 (Error Case: 取得済みだがモデルが 0 件)
-- **Given**: `fetch-log.json.regions[R].status` が `"ok"` で `models` が 0
+- **Given**: `fetch-log.json.regions[R].status` が `"ok"` で `models` が 0（`ok` 以外は AC-009 の未取得で、「提供なし」にはしない）
 - **When**: そのリージョンを選ぶ
 - **Then**: 「このリージョンでは提供なし」と表示される。AC-009 の「未取得」バナーは出ない
 
@@ -119,15 +120,16 @@ decision_refs:
 ### AC-014 (行の並び順と、切り替えられる並べ替え)
 - **Given**: 起点リージョンが選択されている
 - **When**: 表を描画する
-- **Then**: 行の並びは **プロバイダ → モデル名** の 2 段で、プロバイダの並びが 2 通りある。既定は `pinned`
+- **Then**: 行の並びは 3 通りある。既定は `pinned`
 
-  | 値 | プロバイダの並び |
+  | 値 | 並び |
   |---|---|
-  | `pinned`（既定） | **Anthropic → OpenAI** の 2 社を先頭に固定し、残りのプロバイダを名前の昇順（その言語の照合順） |
-  | `alpha` | 全プロバイダを名前の昇順。固定は無い |
+  | `pinned`（既定） | **プロバイダ → モデル名** の 2 段。**Anthropic → OpenAI** の 2 社を先頭に固定し、残りのプロバイダを名前の昇順（その言語の照合順） |
+  | `alpha` | **プロバイダ → モデル名** の 2 段。全プロバイダを名前の昇順。固定は無い |
+  | `newest` | Bedrock での提供開始日（`models.json` の `releasedAt`）の新しい順。日付が分からないモデルは末尾。同じ日付・日付不明のモデルどうしは `alpha` と同じ並び。選んでいる間はセレクタの横に「Bedrock提供開始日の新しい順・日付不明は末尾」と添える |
 
-  - どちらの値でも、同じプロバイダの中はモデル名の昇順
-  - 並びは **切り替えられる**。プロバイダ列のヘッダのクリック（または並べ替えのセレクタ）で `pinned` ⇄ `alpha` が切り替わり、現在の値が `aria-sort` またはセレクタの選択状態で分かる
+  - どの値でも、同じプロバイダの中はモデル名の昇順
+  - 並びは **切り替えられる**。並べ替えのセレクタで 3 つの値を選べる。プロバイダ列のヘッダのクリックは `pinned` ⇄ `alpha` の切り替えで、`newest` のときにクリックすると `pinned` に戻る。現在の値が `aria-sort`（`pinned` は `other`、`alpha` は `ascending`、`newest` は `none`）とセレクタの選択状態で分かる
   - 値は URL の `sort=` に載る（SHARE-001 AC-013）。既定の `pinned` は URL から省く
   - REGIONS-001 の行列も同じ規則・同じ値で並ぶ（REGIONS-001 AC-003）
 
@@ -209,7 +211,7 @@ decision_refs:
 | AC-006 | integration (jsdom, vitest) | 描画された `<th>` の並び（10 列）と 1 行分のセル内容を検証（行の並びは AC-014） |
 | AC-007 | integration (jsdom, vitest) | 表の中に `.copy-btn` と `.copyable` が 0 個であること、エンドポイントのコピーボタンは残っていることを検証 |
 | AC-008 | integration (jsdom, vitest) | 脚注に `generatedAt` / `accountKind` / 「未取得のリージョン」の見出しと該当リージョン名 / 出典リンク数が出ることと、理由の文が出ないことを検証 |
-| AC-009 | integration (jsdom, vitest) | denied の fixture でバナーの有無・2 文の文言・選択肢の「（未取得）」接尾辞・表 0 行を検証。併せて画面上に `cause` の説明文もエラー原文（`AccessDenied` / `arn:aws` など）も現れないことを検証 |
+| AC-009 | unit + integration (vitest, jsdom) | denied の fixture でバナーの有無・2 文の文言・選択肢の「（未取得）」接尾辞・表 0 行を検証。併せて画面上に `cause` の説明文もエラー原文（`AccessDenied` / `arn:aws` など）も現れないことを検証。`partial` と記録なしのリージョンも、ビューモデルが 0 行で未取得の一覧に入ること、描画でバナー・接尾辞・脚注がそろい「提供なし」が出ないことを合成の fetch-log で検証 |
 | AC-010 | integration (jsdom, vitest) | `ok` かつ 0 件の fixture で「提供なし」表示になり、バナーが出ないことを検証 |
 | AC-011 | integration (jsdom, vitest) | ja / en の両方で「モダリティ」セルの文字列を検証（列挙子が出ないこと） |
 | AC-012 | integration (jsdom, vitest) | `LEGACY` の行にだけタグが付くことを検証 |
@@ -239,6 +241,8 @@ decision_refs:
 
 ## 変更履歴
 
+- **version 15** (2026-11-30): 記述をコードに合わせた。AC-014 の並び順に、コードが既に受け付けている `newest`（提供開始日の新しい順）を書き足した。Geo のブロックの並びを詳細パネル（DETAIL-001 AC-018）と同じ狭い順にそろえた（AC-004。これまで表はプロファイル ID の昇順で、東京起点で `jp.` と `apac.` を持つモデルだと表と詳細で順が逆になっていた）。理由: 同じモデルの同じ事実が画面によって違う順で並ばないようにするため（issue #29）
+- **version 14** (2026-11-30): `fetch-log.json` の `status` が `ok` 以外のリージョン（`denied` に加えて `partial` と記録なし）をすべて「未取得」として扱うと定めた（AC-008 / AC-009 / AC-010 を改訂）。理由: これまで `partial` と記録なしは表では 0 行の「提供なし」、行列では空欄（未取得）になり、同じリージョンが画面によって食い違っていたため（issue #28）。「提供なし」と「データなし」を区別する D-003 の方針は変えない。`partial` の取れた分の行を出す案は、Geo / Global の材料が欠けた行が「不可」に見えるので採らなかった
 - **version 13** (2026-10-26): 上段の判定を bedrock-runtime と bedrock-mantle をまとめたものにした。どちらかで使えれば可、片方だけなら「Runtime のみ / Mantle のみ」を添える。In-Region 列の並べ替え・「この起点リージョンから呼べるものだけ」・推論先の限定の In-Region も同じ判定にする。機能列は、起点で 3 区分とも使えない接続先の側を薄くし「この起点では Mantle 不可」と添える（値は変えない）（D-021）
 - **version 12** (2026-10-08): In-Region / Geo / Global の各セルの下段に、bedrock-runtime と bedrock-mantle のどちらで使えるか（Runtime ✓/✕・Mantle ✓/✕/—）を出した。Runtime は API の判定、Mantle は docs のモデルカードの地域の表。上段の判定・並べ替え・絞り込みは変えない（D-020）
 - **version 11** (2026-10-08): 価格列に、AWS Marketplace の offer から補った単価の「出典: Marketplace」と、価格未収録のときの docs のモデルカード（無ければ料金ページ）へのリンクを足した（D-018）。価格列と並べ替えは bedrock-runtime の単価だけを使う（D-017）。Geo / Global の列に、docs のモデルカードと ListInferenceProfiles の推論 ID が食い違うときの「docs と相違」の注釈を足した。判定は API のまま変えない（D-019）

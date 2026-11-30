@@ -1,7 +1,7 @@
 ---
 spec_id: "SHARE-001"
 context: "share"
-version: 5
+version: 6
 issue_ref: "#1"
 title: "URL による起点リージョンと絞り込みの共有"
 decision_refs:
@@ -83,7 +83,7 @@ decision_refs:
 ### AC-013 (並び順が URL に載る)
 - **Given**: 行の並び順が既定（`pinned`）
 - **When**: プロバイダ名での並べ替え（`alpha`）に切り替える / `?sort=alpha` の URL を開く
-- **Then**: URL のクエリが `sort=alpha` に更新され、その URL を開くと「起点から」の表と「リージョン」の行列の両方がその並びで描画される（TABLE-001 AC-014 / REGIONS-001 AC-003）。既定の `pinned` は URL から省く。`sort` の値は `pinned` / `alpha` の 2 つだけで、それ以外は無視して既定にフォールバックし通知する
+- **Then**: URL のクエリが `sort=alpha` に更新され、その URL を開くと「起点から」の表と「リージョン」の行列の両方がその並びで描画される（TABLE-001 AC-014 / REGIONS-001 AC-003）。既定の `pinned` は URL から省く。`sort` の値は `pinned` / `alpha` / `newest` の 3 つだけ（TABLE-001 AC-014）で、それ以外は無視して既定にフォールバックし通知する
 
 ### AC-014 (機能列が URL に載る / 復元される)
 - **Given**: 表の機能列が既定（`features.json` の `defaultColumns`）の状態
@@ -163,6 +163,7 @@ decision_refs:
 
 ## 変更履歴
 
+- **version 6** (2026-11-30): AC-013 の `sort` の値に、コードが既に受け付けている `newest` を書き足した。挙動は変えない（issue #29）
 - **version 5** (2026-10-06): 機能列のパラメータ `cols=` を足し、AC-014 を追加した。既定の列（`features.json` の `defaultColumns`）と同じなら省き、`cols=`（空）は「機能列なし」を表す。未知のキーは AC-008 と同じく無視して通知する。既存の AC-001 〜 AC-013 と他のパラメータは変更しない。理由: 表に選べる機能列（TABLE-001 v10 AC-016）が増え、共有した URL で同じ列構成を再現する必要があるため（D-015）
 - **version 4** (2026-09-15): `view=`（`origin` 既定 / `regions`）と `sort=`（`pinned` 既定 / `alpha`）の 2 つのパラメータを足し、AC-011 〜 AC-013 を追加した。既定値は従来どおり URL から省く。`region` / 絞り込み / `limit` は `view=regions` の URL でも値を保持するが行列の内容には効かない（AC-012）。既存の AC-001 〜 AC-010 と `limit` の文法は変更しない。理由: 画面ビュー（REGIONS-001）と並び順（TABLE-001 v9）が増え、共有した URL で同じ画面が再現できる必要があるため
 - **version 3** (2026-09-15): `limit` の固定リストの値のうち、FILTER-001 v4 AC-018 で選択肢が畳まれた値（`geo:jp` など）を、無視せず残った選択肢の値に読み替えて適用するようにした（Notes）。値の文法・AC-001〜AC-010 は変更しない。理由: 既に共有されているリンクを壊さないため

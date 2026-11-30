@@ -1,14 +1,6 @@
 // bedrock-mantle エンドポイントの判定 (MANTLE-001 / D-010)。
 // 入力は data/mantle.json をそのまま渡す形。DOM も i18n も知らない純関数群。
 
-// bedrock-mantle が提供する API (MANTLE-001 AC-005)。
-// 出典: https://docs.aws.amazon.com/bedrock/latest/userguide/endpoints.html
-export const MANTLE_APIS = Object.freeze([
-  "OpenAI Responses",
-  "OpenAI Chat Completions",
-  "Anthropic Messages",
-]);
-
 /** 起点リージョン R で bedrock-mantle が提供されているか (AC-001 / AC-002)。 */
 export function isMantleRegion(mantle, region) {
   const regions = mantle?.regions;

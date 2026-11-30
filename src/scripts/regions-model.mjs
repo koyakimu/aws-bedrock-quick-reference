@@ -1,7 +1,13 @@
 // モデル × 全リージョンの行列 (REGIONS-001)。純関数だけを置く。
 // DOM も i18n も時刻もネットワークも触らない。列の全件は region-notes.json が正 (D-004)。
 import { orderGeoCodes, UNGROUPED_GEO } from "./filter-model.mjs";
-import { DEFAULT_SORT, orderRows, selectableRegions } from "./bedrock-view-model.mjs";
+import {
+  DEFAULT_SORT,
+  isFetchedStatus,
+  orderRows,
+  selectableRegions,
+  unfetchedRegions,
+} from "./bedrock-view-model.mjs";
 
 // セルの 4 状態 (AC-005)。判定の材料は availability と fetch-log の status だけ。
 export const CELL_YES = "yes";
@@ -61,8 +67,8 @@ export function geoChipOptions(regionNotes) {
  * 取得できなかった理由 (cause) は受け取らないし返さない (D-008)。
  */
 export function matrixCellState(availability, status) {
-  // status が ok 以外なら、他に何があっても「未取得」。
-  if (status !== "ok") return { state: CELL_BLANK, unspecified: false };
+  // status が ok 以外 (denied / partial / 記録なし) なら、他に何があっても「未取得」。
+  if (!isFetchedStatus(status)) return { state: CELL_BLANK, unspecified: false };
   if (!Array.isArray(availability)) return { state: CELL_NONE, unspecified: false };
   if (availability.includes(ON_DEMAND)) return { state: CELL_YES, unspecified: false };
   // INFERENCE_PROFILE のみ / PROVISIONED のみ / [] はどれも「推論プロファイル経由のみ」。
@@ -99,9 +105,13 @@ export function buildMatrixRows(models, { sort = DEFAULT_SORT, lang = "ja" } = {
   });
 }
 
-/** 注記の件数 (AC-007)。status が ok 以外のリージョンの数。理由は数えも返しもしない。 */
-export function unfetchedRegionCount(fetchLog) {
-  return Object.values(fetchLog?.regions ?? {}).filter((entry) => entry?.status !== "ok").length;
+/**
+ * 注記の件数 (AC-007)。列になるリージョン (region-notes.json の全件) のうち
+ * status が ok 以外のものの数。fetch-log に記録が無いリージョンも数えるので、
+ * 空欄の列の数と一致する。理由は数えも返しもしない。
+ */
+export function unfetchedRegionCount(fetchLog, regionNotes) {
+  return unfetchedRegions(fetchLog, regionNotes).length;
 }
 
 /** 1 リージョンの status。記録が無ければ null (= ok 以外なので未取得扱い)。 */

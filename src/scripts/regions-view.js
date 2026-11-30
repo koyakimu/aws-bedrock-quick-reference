@@ -72,7 +72,7 @@ export function mountRegionsView({
   const allColumns = buildMatrixColumns(regionNotes);
   const allGeos = [...new Set(allColumns.map((column) => column.geo))];
   // 注記の件数は取得の記録から決まり、絞り込みでは変わらない (AC-007)。
-  const unfetched = unfetchedRegionCount(fetchLog);
+  const unfetched = unfetchedRegionCount(fetchLog, regionNotes);
   const baseRows = matrixSourceRows(models);
   let geoFilter = ALL_GEO;
   let started = false;

@@ -1,7 +1,7 @@
 ---
 spec_id: "PRICE-001"
 context: "price"
-version: 6
+version: 7
 issue_ref: null
 title: "公開価格表の取り込みと、同じ行で見える価格の目安"
 decision_refs:
@@ -178,7 +178,7 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 
 | AC ID | Test Type | Description |
 |-------|-----------|-------------|
-| AC-001 | unit (vitest, node) | `okRegions(fetchLog)` が `status: "ok"` だけを昇順で返すこと、実データで 17 件になること、`parsePriceArgs` が `--regions` / `--date` / 不正な引数を扱うこと、`PRICE_OFFERS` が 2 つであることを検証 |
+| AC-001 | unit (vitest, node) | `okRegions(fetchLog)` が `status: "ok"` だけを昇順で返すこと、実データの `fetch-log.json` で `status: "ok"` のリージョンがちょうど全件対象になること（件数は取り直しで変わるので固定しない）、`parsePriceArgs` が `--regions` / `--date` / 不正な引数を扱うこと、`PRICE_OFFERS` が 2 つであることを検証 |
 | AC-002 | unit (vitest, node) | `rawName(offer, region)` と `priceFileUrl(offer, region)` の文字列、`.gitignore` に `data/raw/` があること、`--from-raw` が `--regions` / `--date` と併用できないこと（`--date` は features と同じ文言。`tests/fetch-cli-args.test.js`）を検証 |
 | AC-003 | 目視 + 構成 | `prices.mjs` が `node:fs` / `fetch` / `Date` を import しないこと（`fetch-bedrock-prices.mjs` だけが持つ） |
 | AC-004 | unit (vitest, node) | `toPerMillion` の 1K / 1M / 非トークン単位、`roundPrice` の 6 桁、`axisOf` の 4 軸と範囲外 5 種、`kindOf` の 7 種別と組み合わせ、`readProduct` が 2 つの offer それぞれで 軸・種別・mantle・latency optimized を正しく読むことを検証 |
@@ -254,12 +254,13 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 
 ## 変更履歴
 
-- **version 1** (2026-09-14): 初版
+- **version 7** (2026-11-30): Test Strategy の AC-001 を、実データで 17 件と固定する書き方から、`status: "ok"` のリージョンがちょうど全件対象になるという性質の検証に改めた（テストは既にそうなっている）。挙動は変えない（issue #29）
 - **version 6** (2026-11-30): Marketplace の単価取得に安全弁と `--dry-run` を足した（AC-014）。`fetch-bedrock-prices.mjs` の `--from-raw` と `--date` の同時指定を引数エラーにした（AC-002）。理由: 「Agreement not supported」以外の失敗（認証切れなど）をログに出すだけで `marketplace-prices.json` を書いて終了コード 0 で終わり、`byModel` が空になると Marketplace 由来の 21 モデルの単価が消えても `checkPriceGuard`（全体の半分）では止まらなかった（#27）。また `--from-raw` と一緒に渡した `--date` を黙って無視していた（#29）
 - **version 5** (2026-11-30): 推論先の限定が付いているときは、価格列と価格の並べ替えに Global の単価を使わず In-Region / Geo の単価を使う（AC-013）。理由: 東京起点で「日本国内」に限定しても Claude Haiku 4.5 が Global の $1.00 / $5.00 のまま表示され、限定内で使える単価（$1.10 / $5.50）より安く見えた
 - **version 4** (2026-10-08): Global のバッチ・キャッシュ (`globalBatch` / `globalCacheRead` / `globalCacheWrite`) を取り込み、詳細の Global のタブに出す (D-019)
 - **version 3** (2026-10-08): Price List に bedrock-runtime の単価が無いモデルだけ AWS Marketplace の offer の rateCard で補い、出典を出す。価格未収録のモデルに docs のリンクを出す (D-018)
 - **version 2** (2026-10-08): 手書きの補完 (`price-supplements.json`) を廃止し、Price List の書き方の揺れを取り込み側で吸収する。bedrock-runtime と bedrock-mantle の単価を分けて持つ (D-017)
+- **version 1** (2026-09-14): 初版
 
 ## Price List の書き方の揺れ (2026-10-07)
 

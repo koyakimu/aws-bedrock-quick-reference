@@ -284,31 +284,8 @@ describe("AC-019 推論先の表示", () => {
 });
 
 describe("AC-013 レーンごとの価格", () => {
-  it("In-Region / Geo は標準系、Global は global の行だけ", () => {
-    const panel = open(CLAUDE_45);
-    const kinds = (lane) =>
-      [...laneOf(panel, lane).querySelectorAll(".detail-price-table tbody tr")].map(
-        (tr) => tr.dataset.kind,
-      );
-    expect(kinds("geo")).toEqual(["standard", "batch", "cacheRead"]);
-    expect(kinds("global")).toEqual(["global"]);
-  });
-
-  it("3 列の小表で、出力の無い種別は「—」", () => {
-    const table = laneOf(open(CLAUDE_45), "geo").querySelector(".detail-price-table");
-    expect([...table.querySelectorAll("thead th")].map((th) => th.textContent)).toEqual([
-      "種別",
-      "入力",
-      "出力",
-    ]);
-    const cacheRead = table.querySelector('tr[data-kind="cacheRead"]');
-    expect([...cacheRead.children].map((td) => td.textContent)).toEqual([
-      "キャッシュ読み",
-      "$0.33",
-      "—",
-    ]);
-  });
-
+  // レーンごとの種別と 3 列の小表 (出力の無い種別は「—」) は price-render.test.js の
+  // 「AC-010 詳細パネルの価格」が見ている。ここは単位の注記と識別子を出さないことだけを見る。
   it("単位の注記に起点の地名が入り、Geo には「標準価格と同じ」の注記が付く", () => {
     const unit = laneOf(open(CLAUDE_45), "geo").querySelector(".detail-price-unit").textContent;
     expect(unit).toContain("USD / 100 万トークン（東京）");

@@ -5,6 +5,7 @@ import {
   buildViewModel,
   formatPrice,
   geoPlaces,
+  isFetchedStatus,
   orderRows,
   outsideCount,
   selectableRegions,
@@ -733,12 +734,15 @@ export function mountTableView({
       ...regions.map((code) => {
         const option = document.createElement("option");
         option.value = code;
-        const denied = regionStatus(fetchLog, code).status === "denied";
+        const status = regionStatus(fetchLog, code).status;
+        const unfetched = !isFetchedStatus(status);
         const label = regionOptionLabel(code, lang, regionNotes);
-        // 未取得のリージョンも選べる。ラベルに「（未取得）」だけを添える (AC-009)。
-        option.textContent = denied ? t("source.optionUnfetched", { label }) : label;
-        option.dataset.status = regionStatus(fetchLog, code).status;
-        if (denied) option.classList.add("denied");
+        // 未取得のリージョン (denied / partial / 記録なし) も選べる。
+        // ラベルに「（未取得）」だけを添える (AC-009)。
+        option.textContent = unfetched ? t("source.optionUnfetched", { label }) : label;
+        option.dataset.status = status;
+        // class 名は CSS (header.css の option.denied) に合わせて denied のまま。
+        if (unfetched) option.classList.add("denied");
         return option;
       }),
     );
@@ -756,16 +760,16 @@ export function mountTableView({
     list.appendChild(
       el("li", "footnote-account", t("footnote.accountKind", { kind: model.accountKind ?? EMPTY })),
     );
-    const denied = model.deniedRegions;
+    const unfetched = model.unfetchedRegions;
     list.appendChild(
       el(
         "li",
         "footnote-denied",
-        denied.length === 0
+        unfetched.length === 0
           ? t("footnote.deniedNone")
           : t("footnote.deniedRegions", {
-              count: denied.length,
-              regions: denied
+              count: unfetched.length,
+              regions: unfetched
                 .map((code) => `${code} (${regionName(code, lang, regionNotes)})`)
                 .join(", "),
             }),
@@ -869,12 +873,13 @@ export function mountTableView({
     }
     mantleNote.textContent = t("mantle.noCris");
 
-    const denied = model.status === "denied";
-    banner.hidden = !denied;
+    // status が ok 以外 (denied / partial / 記録なし) なら未取得のバナー (AC-009)。
+    const unfetched = !isFetchedStatus(model.status);
+    banner.hidden = !unfetched;
 
     // 取得できているのに 0 件なら「提供なし」。バナーは出さない (AC-010)。
     // 絞り込みで 0 件になった場合は別の空状態 (FILTER-001 AC-010) なのでここでは出さない。
-    emptyState.hidden = denied || model.rows.length > 0;
+    emptyState.hidden = unfetched || model.rows.length > 0;
     emptyState.textContent = t("state.notOffered");
 
     const filtered =

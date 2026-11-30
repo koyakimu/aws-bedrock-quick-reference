@@ -86,17 +86,19 @@ export function regionNotesWithoutCountry(region = TOKYO) {
 
 /**
  * 取得の記録を差し替えたスナップショット (REGIONS-001 AC-007 / AC-014)。
- * denied にしたいリージョンコードを渡す。"*" で全件を denied にする。
+ * region-notes.json の全リージョンを取得済みにしたうえで、denied にしたい
+ * リージョンコードを渡す。"*" で全件を denied にする。
  * models / profiles はそのままなので、「取れているのに status が ok でない」
  * 極端な入力にもなる。行列は status を優先して空欄にする。
  */
 export function withDeniedRegions(fetchLog, codes) {
   const all = codes === "*";
   const wanted = new Set(all ? [] : codes);
+  const fetched = withAllFetched(fetchLog);
   return {
-    ...fetchLog,
+    ...fetched,
     regions: Object.fromEntries(
-      Object.entries(fetchLog.regions).map(([code, entry]) =>
+      Object.entries(fetched.regions).map(([code, entry]) =>
         all || wanted.has(code)
           ? [code, { status: "denied", cause: "access-denied" }]
           : [code, entry],
@@ -105,17 +107,31 @@ export function withDeniedRegions(fetchLog, codes) {
   };
 }
 
-/** 取得できなかったリージョンが 1 つも無い記録 (AC-007 の「0 件」)。 */
+/**
+ * 取得できなかったリージョンが 1 つも無い記録 (AC-007 の「0 件」)。
+ * 素の fixture は 4 リージョンしか記録を持たず、記録の無いリージョンは未取得に
+ * 数えるので (TABLE-001 AC-009)、region-notes.json の全リージョンを ok で埋める。
+ */
 export function withAllFetched(fetchLog) {
+  const codes = Object.keys(regionNotes).filter((key) => key !== "_source");
   return {
     ...fetchLog,
     regions: Object.fromEntries(
-      Object.entries(fetchLog.regions).map(([code, entry]) => [
-        code,
-        entry.status === "ok" ? entry : { status: "ok", models: 0, profiles: 0 },
-      ]),
+      codes.map((code) => {
+        const entry = fetchLog.regions[code];
+        return [code, entry?.status === "ok" ? entry : { status: "ok", models: 0, profiles: 0 }];
+      }),
     ),
   };
+}
+
+/**
+ * 1 リージョンの取得の記録を差し替える (TABLE-001 AC-009)。
+ * entry に null を渡すと記録そのものを消す (fetch-log に行が無い状態)。
+ */
+export function withRegionEntry(fetchLog, code, entry) {
+  const { [code]: _dropped, ...rest } = fetchLog.regions;
+  return { ...fetchLog, regions: entry == null ? rest : { ...rest, [code]: entry } };
 }
 
 // 分類のもとになる原文。公開データには載らないが、テストが分類の前提を確かめるのに使う。

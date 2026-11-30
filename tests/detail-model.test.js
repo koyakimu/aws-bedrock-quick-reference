@@ -147,10 +147,13 @@ describe("AC-020 セッション内で覚えたレーン", () => {
 
 describe("AC-018 Geo のプロファイルの並び", () => {
   it("sources[R] の件数の昇順、同数なら接頭辞の昇順", () => {
-    const sorted = sortGeoProfiles(profiles, TOKYO).filter(
-      (entry) => entry.profileId.endsWith(CLAUDE_45),
-    );
-    expect(sorted.map((entry) => entry.prefix)).toEqual(["jp", "apac"]);
+    const geo = Object.entries(profiles)
+      .filter(([, profile]) => profile.modelId === CLAUDE_45 && profile.prefix !== "global" && profile.sources[TOKYO])
+      .map(([profileId, profile]) => ({ profileId, prefix: profile.prefix, destinations: profile.sources[TOKYO] }))
+      .sort((a, b) => a.profileId.localeCompare(b.profileId));
+    // profileId の昇順 (apac → jp) で渡しても狭い順 (jp → apac) になる
+    expect(geo.map((entry) => entry.prefix)).toEqual(["apac", "jp"]);
+    expect(sortGeoProfiles(geo).map((entry) => entry.prefix)).toEqual(["jp", "apac"]);
   });
 
   it("同数のときは接頭辞で決まる", () => {
@@ -159,7 +162,7 @@ describe("AC-018 Geo のプロファイルの並び", () => {
       { profileId: "aa.m", prefix: "aa", destinations: ["a", "b"] },
       { profileId: "mm.m", prefix: "mm", destinations: ["a"] },
     ];
-    expect(sortGeoProfiles(list, TOKYO).map((entry) => entry.prefix)).toEqual(["mm", "aa", "zz"]);
+    expect(sortGeoProfiles(list).map((entry) => entry.prefix)).toEqual(["mm", "aa", "zz"]);
   });
 
   it("要約のプロファイルも同じ並びになる", () => {

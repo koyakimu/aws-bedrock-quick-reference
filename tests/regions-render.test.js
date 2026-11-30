@@ -10,7 +10,7 @@ import {
   viewTab,
   $,
 } from "./app-harness.js";
-import { withAllFetched, withDeniedRegions } from "./fixtures/bedrock-fixture.js";
+import { withAllFetched, withDeniedRegions, withRegionEntry } from "./fixtures/bedrock-fixture.js";
 import { setLang, t } from "../src/scripts/i18n.js";
 import { buildMatrixColumns, matrixColumnGroups } from "../src/scripts/regions-model.mjs";
 import { geoAreaLabel } from "../src/scripts/geo-labels.js";
@@ -304,6 +304,24 @@ describe("AC-006 凡例 / AC-007 注記", () => {
     showMatrix();
     expect($("#regions-note").hidden).toBe(true);
   });
+
+  it("partial と fetch-log に記録の無いリージョンも空欄の列になり、注記の件数と一致する", () => {
+    mountFixtureApp({
+      fetchLog: (log) =>
+        withRegionEntry(
+          withRegionEntry(withAllFetched(log), "ap-northeast-1", { status: "partial", cause: "timeout" }),
+          "eu-west-1",
+          null,
+        ),
+    });
+    showMatrix();
+    const blank = matrixRegionHeads().filter((_code, index) =>
+      matrixBodyRows().every((row) => row.querySelectorAll("td.mx")[index].classList.contains("mx-blank")),
+    );
+    expect(blank).toEqual(expect.arrayContaining(["ap-northeast-1", "eu-west-1"]));
+    expect(blank).toHaveLength(2);
+    expect($("#regions-note").textContent).toContain("2 リージョン");
+  });
 });
 
 describe("AC-008 起点リージョンの列", () => {
@@ -450,9 +468,10 @@ describe("AC-014 全リージョンが未取得", () => {
       expect(cells.every((td) => td.classList.contains("mx-blank"))).toBe(true);
       expect(cells.every((td) => td.textContent === "")).toBe(true);
     }
+    // 注記の件数は空欄の列の数 (= 全リージョン) と一致する (AC-007)。
     const note = $("#regions-note");
     expect(note.hidden).toBe(false);
-    expect(note.textContent).toContain("4 リージョン");
+    expect(note.textContent).toContain(`${REGION_COUNT} リージョン`);
   });
 });
 
