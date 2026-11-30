@@ -83,6 +83,16 @@ describe("SHARE-001 AC-006 言語は URL に載せない", () => {
 
 // --- AC-002 / AC-004 復元 ---
 describe("SHARE-001 AC-004 URL からの絞り込み復元", () => {
+  it("同じ値が重ねて書かれていても 1 つにまとめ、無視した項目も 1 回だけ報告する", () => {
+    const { state, ignored } = parseState(
+      "?provider=Anthropic,Anthropic,Nobody,Nobody&modality=text,TEXT,image",
+      vocab,
+    );
+    expect(state.provider).toEqual(["Anthropic"]);
+    expect(state.modality).toEqual(["TEXT", "IMAGE"]);
+    expect(ignored).toEqual([{ param: "provider", value: "Nobody" }]);
+  });
+
   it("?region=...&provider=...&limit=... を状態に戻す", () => {
     const { state, ignored } = parseState(
       "?region=ap-northeast-1&provider=Anthropic&limit=country:jp",
