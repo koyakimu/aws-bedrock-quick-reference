@@ -2,7 +2,7 @@
 // 判定のやり直しはしない。TABLE-001 が組み立てた行 (bedrock-view-model.mjs の buildRow)
 // をそのまま受け取り、条件で残す / 落とすだけを決める。
 
-import { GLOBAL_PREFIX } from "./bedrock-view-model.mjs";
+import { GLOBAL_PREFIX, selectableRegions } from "./bedrock-view-model.mjs";
 
 // モダリティの選択肢 (AC-002)。API から返る値のうち画面に出す 5 種。
 export const MODALITIES = Object.freeze(["TEXT", "IMAGE", "SPEECH", "VIDEO", "EMBEDDING"]);
@@ -35,15 +35,6 @@ export const DEFAULT_FILTERS = Object.freeze({
   callable: false,
   limit: NO_LIMIT,
 });
-
-function regionCodes(regionNotes) {
-  return Object.keys(regionNotes ?? {}).filter((key) => key !== "_source");
-}
-
-/** region-notes.json が持つリージョンコードの全件 (昇順)。カスタム経路の母集団。 */
-export function allRegionCodes(regionNotes) {
-  return regionCodes(regionNotes).sort();
-}
 
 /** カスタムの値か (AC-012)。"custom" と "custom:..." の両方。 */
 export function isCustomLimit(value) {
@@ -130,7 +121,7 @@ export function geoCodes({ regionNotes, profiles } = {}) {
     if (prefix === GLOBAL_PREFIX) continue;
     codes.add(prefix);
   }
-  for (const code of allRegionCodes(regionNotes)) {
+  for (const code of selectableRegions(regionNotes)) {
     const geo = regionNotes?.[code]?.geo;
     if (typeof geo !== "string" || geo.length === 0 || geo === UNGROUPED_GEO) continue;
     codes.add(geo);
@@ -146,7 +137,7 @@ export function geoCodes({ regionNotes, profiles } = {}) {
  */
 export function countryCodes({ regionNotes, profiles } = {}) {
   const countries = new Set(
-    allRegionCodes(regionNotes)
+    selectableRegions(regionNotes)
       .map((code) => regionNotes?.[code]?.country)
       .filter((country) => typeof country === "string" && country.length > 0),
   );
@@ -162,7 +153,7 @@ export function countryCodes({ regionNotes, profiles } = {}) {
  */
 export function customRegionGroups(regionNotes) {
   const byGeo = new Map();
-  for (const code of allRegionCodes(regionNotes)) {
+  for (const code of selectableRegions(regionNotes)) {
     const geo = regionNotes?.[code]?.geo ?? UNGROUPED_GEO;
     if (!byGeo.has(geo)) byGeo.set(geo, []);
     byGeo.get(geo).push(code);
@@ -179,9 +170,7 @@ export function providerOptions(rows) {
 
 /** 国コード (region-notes.json の country) に属するリージョン。昇順。 */
 export function regionsByCountry(regionNotes, country) {
-  return regionCodes(regionNotes)
-    .filter((code) => regionNotes[code]?.country === country)
-    .sort();
+  return selectableRegions(regionNotes).filter((code) => regionNotes[code]?.country === country);
 }
 
 /**
@@ -193,7 +182,7 @@ export function regionsByCountry(regionNotes, country) {
  * region-notes.json に無いリージョンコードも落とさずそのまま残す (AC-011)。
  */
 export function geoGroupRegions(regionNotes, profiles, geo) {
-  const set = new Set(regionCodes(regionNotes).filter((code) => regionNotes[code]?.geo === geo));
+  const set = new Set(selectableRegions(regionNotes).filter((code) => regionNotes[code]?.geo === geo));
   for (const profile of Object.values(profiles ?? {})) {
     if (profile?.prefix !== geo) continue;
     for (const destinations of Object.values(profile.sources ?? {})) {

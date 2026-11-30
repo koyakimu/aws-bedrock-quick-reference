@@ -2,14 +2,13 @@
 // FILTER-001 の単体テスト。AC-001 / 002 / 003 / 004 / 005 / 006 / 007 / 008 / 011。
 // 判定は TABLE-001 の行をそのまま使い、やり直さない。
 import { describe, it, expect } from "vitest";
-import { buildViewModel } from "../src/scripts/bedrock-view-model.mjs";
+import { buildViewModel, selectableRegions } from "../src/scripts/bedrock-view-model.mjs";
 import { regionName } from "../src/scripts/region-names.js";
 import {
   CUSTOM_LIMIT,
   LIMIT_GEO_ORDER_PREFERENCE,
   countryCodes,
   geoCodes,
-  allRegionCodes,
   canonicalLimitValue,
   customLimitCodes,
   customLimitValue,
@@ -562,7 +561,7 @@ describe("FILTER-001 AC-013 地理圏ごとのグループ", () => {
     ]);
     // 全リージョンがちょうど 1 つのグループに入る
     const all = groups.flatMap((group) => group.regions).sort();
-    expect(all).toEqual(allRegionCodes(regionNotes));
+    expect(all).toEqual(selectableRegions(regionNotes));
     expect(new Set(all).size).toBe(all.length);
   });
 
@@ -622,7 +621,7 @@ describe("FILTER-001 AC-016 カスタム集合の表現", () => {
 });
 
 describe("FILTER-001 AC-017 カスタム集合に未知のリージョンコード", () => {
-  const known = allRegionCodes(regionNotes);
+  const known = selectableRegions(regionNotes);
 
   it("region-notes.json に無いコードは落とし、落としたことを報告する", () => {
     const result = normalizeCustomLimit("custom:ap-northeast-1+xx-nowhere-9", known);

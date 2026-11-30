@@ -83,8 +83,9 @@ export function judgeGlobal(profiles, modelId, region) {
 }
 
 // リージョンの表示名は region-notes.json の ja / en が正 (I18N-001 AC-005)。
-// 辞書ではなくデータなので、この純関数群から直接引いてよい。
-function localName(regionNotes, code, lang) {
+// 辞書ではなくデータなので、この純関数群から直接引いてよい。名前が無ければコードを返す。
+// region-names.js の regionName もこれを使う。
+export function regionDisplayName(regionNotes, code, lang) {
   const name = regionNotes?.[code]?.[lang];
   return typeof name === "string" && name.length > 0 ? name : code;
 }
@@ -108,7 +109,7 @@ export function geoPlaces(destinations, { region, regionNotes, lang = "ja" } = {
       const country = regionNotes?.[code]?.country ?? null;
       return {
         code,
-        name: localName(regionNotes, code, lang),
+        name: regionDisplayName(regionNotes, code, lang),
         isSource: code === region,
         outside: sourceCountry != null && country !== sourceCountry,
       };
