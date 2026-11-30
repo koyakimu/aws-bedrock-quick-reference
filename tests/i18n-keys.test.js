@@ -1,8 +1,16 @@
+// @vitest-environment node
 // I18N-001 AC-007: 辞書のキー一致。
 // 検査対象は SUPPORTED_LANGS / LANGUAGES から生成する。言語を足しても
 // このファイルは書き換えなくてよい (D-006)。
 import { describe, it, expect } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { SUPPORTED_LANGS, dictionaries } from "../src/scripts/i18n.js";
+import { MODALITIES } from "../src/scripts/filter-model.mjs";
+import regionNotes from "../data/region-notes.json";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 // 辞書はネストしたプレーンオブジェクト。i18n.js が "footnote.sources" のように
 // ドット区切りで引くので、比較の単位は葉のドット付きパスにする。
@@ -50,99 +58,76 @@ describe("AC-007 i18n キー一致", () => {
     expect(problems.join("\n\n"), "i18n dictionaries are out of sync").toBe("");
   });
 
-  it("全ての辞書のキー数が同じ", () => {
-    const counts = Object.fromEntries(
-      SUPPORTED_LANGS.map((lang) => [lang, keySet(dictionaries[lang]).size]),
-    );
-    const first = counts[SUPPORTED_LANGS[0]];
-    expect(first).toBeGreaterThan(0);
-    for (const lang of SUPPORTED_LANGS) expect(counts[lang], lang).toBe(first);
-  });
 });
 
-describe("欠けてはいけないキー", () => {
-  // ほとんどは TABLE-001 などの描画が t() で引くキーで、欠けると画面にキー名が出る (AC-009)。
-  // 一部 (flow.claims.*) は描画されず、別のテストが使う語彙。個別に注記する。
-  const REQUIRED = [
-    "app.title",
-    "lang.label",
-    "theme.light",
-    "theme.dark",
-    "source.label",
-    "source.endpointLabel",
-    "source.optionUnfetched",
-    "table.provider",
-    "table.modelName",
-    "table.modelId",
-    "table.capability",
-    "table.inRegion",
-    "table.geo",
-    "table.global",
-    "table.notes",
-    "table.legacyTag",
-    "modality.TEXT",
-    "modality.IMAGE",
-    "modality.VIDEO",
-    "modality.SPEECH",
-    "modality.EMBEDDING",
-    "geoArea.jp",
-    "geoArea.apac",
-    "geoArea.us",
-    "geoArea.eu",
-    "geoArea.au",
-    "geo.separator",
-    "geo.outsideCount",
-    "geo.outsideMark",
-    "value.yes",
-    "value.no",
-    "value.globalNote",
-    "value.globalDocs",
-    "value.modalitySeparator",
-    "detail.modelId",
-    "detail.runtimeEndpoint",
-    "detail.mantleEndpoint",
-    "detail.laneTabs",
-    "detail.laneInRegion",
-    "detail.laneGeo",
-    "detail.laneGlobal",
-    "detail.sumInRegion",
-    "detail.sumUnavailable",
-    "detail.sumGeo",
-    "detail.sumGlobal",
-    "detail.specifiedId",
-    "detail.destinations",
-    "detail.destGlobalScope",
-    "detail.noLane",
-    "flow.you",
-    "flow.originTag",
-    "flow.record",
-    "flow.recordTrail",
-    "flow.abuseDetection",
-    "flow.sources",
-    // flow.claims.* は画面が t() で引くキーではなく、AC-008 の「図が主張してよい内容」の
-    // 語彙。実際の検査は flow-render.test.js が行う。ここでは辞書からの欠落だけを見る。
-    "flow.claims.c5",
-    "copy.modelId",
-    "copy.profileId",
-    "copy.endpoint",
-    "state.noDataTitle",
-    "state.noDataBody",
-    "state.notOffered",
-    "footnote.generatedAt",
-    "footnote.accountKind",
-    "footnote.deniedRegions",
-    "footnote.sources",
-    "footnote.docListFoundationModels",
-    "footnote.docListInferenceProfiles",
-    "footnote.docGeoCris",
-    "footnote.docGlobalCris",
-    "footnote.docEndpoints",
-  ];
+// 画面のコードが文字列の直書きで引くキー。手書きの一覧を持たず、src を走査して集める。
+// 拾うのは t("...") と、data-i18n / data-i18n-title / data-i18n-aria-label の値
+// (HTML の属性と、JS の setAttribute("data-i18n", "...") の両方)。
+// t() に渡す前に変数へ置くキー (labelKey: "table.provider" / headItem("detail.modelId") など) も拾うため、
+// 辞書の最上位の名前 (table / detail / ...) で始まるドット区切りの文字列リテラルも対象にする。
+// t(`value.only.${x}`) のように組み立てるキーは拾えないので、この検査の対象外。
+// JS は i18n.js の t を import しているファイルだけを見る。同じ名前の別の関数
+// (region-overview.js の t(ja, en) のように文言を直接受け取るもの) は辞書を引かないため。
+const SOURCE_FILES = [
+  ...readdirSync(join(ROOT, "src", "scripts"))
+    .filter((name) => /\.m?js$/.test(name))
+    .map((name) => join("src", "scripts", name)),
+  join("src", "index.html"),
+];
+const IMPORTS_I18N_T = /import\s*\{[^}]*\bt\b[^}]*\}\s*from\s*["']\.\/i18n\.js["']/;
+const T_CALL = /\bt\(\s*(["'`])([^"'`$]+)\1/g;
+const NAMESPACES = new Set(Object.keys(dictionaries[SUPPORTED_LANGS[0]]));
+const DOTTED_LITERAL = /(["'`])([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9]+)+)\1/g;
+const DATA_I18N_PATTERNS = [
+  /data-i18n(?:-[a-z-]+)?\s*=\s*(["'])([^"']+)\1/g,
+  /setAttribute\(\s*["']data-i18n(?:-[a-z-]+)?["']\s*,\s*(["'`])([^"'`$]+)\1/g,
+];
+function literalKeysInSource() {
+  const found = new Map();
+  for (const file of SOURCE_FILES) {
+    const text = readFileSync(join(ROOT, file), "utf8");
+    const usesT = IMPORTS_I18N_T.test(text);
+    const patterns = usesT ? [T_CALL, DOTTED_LITERAL, ...DATA_I18N_PATTERNS] : DATA_I18N_PATTERNS;
+    for (const pattern of patterns) {
+      for (const match of text.matchAll(pattern)) {
+        if (pattern === DOTTED_LITERAL && !NAMESPACES.has(match[2].split(".")[0])) continue;
+        if (!found.has(match[2])) found.set(match[2], new Set());
+        found.get(match[2]).add(file);
+      }
+    }
+  }
+  return found;
+}
 
-  it("全ての辞書が持っている", () => {
+describe("欠けてはいけないキー", () => {
+  it("src が直書きで引くキーを、全ての辞書が持っている (欠けると画面にキー名が出る、AC-009)", () => {
+    const used = literalKeysInSource();
+    // 走査が空振りしていないこと (パターンが壊れると何も拾わずに通ってしまう)
+    expect(used.has("app.title")).toBe(true);
+    expect(used.size).toBeGreaterThan(50);
     for (const lang of SUPPORTED_LANGS) {
-      const keys = keySet(dictionaries[lang]);
-      expect(REQUIRED.filter((key) => !keys.has(key)), `${lang} is missing keys`).toEqual([]);
+      const missing = [...used]
+        .filter(([key]) => typeof valueAt(dictionaries[lang], key) !== "string")
+        .map(([key, files]) => `${key} (${[...files].join(", ")})`);
+      expect(missing, `${lang} is missing keys`).toEqual([]);
+    }
+  });
+
+  // 組み立てて引くキーのうち、組み立ての材料がデータやコードにあるもの。
+  // geo の other は「どの接頭辞にも属さない」リージョンの受け皿で、辞書にラベルを持たず
+  // コードをそのまま出す (FILTER-001 AC-020 / geo-labels.js の labelOr)。ここでは数えない。
+  it("modality.<MODALITIES> と geoArea.<region-notes.json の geo (other を除く)> を全ての辞書が持っている", () => {
+    const geos = new Set(
+      Object.entries(regionNotes)
+        .filter(([code]) => code !== "_source")
+        .map(([, note]) => note.geo)
+        .filter((geo) => geo !== "other"),
+    );
+    const keys = [...MODALITIES.map((value) => `modality.${value}`), ...[...geos].map((geo) => `geoArea.${geo}`)];
+    expect(keys.length).toBeGreaterThan(MODALITIES.length);
+    for (const lang of SUPPORTED_LANGS) {
+      const missing = keys.filter((key) => typeof valueAt(dictionaries[lang], key) !== "string");
+      expect(missing, `${lang} is missing keys`).toEqual([]);
     }
   });
 
@@ -154,27 +139,23 @@ describe("欠けてはいけないキー", () => {
     }
   });
 
-  it("置換子を含む文はどの言語でも同じ置換子を持つ", () => {
-    const withParams = {
-      "footnote.generatedAt": ["{date}"],
-      "footnote.accountKind": ["{kind}"],
-      "footnote.deniedRegions": ["{count}", "{regions}"],
-      "source.optionUnfetched": ["{label}"],
-      "geo.outsideCount": ["{count}"],
-      // DETAIL-001 v8 / FLOW-001 が置換子で組み立てる文
-      "detail.laneGeo": ["{areas}"],
-      "detail.sumGeo": ["{domestic}", "{foreign}"],
-      "detail.destNotOffered": ["{place}"],
-      "price.unit": ["{place}"],
-      "flow.recordStaysIn": ["{place}"],
-      "flow.areaTitle": ["{area}"],
-      "flow.regionTitle": ["{place}"],
-    };
-    for (const lang of SUPPORTED_LANGS) {
-      for (const [path, markers] of Object.entries(withParams)) {
-        const value = valueAt(dictionaries[lang], path);
-        for (const marker of markers) expect(value, `${lang}.${path}`).toContain(marker);
+  it("全てのキーで、置換子 {name} の集合がどの言語でも同じ", () => {
+    const placeholders = (text) => [...new Set(String(text ?? "").match(/\{[A-Za-z0-9_]+\}/g) ?? [])].sort();
+    const [base, ...others] = SUPPORTED_LANGS;
+    const problems = [];
+    let withParams = 0;
+    for (const path of collectKeys(dictionaries[base])) {
+      const expected = placeholders(valueAt(dictionaries[base], path));
+      if (expected.length > 0) withParams += 1;
+      for (const lang of others) {
+        const actual = placeholders(valueAt(dictionaries[lang], path));
+        if (actual.join(",") !== expected.join(",")) {
+          problems.push(`${path}: ${base} ${expected.join(" ")} / ${lang} ${actual.join(" ")}`);
+        }
       }
     }
+    // 置換子を使う文が実際にあること (検査が空振りしていないこと)
+    expect(withParams).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
   });
 });

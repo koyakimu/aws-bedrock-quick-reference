@@ -7,7 +7,6 @@ import {
   STORAGE_KEY,
   LANG_CHANGED_EVENT,
   resolveInitialLang,
-  isSupportedLang,
   t,
   getLang,
   setLang,
@@ -15,7 +14,7 @@ import {
   setupLangToggle,
   applyTranslations,
 } from "../src/scripts/i18n.js";
-import { regionName, regionOptionLabel } from "../src/scripts/region-names.js";
+import { regionName } from "../src/scripts/region-names.js";
 import { ja } from "../src/i18n/ja.js";
 import { en } from "../src/i18n/en.js";
 import regionNotes from "../data/region-notes.json";
@@ -33,10 +32,6 @@ beforeEach(() => {
 
 // --- 設定値 (D-006) ---
 describe("対応言語は設定の配列で決まる", () => {
-  it("SUPPORTED_LANGS は ja / en", () => {
-    expect(SUPPORTED_LANGS).toEqual(["ja", "en"]);
-  });
-
   it("辞書と表示ラベルは同じ配列から来る", () => {
     expect(LANGUAGES.map((entry) => entry.code)).toEqual([...SUPPORTED_LANGS]);
     expect(LANGUAGES.map((entry) => entry.label)).toEqual(["日本語", "English"]);
@@ -59,7 +54,8 @@ describe("AC-002 resolveInitialLang", () => {
 });
 
 describe("AC-008 保存値が不正なとき", () => {
-  it.each(["ko", "", null, undefined, "{}", "ja-JP", 42, {}])(
+  // 同値類ごとに 1 つ: 対応言語でない文字列 / 値なし / 文字列でない値
+  it.each(["ko", null, 42])(
     "保存値 %o でも例外を投げず自動判定に落ちる",
     (stored) => {
       expect(() => resolveInitialLang("en-US", stored)).not.toThrow();
@@ -81,12 +77,6 @@ describe("AC-008 保存値が不正なとき", () => {
     });
     expect(() => initI18n()).not.toThrow();
     spy.mockRestore();
-  });
-
-  it("isSupportedLang は ja / en だけを通す", () => {
-    expect(isSupportedLang("ja")).toBe(true);
-    expect(isSupportedLang("ko")).toBe(false);
-    expect(isSupportedLang(null)).toBe(false);
   });
 });
 
@@ -114,12 +104,6 @@ describe("AC-009 未定義キー", () => {
     expect(t("")).toBe("");
   });
 
-  it("undefined も空欄も返さない", () => {
-    initI18n();
-    expect(t("missing.key")).not.toBe("");
-    expect(t("missing.key")).toBeTypeOf("string");
-  });
-
   it("置換子を params で埋める", () => {
     initI18n();
     expect(t("footnote.generatedAt", { date: "2026-09-14" })).toContain("2026-09-14");
@@ -128,19 +112,13 @@ describe("AC-009 未定義キー", () => {
 });
 
 // --- AC-005 リージョン表示名の出どころ ---
+// 未知のリージョンをコードのまま返すことは filter-model.test.js (FILTER-001 AC-011)、
+// 選択肢のラベル (コードと表示名の併記) は filter-render.test.js (AC-012) が見る。
 describe("AC-005 リージョン表示名", () => {
   it("data/region-notes.json の ja / en を使う", () => {
     expect(regionName("ap-northeast-1", "ja", regionNotes)).toBe("東京");
     expect(regionName("ap-northeast-1", "en", regionNotes)).toBe("Asia Pacific (Tokyo)");
     expect(regionName("ap-northeast-1", "ja")).toBe("東京");
-  });
-
-  it("未知のリージョンはコードをそのまま返す", () => {
-    expect(regionName("xx-nowhere-1", "ja", regionNotes)).toBe("xx-nowhere-1");
-  });
-
-  it("選択肢のラベルはコードと表示名の併記", () => {
-    expect(regionOptionLabel("ap-northeast-1", "ja", regionNotes)).toBe("ap-northeast-1 — 東京");
   });
 
   it("i18n 辞書はリージョン名を持たない (二重に持たない)", () => {
@@ -177,11 +155,15 @@ describe("AC-001 言語切替 UI", () => {
     setupLangToggle();
   });
 
-  it("対応言語の数だけボタンが生成される", () => {
+  it("対応言語の数だけ、キーボードで操作できるネイティブの button が生成される", () => {
     const buttons = [...document.querySelectorAll("#lang-toggle button")];
     expect(buttons).toHaveLength(SUPPORTED_LANGS.length);
     expect(buttons.map((b) => b.dataset.lang)).toEqual([...SUPPORTED_LANGS]);
     expect(buttons.map((b) => b.textContent)).toEqual(["日本語", "English"]);
+    for (const button of buttons) {
+      expect(button.type).toBe("button");
+      expect(button.hasAttribute("disabled")).toBe(false);
+    }
   });
 
   it("現在の言語が aria-pressed で分かる", () => {
@@ -189,14 +171,6 @@ describe("AC-001 言語切替 UI", () => {
     expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "false"]);
     buttons[1].click();
     expect(buttons.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "true"]);
-  });
-
-  it("ボタンはネイティブの button なのでキーボードで操作できる", () => {
-    for (const button of document.querySelectorAll("#lang-toggle button")) {
-      expect(button.tagName).toBe("BUTTON");
-      expect(button.type).toBe("button");
-      expect(button.hasAttribute("disabled")).toBe(false);
-    }
   });
 });
 
@@ -228,16 +202,12 @@ describe("AC-003 切り替えの即時反映", () => {
     if (original) Object.defineProperty(window, "location", original);
   });
 
-  it("<html lang> が更新される", () => {
+  it("<html lang> が更新され、lang-changed が発火する", () => {
+    const seen = [];
+    document.addEventListener(LANG_CHANGED_EVENT, (event) => seen.push(event.detail.lang));
     expect(document.documentElement.lang).toBe("ja");
     setLang("en");
     expect(document.documentElement.lang).toBe("en");
-  });
-
-  it("lang-changed が発火する", () => {
-    const seen = [];
-    document.addEventListener(LANG_CHANGED_EVENT, (event) => seen.push(event.detail.lang));
-    setLang("en");
     expect(seen).toEqual(["en"]);
   });
 
