@@ -68,6 +68,7 @@ describe("CLI の引数解析", () => {
       date: "2026-09-14",
       dryRun: true,
       fromRaw: null,
+      merge: true,
     });
     expect(() => parseArgs(["--profile", "p", "--account-kind", "k", "--date", "2026/09/14"])).toThrow("--date");
     expect(() => parseArgs(["--profile", "p", "--account-kind", "k", "--regions", " , "])).toThrow("--regions");
@@ -81,6 +82,8 @@ describe("CLI の引数解析", () => {
     });
     expect(parsed.regions).toEqual(defaultRegions);
     expect(parsed.date).toBe("2026-09-14");
+    // 全件のときは重ねずに書き直す (AC-016 のマージは --regions を渡したときだけ)
+    expect(parsed.merge).toBe(false);
     // _source はメタ情報なのでリージョンとして扱わない
     expect(parsed.regions).not.toContain("_source");
     expect(parsed.regions).toContain("ap-northeast-1");
@@ -273,6 +276,267 @@ describe("AC-010 失敗しても止まらない", () => {
   });
 });
 
+// SSO のトークンが切れたときの aws CLI の振る舞い。全呼び出しが status 255 で落ちる。
+const expiredRunner = () =>
+  fakeRunner(() => ({ status: 255, stdout: "", stderr: "Error when retrieving token from sso: Token has expired and refresh failed\n" }));
+
+const snapshotFiles = ["models.json", "profiles.json", "fetch-log.json"];
+const readSnapshotFiles = (dataDir) => snapshotFiles.map((name) => readFileSync(join(dataDir, name), "utf8"));
+
+describe("AC-015 安全弁", () => {
+  const common = { profile: "sandbox", accountKind: "sandbox", date: "2026-09-14" };
+
+  it("全リージョンが失敗したら (SSO のトークン切れ) 既存の生成物を 1 バイトも変えず、理由を返す", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    runSnapshot({ ...common, runner: tokyoOkUsEastDenied(), regions: ["ap-northeast-1", "us-east-1"], dataDir, rawRoot, generatedAt: "2026-09-14T08:10:00Z" });
+    const before = readSnapshotFiles(dataDir);
+
+    const lines = [];
+    const result = runSnapshot({
+      ...common,
+      runner: expiredRunner(),
+      regions: ["ap-northeast-1", "us-east-1"],
+      dataDir,
+      rawRoot,
+      generatedAt: "2026-09-15T00:00:00Z",
+      log: (line) => lines.push(line),
+    });
+
+    expect(result.guard).toMatch(/status: "ok" のリージョンが 1 件もありません/);
+    expect(readSnapshotFiles(dataDir)).toEqual(before);
+    expect(lines.join("")).toContain("安全弁");
+    // 理由にも生成物にも API のエラー原文を入れない (D-008)
+    expect(result.guard).not.toContain("Token has expired");
+  });
+
+  it("生成物がまだ無い初回でも、全リージョンが失敗したら書かない", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    const result = runSnapshot({ ...common, runner: expiredRunner(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z" });
+    expect(result.guard).not.toBeNull();
+    for (const name of snapshotFiles) expect(existsSync(join(dataDir, name))).toBe(false);
+  });
+
+  it("モデル数が前回の半分未満になったら書かない。半分ちょうどなら書く", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    runSnapshot({ ...common, runner: tokyoOkUsEastDenied(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-14T08:10:00Z" });
+    const before = readSnapshotFiles(dataDir);
+    // fixture は 5 モデル。2 モデルだけ返す runner (半分未満) と、前回を 4 モデルに差し替えての 2 モデル (半分ちょうど)
+    const fm = JSON.parse(FM_TOKYO_RAW);
+    const twoModels = JSON.stringify({ ...fm, modelSummaries: fm.modelSummaries.slice(0, 2) });
+    const shrunk = () =>
+      fakeRunner((args) => ({ status: 0, stdout: args[1] === "list-foundation-models" ? twoModels : IP_TOKYO_RAW, stderr: "" }));
+
+    const tripped = runSnapshot({ ...common, runner: shrunk(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z" });
+    expect(tripped.guard).toMatch(/5 から 2/);
+    expect(readSnapshotFiles(dataDir)).toEqual(before);
+
+    const previous = JSON.parse(before[0]);
+    const fourModels = Object.fromEntries(Object.entries(previous).slice(0, 4));
+    writeFileSync(join(dataDir, "models.json"), serialize(fourModels));
+    const passed = runSnapshot({ ...common, runner: shrunk(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z" });
+    expect(passed.guard).toBeNull();
+    expect(Object.keys(JSON.parse(readFileSync(join(dataDir, "models.json"), "utf8")))).toHaveLength(2);
+  });
+
+  it("--from-raw でも安全弁が働く (全リージョン失敗の生データからは書き直さない)", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    runSnapshot({ ...common, runner: tokyoOkUsEastDenied(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-14T08:10:00Z" });
+    const before = readSnapshotFiles(dataDir);
+    // 別の日付に、全リージョン失敗の生データだけを作る (dry-run なので data/*.json には触らない)
+    runSnapshot({ ...common, date: "2026-09-15", runner: expiredRunner(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z", dryRun: true });
+
+    const result = runFromRaw({ accountKind: "sandbox", date: "2026-09-15", dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z" });
+    expect(result.guard).not.toBeNull();
+    expect(readSnapshotFiles(dataDir)).toEqual(before);
+  });
+
+  it("--dry-run でも安全弁の判定は返す", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    const result = runSnapshot({ ...common, runner: expiredRunner(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z", dryRun: true });
+    expect(result.guard).not.toBeNull();
+  });
+});
+
+// リージョンごとに応答を変えられる runner。plan[region] が null なら両 API とも SCP 拒否で失敗する。
+const regionRunner = (plan) =>
+  fakeRunner((args) => {
+    const isFm = args[1] === "list-foundation-models";
+    const entry = plan[argValue(args, "--region")];
+    if (!entry) return { status: 254, stdout: "", stderr: isFm ? FM_DENY : IP_DENY };
+    return { status: 0, stdout: isFm ? entry.fm : entry.ip, stderr: "" };
+  });
+
+const FM_TOKYO = JSON.parse(FM_TOKYO_RAW);
+const IP_TOKYO = JSON.parse(IP_TOKYO_RAW);
+const DROPPED_MODEL = FM_TOKYO.modelSummaries[0].modelId;
+const DROPPED_PROFILE = IP_TOKYO.inferenceProfileSummaries[0].inferenceProfileId;
+// fixture から 1 モデル・1 プロファイルを抜いた応答
+const FM_WITHOUT = JSON.stringify({ ...FM_TOKYO, modelSummaries: FM_TOKYO.modelSummaries.slice(1) });
+const IP_WITHOUT = JSON.stringify({
+  ...IP_TOKYO,
+  inferenceProfileSummaries: IP_TOKYO.inferenceProfileSummaries.filter((s) => s.inferenceProfileId !== DROPPED_PROFILE),
+});
+const FULL = { fm: FM_TOKYO_RAW, ip: IP_TOKYO_RAW };
+const readData = (dataDir, name) => JSON.parse(readFileSync(join(dataDir, name), "utf8"));
+
+describe("AC-016 --regions の部分取得は既存の生成物に重ねる", () => {
+  const ALL = ["ap-northeast-1", "ap-northeast-3", "us-east-1"];
+  const common = { profile: "sandbox", accountKind: "sandbox", date: "2026-09-14" };
+
+  // 1 回目: 全件取得 (東京と大阪は成功、us-east-1 は denied)
+  const seed = () => {
+    const dirs = makeDirs();
+    runSnapshot({
+      ...common,
+      ...dirs,
+      runner: regionRunner({ "ap-northeast-1": FULL, "ap-northeast-3": FULL }),
+      regions: ALL,
+      generatedAt: "2026-09-14T08:10:00Z",
+    });
+    return dirs;
+  };
+
+  it("取得しなかったリージョンの denied の行・モデル・プロファイルを残し、generatedAt は前回の値を引き継ぐ", () => {
+    const { dataDir, rawRoot } = seed();
+    const before = { models: readData(dataDir, "models.json"), profiles: readData(dataDir, "profiles.json") };
+
+    const result = runSnapshot({
+      ...common,
+      dataDir,
+      rawRoot,
+      date: "2026-09-15",
+      runner: regionRunner({ "ap-northeast-1": FULL }),
+      regions: ["ap-northeast-1"],
+      generatedAt: "2026-09-15T00:00:00Z",
+      merge: true,
+    });
+
+    expect(result.guard).toBeNull();
+    const fetchLog = readData(dataDir, "fetch-log.json");
+    expect(Object.keys(fetchLog.regions)).toEqual(ALL);
+    expect(fetchLog.regions["us-east-1"]).toEqual({ status: "denied", cause: "scp-deny" });
+    // 大阪のデータはまだ 2026-09-14 のものなので、取得日時は古い方のまま
+    expect(fetchLog.generatedAt).toBe("2026-09-14T08:10:00Z");
+    // 同じ応答で取り直したので models / profiles は変わらない
+    expect(readData(dataDir, "models.json")).toEqual(before.models);
+    expect(readData(dataDir, "profiles.json")).toEqual(before.profiles);
+    // 要約に使う fetchedLog はこの回に取得したリージョンだけ
+    expect(summarize(result.fetchedLog)).toEqual({ ok: 1 });
+  });
+
+  it("取り直したリージョンから消えたモデルはそのリージョンだけを失い、どこにも無くなれば行ごと消える", () => {
+    const { dataDir, rawRoot } = seed();
+    const partial = (region, generatedAt) =>
+      runSnapshot({
+        ...common,
+        dataDir,
+        rawRoot,
+        date: "2026-09-15",
+        runner: regionRunner({ [region]: { fm: FM_WITHOUT, ip: IP_WITHOUT } }),
+        regions: [region],
+        generatedAt,
+        merge: true,
+      });
+
+    partial("ap-northeast-1", "2026-09-15T00:00:00Z");
+    expect(Object.keys(readData(dataDir, "models.json")[DROPPED_MODEL].availability)).toEqual(["ap-northeast-3"]);
+    expect(Object.keys(readData(dataDir, "profiles.json")[DROPPED_PROFILE].sources)).toEqual(["ap-northeast-3"]);
+
+    partial("ap-northeast-3", "2026-09-15T01:00:00Z");
+    expect(readData(dataDir, "models.json")[DROPPED_MODEL]).toBeUndefined();
+    expect(readData(dataDir, "profiles.json")[DROPPED_PROFILE]).toBeUndefined();
+    // 他のモデルは両リージョンに残る
+    const rest = readData(dataDir, "models.json")[FM_TOKYO.modelSummaries[1].modelId];
+    expect(Object.keys(rest.availability)).toEqual(["ap-northeast-1", "ap-northeast-3"]);
+    // us-east-1 は取っていないので、取得日時は 1 回目のまま
+    expect(readData(dataDir, "fetch-log.json").generatedAt).toBe("2026-09-14T08:10:00Z");
+  });
+
+  it("取り直したリージョンが denied になったら、そのリージョンを models / profiles から外す", () => {
+    const { dataDir, rawRoot } = seed();
+    runSnapshot({
+      ...common,
+      dataDir,
+      rawRoot,
+      date: "2026-09-15",
+      runner: regionRunner({ "ap-northeast-3": FULL }),
+      regions: ["ap-northeast-1", "ap-northeast-3"],
+      generatedAt: "2026-09-15T00:00:00Z",
+      merge: true,
+    });
+    expect(readData(dataDir, "fetch-log.json").regions["ap-northeast-1"]).toEqual({ status: "denied", cause: "scp-deny" });
+    expect(JSON.stringify(readData(dataDir, "models.json"))).not.toContain("ap-northeast-1");
+    // destination には ap-northeast-1 が現れうるので、起点 (sources のキー) だけを見る
+    for (const profile of Object.values(readData(dataDir, "profiles.json"))) {
+      expect(Object.keys(profile.sources)).not.toContain("ap-northeast-1");
+    }
+  });
+
+  it("生成物にある全リージョンを取り直したときだけ generatedAt をこの回の値にする", () => {
+    const { dataDir, rawRoot } = seed();
+    runSnapshot({
+      ...common,
+      dataDir,
+      rawRoot,
+      date: "2026-09-15",
+      runner: regionRunner({ "ap-northeast-1": FULL, "ap-northeast-3": FULL }),
+      regions: ALL,
+      generatedAt: "2026-09-15T00:00:00Z",
+      merge: true,
+    });
+    expect(readData(dataDir, "fetch-log.json").generatedAt).toBe("2026-09-15T00:00:00Z");
+  });
+
+  it("安全弁のモデル数はマージ後の全体どうしで比べる (モデルの少ないリージョン 1 つの取り直しでは止めない)", () => {
+    const { dataDir, rawRoot } = seed();
+    const fm = JSON.stringify({ ...FM_TOKYO, modelSummaries: FM_TOKYO.modelSummaries.slice(0, 1) });
+    const result = runSnapshot({
+      ...common,
+      dataDir,
+      rawRoot,
+      date: "2026-09-15",
+      runner: regionRunner({ "ap-northeast-1": { fm, ip: IP_TOKYO_RAW } }),
+      regions: ["ap-northeast-1"],
+      generatedAt: "2026-09-15T00:00:00Z",
+      merge: true,
+    });
+    // この回の取得は 1 モデルでも、大阪に残る分と合わせて 5 モデルのまま
+    expect(result.guard).toBeNull();
+    expect(Object.keys(readData(dataDir, "models.json"))).toHaveLength(FM_TOKYO.modelSummaries.length);
+  });
+
+  it("部分取得が全滅したら (SSO のトークン切れ) 既存の生成物を変えない", () => {
+    const { dataDir, rawRoot } = seed();
+    const before = readSnapshotFiles(dataDir);
+    const result = runSnapshot({
+      ...common,
+      dataDir,
+      rawRoot,
+      date: "2026-09-15",
+      runner: expiredRunner(),
+      regions: ["ap-northeast-1"],
+      generatedAt: "2026-09-15T00:00:00Z",
+      merge: true,
+    });
+    expect(result.guard).not.toBeNull();
+    expect(readSnapshotFiles(dataDir)).toEqual(before);
+  });
+
+  it("merge を渡さない全件取得は、生成物を取得結果だけで書き直す (従来どおり)", () => {
+    const { dataDir, rawRoot } = seed();
+    runSnapshot({
+      ...common,
+      dataDir,
+      rawRoot,
+      date: "2026-09-15",
+      runner: regionRunner({ "ap-northeast-1": FULL }),
+      regions: ["ap-northeast-1"],
+      generatedAt: "2026-09-15T00:00:00Z",
+    });
+    expect(Object.keys(readData(dataDir, "fetch-log.json").regions)).toEqual(["ap-northeast-1"]);
+  });
+});
+
 describe("--from-raw 生データからの再正規化 (D-008)", () => {
   it("--from-raw を渡すと --profile は要らず、日付が --date の代わりになる", () => {
     const parsed = parseArgs(["--from-raw", "2026-09-14", "--account-kind", "sandbox"], {
@@ -288,6 +552,16 @@ describe("--from-raw 生データからの再正規化 (D-008)", () => {
       parseArgs(["--from-raw", "2026-09-14", "--account-kind", "k", "--regions", "us-east-1"]),
     ).toThrow("同時に指定できません");
     expect(USAGE).toContain("--from-raw");
+  });
+
+  it("--from-raw と --date、--from-raw と --profile の同時指定は黙って無視せずに弾く", () => {
+    expect(() => parseArgs(["--from-raw", "2026-09-14", "--account-kind", "k", "--date", "2026-09-15"])).toThrow(
+      "--from-raw と --date は同時に指定できません",
+    );
+    expect(() => parseArgs(["--from-raw", "2026-09-14", "--account-kind", "k", "--profile", "sandbox"])).toThrow(
+      "--from-raw と --profile は同時に指定できません",
+    );
+    expect(USAGE).toContain("--from-raw は --profile / --regions / --date と同時に指定できない");
   });
 
   it("生データを読み直して runSnapshot と同じ生成物を作る (aws は呼ばない)", () => {

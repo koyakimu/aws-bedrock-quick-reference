@@ -21,6 +21,7 @@ data/
 ├── overrides.json      # 手書き。モデル ID / プロファイル ID ごとの備考 (ja/en)
 ├── mantle.json         # 手書き。bedrock-mantle の提供リージョンと対応モデル (D-010)
 ├── price-model-map.json # 手書き。価格表のモデル名 → モデル ID (D-009)
+├── model-policies.json # 手書き。モデル ID ごとの例外 (不正利用検知のデータ保持、公開日の上書き)
 ├── marketplace-prices.json # 生成物。手編集禁止。Marketplace の offer の単価 (D-018)
 ├── feature-names.json  # 手書き。docs の機能名 → 正規化キー・表示名・既定の列 (D-015)
 ├── feature-model-map.json # 手書き。自動で引けないモデルカード → モデル ID (D-015)
@@ -98,6 +99,13 @@ node scripts/fetch-bedrock-snapshot.mjs --profile <名前> --account-kind sandbo
 - `--profile` と `--account-kind` は必須。`--account-kind` は `fetch-log.json` に載る
   表示用の種別で、アカウント ID は記録しない (AC-011)
 - `--regions a,b` で対象を絞れる。省くと `data/region-notes.json` のキー全件 (33 リージョン)
+- `--regions` を渡したときは、取得したリージョンの分だけを既存の `models.json` / `profiles.json` /
+  `fetch-log.json` に重ねる。他のリージョンの行 (denied を含む) は残る。取り直したリージョンから消えた
+  モデルはそのリージョンだけを失い、どのリージョンにも残らなければ行ごと消える。`generatedAt` は
+  生成物の中で最も古い取得の時刻で、取得していないリージョンが残る間は前回の値を引き継ぐ (DATA-001 AC-016)
+- **安全弁**: この回に取得したリージョンに `status: "ok"` が 1 件も無いとき (SSO のトークン切れなど) と、
+  `models.json` のモデル数が前回の半分未満になるときは、`data/*.json` を書かずに終了コード 1 で終わる。
+  `--from-raw` / `--dry-run` でも同じ (DATA-001 AC-015)
 - `--date YYYY-MM-DD` で `data/raw/<日付>/` の日付を上書きできる。既定は JST の今日
 - `--dry-run` は取得と生データの保存だけ行い、`data/*.json` を書かない
 - 正規化の規則を変えたときは、取り直さずに `data/raw/<日付>/` から作り直せる。`aws` は呼ばない:
@@ -107,7 +115,8 @@ node scripts/fetch-bedrock-snapshot.mjs --profile <名前> --account-kind sandbo
   ```
 
   `--from-raw` では `--profile` は要らない（`--account-kind` は必須）。既存の
-  `fetch-log.json` に `generatedAt` があれば、取得し直していないのでその値を引き継ぐ
+  `fetch-log.json` に `generatedAt` があれば、取得し直していないのでその値を引き継ぐ。
+  `--from-raw` と `--profile` / `--regions` / `--date` は同時に指定できない
 - 更新のタイミングは新しいモデルや推論プロファイルが出たとき。取得日時を画面に出すので、
   古さは読み手が判断できる
 
@@ -128,7 +137,9 @@ node scripts/fetch-bedrock-prices.mjs
 ```
 
 `aws` を呼ぶので、エージェントから実行するときは Bash のサンドボックスを外す。Marketplace 経由でないモデルは
-`Agreement not supported for this model` になり、数えるだけで失敗にしない。
+`Agreement not supported for this model` になり、数えるだけで失敗にしない。それ以外の失敗が 1 件でもあるか、
+`byModel` が前回の `data/marketplace-prices.json` の半分未満なら、書かずに終了コード 1 で終わる
+(PRICE-001 AC-014)。`--dry-run` は取得と生データの保存だけ行う。
 
 価格は AWS Price List Bulk API から取る。**認証は要らない**ので `aws sso login` も
 `--profile` も不要。判定データ (`models.json` 等) を取り直した後に走らせる。
