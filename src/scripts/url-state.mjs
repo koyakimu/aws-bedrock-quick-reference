@@ -6,6 +6,8 @@ import {
   MODALITIES,
   NO_LIMIT,
   canonicalLimitValue,
+  customLimitCodes,
+  customLimitValue,
   isCustomLimit,
   normalizeCustomLimit,
 } from "./filter-model.mjs";
@@ -191,7 +193,13 @@ export function serializeState(state = {}, { defaultCols = [] } = {}) {
       continue;
     }
     if (name === "limit") {
-      if (merged.limit && merged.limit !== NO_LIMIT) params.set("limit", merged.limit);
+      if (!merged.limit || merged.limit === NO_LIMIT) continue;
+      // カスタムはコードを昇順・重複なしに揃えてから書く (FILTER-001 AC-016)。
+      // 呼び出し側が正規化していない値を渡しても同じ URL になる。
+      const value = isCustomLimit(merged.limit)
+        ? customLimitValue(customLimitCodes(merged.limit))
+        : merged.limit;
+      params.set("limit", value);
       continue;
     }
     if (name === "cols") {

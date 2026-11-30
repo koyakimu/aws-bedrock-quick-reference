@@ -130,13 +130,15 @@ export function outsideCount(places) {
 // --- 行の並び (TABLE-001 AC-014 / D-011) ----------------------------------
 
 /**
- * 行を プロバイダ → モデル名 の 2 段で並べる純関数 (TABLE-001 AC-014)。
+ * 行の並び順を決める純関数 (TABLE-001 AC-014)。
  * table-engine.js の sortRows (列ヘッダでの並べ替え) とは別物なので orderRows と呼ぶ。
  *
  *  - `pinned` (既定): PINNED_PROVIDERS を先頭に固定し、残りをプロバイダ名の昇順
  *  - `alpha`: 全プロバイダを名前の昇順。固定は無い
+ *  - `newest`: Bedrock での提供開始日 (releasedAt) の新しい順。日付が分からない行は末尾。
+ *    同じ日付・日付不明の行どうしは `alpha` と同じ並び
  *
- * どちらの値でも同じプロバイダの中はモデル名の昇順。行を落としたり増やしたりはしない。
+ * どの値でも、ほかの条件が同じならプロバイダ → モデル名 の昇順。行を落としたり増やしたりはしない。
  * REGIONS-001 の行列も同じ関数で並べる (REGIONS-001 AC-003)。
  */
 export function orderRows(rows, { sort = DEFAULT_SORT, lang = "ja" } = {}) {

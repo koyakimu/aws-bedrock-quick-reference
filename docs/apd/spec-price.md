@@ -1,7 +1,7 @@
 ---
 spec_id: "PRICE-001"
 context: "price"
-version: 5
+version: 6
 issue_ref: null
 title: "公開価格表の取り込みと、同じ行で見える価格の目安"
 decision_refs:
@@ -169,7 +169,7 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 
 | AC ID | Test Type | Description |
 |-------|-----------|-------------|
-| AC-001 | unit (vitest, node) | `okRegions(fetchLog)` が `status: "ok"` だけを昇順で返すこと、実データで 17 件になること、`parsePriceArgs` が `--regions` / `--date` / 不正な引数を扱うこと、`PRICE_OFFERS` が 2 つであることを検証 |
+| AC-001 | unit (vitest, node) | `okRegions(fetchLog)` が `status: "ok"` だけを昇順で返すこと、実データの `fetch-log.json` で `status: "ok"` のリージョンがちょうど全件対象になること（件数は取り直しで変わるので固定しない）、`parsePriceArgs` が `--regions` / `--date` / 不正な引数を扱うこと、`PRICE_OFFERS` が 2 つであることを検証 |
 | AC-002 | unit (vitest, node) | `rawName(offer, region)` と `priceFileUrl(offer, region)` の文字列、`.gitignore` に `data/raw/` があること、`--from-raw` が `--regions` と併用できないことを検証 |
 | AC-003 | 目視 + 構成 | `prices.mjs` が `node:fs` / `fetch` / `Date` を import しないこと（`fetch-bedrock-prices.mjs` だけが持つ） |
 | AC-004 | unit (vitest, node) | `toPerMillion` の 1K / 1M / 非トークン単位、`roundPrice` の 6 桁、`axisOf` の 4 軸と範囲外 5 種、`kindOf` の 7 種別と組み合わせ、`readProduct` が 2 つの offer それぞれで 軸・種別・mantle・latency optimized を正しく読むことを検証 |
@@ -244,6 +244,7 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 
 ## 変更履歴
 
+- **version 6** (2026-11-30): Test Strategy の AC-001 を、実データで 17 件と固定する書き方から、`status: "ok"` のリージョンがちょうど全件対象になるという性質の検証に改めた（テストは既にそうなっている）。挙動は変えない（issue #29）
 - **version 1** (2026-09-14): 初版
 - **version 5** (2026-11-30): 推論先の限定が付いているときは、価格列と価格の並べ替えに Global の単価を使わず In-Region / Geo の単価を使う（AC-013）。理由: 東京起点で「日本国内」に限定しても Claude Haiku 4.5 が Global の $1.00 / $5.00 のまま表示され、限定内で使える単価（$1.10 / $5.50）より安く見えた
 - **version 4** (2026-10-08): Global のバッチ・キャッシュ (`globalBatch` / `globalCacheRead` / `globalCacheWrite`) を取り込み、詳細の Global のタブに出す (D-019)
