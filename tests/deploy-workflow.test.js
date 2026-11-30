@@ -15,7 +15,17 @@ const source = readFileSync(DEPLOY_PATH, "utf8");
 const workflow = parseYaml(source);
 const steps = workflow.jobs.build.steps;
 const runs = steps.filter((step) => typeof step.run === "string").map((step) => step.run);
-const uses = steps.filter((step) => typeof step.uses === "string").map((step) => step.uses);
+
+// .github/workflows/ の全 YAML。ワークフローを足しても同じ規則が当たるように、ファイル名を固定しない。
+const workflowFiles = readdirSync(WORKFLOW_DIR).filter((name) => /\.ya?ml$/.test(name));
+const allWorkflows = workflowFiles.map((name) => {
+  const text = readFileSync(join(WORKFLOW_DIR, name), "utf8");
+  const parsed = parseYaml(text);
+  const allSteps = Object.values(parsed.jobs ?? {}).flatMap((job) => job.steps ?? []);
+  return { name, text, parsed, steps: allSteps };
+});
+// docs の機能表を取り直す定期実行だけは、意図してデータを取得する (FEATURE-001 / D-016)。
+const FETCHING_WORKFLOWS = ["refresh-features.yml"];
 
 describe("DEPLOY-001 公開用ワークフロー", () => {
   it("パーサが期待どおりの骨格を読めている", () => {
@@ -27,12 +37,6 @@ describe("DEPLOY-001 公開用ワークフロー", () => {
   describe("AC-001 npm ci → npm test → npm run build → upload/deploy の順", () => {
     it("run ステップの並びが仕様どおり", () => {
       expect(runs).toEqual(["npm ci", "npm test", "npm run build"]);
-    });
-
-    it("test が build より前にある", () => {
-      const indexOf = (command) => steps.findIndex((step) => step.run === command);
-      expect(indexOf("npm test")).toBeLessThan(indexOf("npm run build"));
-      expect(indexOf("npm ci")).toBeLessThan(indexOf("npm test"));
     });
 
     it("upload-pages-artifact が dist を、deploy ジョブが build を待って公開する", () => {
@@ -58,10 +62,8 @@ describe("DEPLOY-001 公開用ワークフロー", () => {
     ];
 
     it(".github/workflows/ のどの YAML にも AWS の認証要素が無い", () => {
-      const files = readdirSync(WORKFLOW_DIR).filter((name) => /\.ya?ml$/.test(name));
-      expect(files).toContain("deploy.yml");
-      for (const name of files) {
-        const text = readFileSync(join(WORKFLOW_DIR, name), "utf8");
+      expect(workflowFiles).toContain("deploy.yml");
+      for (const { name, text } of allWorkflows) {
         for (const needle of forbidden) {
           expect(text, `${name} に ${needle} が含まれている`).not.toContain(needle);
         }
@@ -70,37 +72,43 @@ describe("DEPLOY-001 公開用ワークフロー", () => {
       }
     });
 
-    it("CI でデータを取得しない (fetch スクリプトも aws CLI も呼ばない)", () => {
-      expect(runs.join("\n")).not.toMatch(/fetch-bedrock-snapshot|aws\s/);
-      expect(uses.every((action) => action.startsWith("actions/"))).toBe(true);
+    it("CI でデータを取得しない (fetch スクリプトも aws CLI も呼ばず、公式の actions/ だけを使う)", () => {
+      const checked = allWorkflows.filter(({ name }) => !FETCHING_WORKFLOWS.includes(name));
+      expect(checked.map(({ name }) => name)).toEqual(expect.arrayContaining(["deploy.yml", "pr-preview.yml"]));
+      for (const { name, text, steps: workflowSteps } of checked) {
+        const workflowRuns = workflowSteps.filter((step) => typeof step.run === "string").map((step) => step.run);
+        expect(workflowRuns.join("\n"), name).not.toMatch(/fetch-bedrock-|aws\s/);
+        expect(text, name).not.toContain("data/raw");
+        for (const step of workflowSteps) {
+          if (typeof step.uses === "string") expect(step.uses, name).toMatch(/^actions\//);
+        }
+      }
     });
   });
 
   describe("AC-005 権限の最小化", () => {
-    it("permissions が 3 キーのみ", () => {
+    it("permissions が 3 キーのみで、ジョブ単位で上書きしていない", () => {
       expect(workflow.permissions).toEqual({
         contents: "read",
         pages: "write",
         "id-token": "write",
       });
-    });
-
-    it("ジョブ単位で permissions を上書きしていない", () => {
       for (const job of Object.values(workflow.jobs)) {
         expect(job.permissions).toBeUndefined();
       }
     });
   });
 
-  describe("AC-006 テストが落ちたら公開しない", () => {
-    it("continue-on-error / if で失敗を握り潰していない", () => {
-      expect(source).not.toContain("continue-on-error");
-      expect(source).not.toMatch(/always\(\)/);
-      for (const step of steps) expect(step.if).toBeUndefined();
-    });
-
-    it("deploy ジョブは build の成功を待つ", () => {
-      expect(workflow.jobs.deploy.needs).toBe("build");
+  // deploy ジョブが build の成功を待つことは AC-001 の upload / deploy のテストが見る。
+  describe("AC-006 テストが落ちたら公開しない (全ワークフロー共通)", () => {
+    // deploy は公開を、pr-preview は artifact を、refresh-features は PR を、失敗した後に作らない。
+    it("どのワークフローも continue-on-error / always() / ステップの if で失敗を握り潰していない", () => {
+      expect(workflowFiles.length).toBeGreaterThan(0);
+      for (const { name, text, steps: workflowSteps } of allWorkflows) {
+        expect(text, name).not.toContain("continue-on-error");
+        expect(text, name).not.toMatch(/always\(\)/);
+        for (const step of workflowSteps) expect(step.if, name).toBeUndefined();
+      }
     });
   });
 

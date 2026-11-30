@@ -1,6 +1,7 @@
 // @vitest-environment node
 // FEATURE-001 / D-016: docs の機能表を週 1 回 (月曜 JST 06:00) 取り直して PR を作るワークフローの定義を検証する。
-// AWS の認証要素を持たないこと (D-002) と、権限が PR 作成に要る 2 つだけであることを固定する。
+// 権限が PR 作成に要る 2 つだけであることを固定する。AWS の認証要素・secrets 参照を持たないこと (D-002) と
+// 失敗を握り潰さないことは deploy-workflow.test.js が全ワークフローを回って見る。
 import { describe, it, expect } from "vitest";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -36,11 +37,16 @@ describe("FEATURE-001 定期取得ワークフロー (refresh-features.yml)", ()
     for (const job of Object.values(workflow.jobs)) expect(job.permissions).toBeUndefined();
   });
 
-  it("使う action は公式の checkout / setup-node / upload-artifact だけ (Node 22 + npm キャッシュ)", () => {
+  // 版 (@v4) と Node のバージョンは固定しない。上げても不具合にならないため。
+  it("使う action は公式 (actions/) の checkout / setup-node / upload-artifact だけ (npm キャッシュ)", () => {
     const uses = steps.filter((step) => typeof step.uses === "string").map((step) => step.uses);
-    expect(uses).toEqual(["actions/checkout@v4", "actions/setup-node@v4", "actions/upload-artifact@v4"]);
-    const setup = steps.find((step) => step.uses === "actions/setup-node@v4");
-    expect(setup.with["node-version"]).toBe(22);
+    expect(uses.every((action) => action.startsWith("actions/"))).toBe(true);
+    expect(uses.map((action) => action.replace(/@.*$/, ""))).toEqual([
+      "actions/checkout",
+      "actions/setup-node",
+      "actions/upload-artifact",
+    ]);
+    const setup = steps.find((step) => String(step.uses).startsWith("actions/setup-node@"));
     expect(setup.with.cache).toBe("npm");
   });
 
@@ -63,9 +69,9 @@ describe("FEATURE-001 定期取得ワークフロー (refresh-features.yml)", ()
   });
 
   describe("PR の作り方", () => {
-    it("トークンは github.token を GH_TOKEN で渡す (secrets 参照を持たない)", () => {
+    // secrets 参照を持たないことは deploy-workflow.test.js が全ワークフローを回って見る。
+    it("トークンは github.token を GH_TOKEN で渡す", () => {
       expect(prStep.env.GH_TOKEN).toBe("${{ github.token }}");
-      expect(source).not.toMatch(/secrets\./);
     });
 
     it("固定ブランチ bot/refresh-features に data/features.json だけを commit して force push する", () => {
@@ -89,7 +95,7 @@ describe("FEATURE-001 定期取得ワークフロー (refresh-features.yml)", ()
     });
 
     it("summary.md を artifact に残す (無くても失敗しない)", () => {
-      const upload = steps.find((step) => step.uses === "actions/upload-artifact@v4");
+      const upload = steps.find((step) => String(step.uses).startsWith("actions/upload-artifact@"));
       expect(steps.indexOf(upload)).toBeLessThan(steps.indexOf(prStep));
       expect(upload.with.path).toBe("data/raw/${{ env.DATE }}/features/summary.md");
       expect(upload.with["if-no-files-found"]).toBe("ignore");
@@ -132,23 +138,8 @@ describe("FEATURE-001 定期取得ワークフロー (refresh-features.yml)", ()
     });
   });
 
-  it("失敗を握り潰さない (取得の guard で落ちたら PR を作らない)", () => {
-    expect(source).not.toContain("continue-on-error");
-    expect(source).not.toMatch(/always\(\)/);
-    for (const step of steps) expect(step.if).toBeUndefined();
-  });
-
   it("concurrency で同時実行を避け、進行中の実行を切らない", () => {
     expect(workflow.concurrency.group).toBe("refresh-features");
     expect(workflow.concurrency["cancel-in-progress"]).toBe(false);
-  });
-
-  it("AWS の認証要素を持たない (D-002)", () => {
-    for (const step of steps) {
-      if (typeof step.uses === "string") expect(step.uses).not.toMatch(/^aws-/);
-      expect(step.with?.["role-to-assume"]).toBeUndefined();
-      for (const key of Object.keys(step.env ?? {})) expect(key).not.toMatch(/^AWS_/);
-    }
-    expect(source).not.toMatch(/\bAWS_[A-Z_]+\b|role-to-assume|aws-actions\/|aws sso/);
   });
 });
