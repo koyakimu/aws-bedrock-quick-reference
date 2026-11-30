@@ -195,6 +195,8 @@ function buildBody(columns, rows, state, options = {}) {
 
     for (const column of columns) {
       const td = document.createElement("td");
+      // 列の key をセルにも付ける (CSS の td[data-key=...] とテストが列を引くのに使う)。
+      td.dataset.key = column.key;
       const value = row[column.key];
 
       if (column.sticky) td.classList.add("sticky", `sticky-${stickyName(column)}`);

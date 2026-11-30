@@ -46,6 +46,15 @@ const headerTexts = () =>
 const columnTexts = (index) =>
   [...document.querySelectorAll("tbody tr")].map((tr) => tr.querySelectorAll("td")[index].textContent);
 
+describe("セルの列 key", () => {
+  it("各 td は列の key を data-key に持つ (CSS の td[data-key=...] が当たる)", () => {
+    mount();
+    for (const tr of document.querySelectorAll("tbody tr")) {
+      expect([...tr.children].map((td) => td.dataset.key)).toEqual(COLUMNS.map((column) => column.key));
+    }
+  });
+});
+
 describe("compareValues", () => {
   it("数値は数として、文字列は localeCompare で、flag は false < true で比べる", () => {
     expect(compareValues("number", 1, 8)).toBeLessThan(0);
