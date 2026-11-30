@@ -12,6 +12,8 @@ import {
   buildViewModel,
   geoPlaces,
   outsideCount,
+  comparisonPrices,
+  formatPrice,
 } from "../src/scripts/bedrock-view-model.mjs";
 import {
   buildSnapshot,
@@ -233,6 +235,89 @@ describe("AC-004 geoPlaces (推論先の地名と並び)", () => {
     const input = ["ap-southeast-1", "ap-northeast-1"];
     geoPlaces(input, { region: TOKYO, regionNotes, lang: "ja" });
     expect(input).toEqual(["ap-southeast-1", "ap-northeast-1"]);
+  });
+});
+
+// PRICE-001: 一覧の価格欄に出す比較価格。値は合成した入力だけを使う。
+describe("comparisonPrices (一覧の比較価格)", () => {
+  const M = "m.target";
+  const pricesOf = (byRegion) => ({ byModel: { [M]: byRegion } });
+
+  it("Global が使えて Global の単価があれば、Global の 1 組だけを返す", () => {
+    const prices = pricesOf({
+      [R]: { global: { input: 3, output: 15 }, standard: { input: 3.3, output: 16.5 } },
+    });
+    expect(comparisonPrices(prices, M, R)).toEqual([
+      { input: 3, output: 15, kind: "global", region: R, reference: false },
+    ]);
+  });
+
+  it("globalAvailable=false なら Global の単価を無視して標準を返す", () => {
+    const prices = pricesOf({
+      [R]: { global: { input: 0.001, output: 0.002 }, standard: { input: 0.072, output: 0.288 } },
+    });
+    expect(comparisonPrices(prices, M, R, false)).toEqual([
+      { input: 0.072, output: 0.288, kind: "standard", region: R, reference: false },
+    ]);
+  });
+
+  it("Global の単価しか無ければ Global を返し、globalAvailable=false なら何も返さない", () => {
+    const prices = pricesOf({ [R]: { global: { input: 3, output: 15 } } });
+    expect(comparisonPrices(prices, M, R)).toEqual([
+      { input: 3, output: 15, kind: "global", region: R, reference: false },
+    ]);
+    expect(comparisonPrices(prices, M, R, false)).toEqual([]);
+  });
+
+  it("起点に単価が無ければ、他のリージョンを昇順で探して参考 (reference: true) として返す", () => {
+    const prices = pricesOf({
+      "us-west-2": { standard: { input: 9, output: 9 } },
+      "us-east-1": { standard: { input: 2, output: 10 } },
+    });
+    expect(comparisonPrices(prices, M, R)).toEqual([
+      { input: 2, output: 10, kind: "standard", region: "us-east-1", reference: true },
+    ]);
+  });
+
+  it("起点の項目があっても単価が空なら、次のリージョンへ進む", () => {
+    const prices = pricesOf({
+      [R]: { standard: { input: null, output: null } },
+      "eu-west-1": { standard: { input: 1, output: 2 } },
+    });
+    const [first] = comparisonPrices(prices, M, R);
+    expect(first).toMatchObject({ region: "eu-west-1", reference: true });
+  });
+
+  it("Marketplace の出典 (source) を引き継ぐ。Price List の単価には付けない", () => {
+    const source = { type: "marketplace", offerId: "offer-test" };
+    const marketplace = pricesOf({
+      [R]: { standard: { input: 2.2, output: 13.2 }, global: { input: 2, output: 12 }, source },
+    });
+    expect(comparisonPrices(marketplace, M, R)).toEqual([
+      { input: 2, output: 12, kind: "global", region: R, reference: false, source },
+    ]);
+    const priceList = pricesOf({ [R]: { standard: { input: 1, output: 2 } } });
+    expect(comparisonPrices(priceList, M, R)[0].source).toBeUndefined();
+  });
+
+  it("単価が 1 件も無ければ空配列", () => {
+    expect(comparisonPrices({ byModel: {} }, M, R)).toEqual([]);
+    expect(comparisonPrices(undefined, M, R)).toEqual([]);
+  });
+});
+
+describe("formatPrice", () => {
+  it("$1 以上は小数 2 桁、$1 未満は有効数字 3 桁", () => {
+    expect(formatPrice(3.3)).toBe("3.30");
+    expect(formatPrice(16.5)).toBe("16.50");
+    expect(formatPrice(5)).toBe("5.00");
+    expect(formatPrice(0.288)).toBe("0.288");
+    expect(formatPrice(0.072)).toBe("0.072");
+    expect(formatPrice(0.018)).toBe("0.018");
+    expect(formatPrice(0.0001234)).toBe("0.000123");
+    expect(formatPrice(0)).toBe("0");
+    expect(formatPrice(null)).toBeNull();
+    expect(formatPrice(undefined)).toBeNull();
   });
 });
 

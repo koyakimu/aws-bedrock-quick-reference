@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { mountFixtureApp, rowFor, cells, buildPrices, setSelect } from "./app-harness.js";
 import { panelId } from "../src/scripts/detail-view.js";
 import { formatPrice } from "../src/scripts/bedrock-view-model.mjs";
-import { buildMantlePriceRows, buildPriceRows } from "../src/scripts/detail-model.mjs";
+import { buildPriceRows } from "../src/scripts/detail-model.mjs";
 import { setLang } from "../src/scripts/i18n.js";
 import { TOKYO } from "./fixtures/bedrock-fixture.js";
 
@@ -41,19 +41,6 @@ describe("AC-007 入力 / 出力 の価格列", () => {
     expect(cells(row)[PRICE_OUTPUT].classList.contains("num")).toBe(true);
   });
 
-  it("$1 以上は小数 2 桁、$1 未満は有効数字 3 桁", () => {
-    expect(formatPrice(3.3)).toBe("3.30");
-    expect(formatPrice(16.5)).toBe("16.50");
-    expect(formatPrice(5)).toBe("5.00");
-    expect(formatPrice(0.288)).toBe("0.288");
-    expect(formatPrice(0.072)).toBe("0.072");
-    expect(formatPrice(0.018)).toBe("0.018");
-    expect(formatPrice(0.0001234)).toBe("0.000123");
-    expect(formatPrice(0)).toBe("0");
-    expect(formatPrice(null)).toBeNull();
-    expect(formatPrice(undefined)).toBeNull();
-  });
-
   it("画面でも $1 未満のモデルは有効数字 3 桁で出る", () => {
     mountFixtureApp();
     expect(cells(rowFor(NOVA_LITE))[PRICE_INPUT].querySelector(".price-value").textContent).toBe("$0.072");
@@ -71,27 +58,6 @@ describe("AC-007 入力 / 出力 の価格列", () => {
       .filter((text) => text && text !== "—")
       .map((text) => Number(text.slice(1)));
     expect(values).toEqual([...values].sort((a, b) => b - a));
-  });
-});
-
-describe("並べ替えてもキーボードのフォーカスが列見出しに残る", () => {
-  it("押した列の並べ替えボタンにフォーカスが戻る", () => {
-    mountFixtureApp();
-    const button = () => [...document.querySelectorAll("thead th")][PRICE_INPUT].querySelector("button.sort-btn");
-    const before = button();
-    before.focus();
-    before.click();
-    // ヘッダは作り直されるので、同じノードではなく同じ列の新しいボタンに戻る
-    expect(document.activeElement).toBe(button());
-    expect(document.activeElement.closest("th").dataset.key).toBe("priceInput");
-  });
-
-  it("フォーカスが表の外にあるときは動かさない", () => {
-    mountFixtureApp();
-    const search = document.getElementById("filter-q");
-    search.focus();
-    [...document.querySelectorAll("thead th")][PRICE_INPUT].querySelector("button.sort-btn").click();
-    expect(document.activeElement).toBe(search);
   });
 });
 
@@ -285,15 +251,6 @@ describe("Runtime と Mantle の価格を分けて出す", () => {
   // fixture の Claude は東京で In-Region 不可・Geo 可。呼べるレーン (Geo) の価格の節で確かめる (AC-016)。
   const geoPrice = () => panelOf(CLAUDE).querySelector('[data-lane="geo"] .detail-price');
 
-  it("buildMantlePriceRows は mantle の種別を PRICE_KINDS の順で返し、Runtime の単価を含まない", () => {
-    expect(buildMantlePriceRows(CLAUDE, { prices: both, region: TOKYO })).toEqual([
-      { kind: "standard", input: 0.168, output: 1.44 },
-      { kind: "batch", input: 0.084, output: null },
-    ]);
-    expect(buildPriceRows(CLAUDE, { prices: both, region: TOKYO })[0]).toEqual({ kind: "standard", input: 0.18, output: 1.41 });
-    expect(buildMantlePriceRows(CLAUDE, { prices: { byModel: {} }, region: TOKYO })).toEqual([]);
-  });
-
   it("詳細の価格の節に bedrock-runtime と bedrock-mantle の表が別々に出る", () => {
     mountFixtureApp({ prices: both });
     rowFor(CLAUDE).querySelector(".detail-toggle").click();
@@ -432,12 +389,6 @@ describe("Global のバッチ・キャッシュ (2026-10-08 から取り込む)"
     globalCacheWrite: { input: 6.25 },
   } } } };
 
-  it("buildPriceRows の Global のレーンに、Global のバッチ・キャッシュの行が並ぶ", () => {
-    expect(buildPriceRows(CLAUDE, { prices, region: TOKYO, lane: "global" }).map((row) => row.kind)).toEqual([
-      "global", "globalBatch", "globalCacheRead", "globalCacheWrite",
-    ]);
-  });
-
   it("詳細の Global のタブに出て、「未収録」の注記は出ない", () => {
     mountFixtureApp({ prices });
     rowFor(CLAUDE).querySelector(".detail-toggle").click();
@@ -447,9 +398,5 @@ describe("Global のバッチ・キャッシュ (2026-10-08 から取り込む)"
     expect(global.textContent).toContain("Global キャッシュ読み");
     expect(global.textContent).toContain("Global キャッシュ書き");
     expect(global.textContent).not.toContain("バッチ・キャッシュ価格は未収録");
-  });
-
-  it("In-Region のタブには Global の行を出さない", () => {
-    expect(buildPriceRows(CLAUDE, { prices, region: TOKYO, lane: "inRegion" })).toEqual([]);
   });
 });

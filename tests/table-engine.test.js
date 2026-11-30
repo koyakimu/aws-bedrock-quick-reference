@@ -209,6 +209,33 @@ describe("createTable", () => {
     expect(document.querySelectorAll("thead th")).toHaveLength(4);
   });
 
+  it("並べ替えてもキーボードのフォーカスが列見出しに残り、表の外のフォーカスは動かさない", () => {
+    // 呼び出し側と同じく、通知を受けたら update() で描き直す。
+    let table;
+    const onStateChange = (next) => table.update(ROWS, next);
+    ({ table } = mount({ onStateChange }));
+    const button = () =>
+      [...document.querySelectorAll("thead th")]
+        .find((th) => th.dataset.key === "count")
+        .querySelector("button.sort-btn");
+
+    // フォーカスが表の外にあるときは動かさない
+    const outside = document.createElement("input");
+    document.body.appendChild(outside);
+    outside.focus();
+    button().click();
+    expect(document.activeElement).toBe(outside);
+
+    // 押した列の並べ替えボタンにフォーカスが戻る。
+    // ヘッダは作り直されるので、同じノードではなく同じ列の新しいボタンに戻る
+    const before = button();
+    before.focus();
+    before.click();
+    expect(button()).not.toBe(before);
+    expect(document.activeElement).toBe(button());
+    expect(document.activeElement.closest("th").dataset.key).toBe("count");
+  });
+
   it("エンジンは他のモジュールに依存せず、Bedrock 固有の値も持たない", async () => {
     const source = await import("../src/scripts/table-engine.js?raw").then((m) => m.default);
     // コメント以外に Bedrock の語彙が現れないこと。import は 1 つも持たない。
