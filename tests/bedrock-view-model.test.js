@@ -1,3 +1,4 @@
+// @vitest-environment node
 // TABLE-001 AC-003 / AC-004 / AC-005 の判定ルール (D-003) を純関数として検証する。
 import { describe, it, expect } from "vitest";
 import {

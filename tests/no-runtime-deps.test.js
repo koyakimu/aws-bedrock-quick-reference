@@ -47,7 +47,8 @@ describe("data/region-notes.json の形", () => {
   const notes = JSON.parse(readFileSync(join(ROOT, "data", "region-notes.json"), "utf8"));
 
   it("_source に出典 URL と日付がある", () => {
-    expect(notes._source.date).toBe("2026-10-26");
+    // 日付は転記し直すたびに変わるので固定しない
+    expect(notes._source.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(notes._source.urls).toContain("https://docs.aws.amazon.com/general/latest/gr/bedrock.html");
     expect(notes._source.urls).toContain(
       "https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-regions.html",
@@ -84,10 +85,19 @@ describe("data/region-notes.json の形", () => {
 });
 
 describe("data/overrides.json", () => {
-  it("空で、形を説明する _comment だけを持つ", () => {
-    const overrides = JSON.parse(readFileSync(join(ROOT, "data", "overrides.json"), "utf8"));
-    expect(Object.keys(overrides)).toEqual(["_comment"]);
+  // 備考を足すのは正当な使い方 (CLAUDE.md「表示上の補足を足したいときは overrides.json に書く」) なので、
+  // 中身を固定せず形だけ確かめる。
+  it("形を説明する _comment を持ち、備考は実在する ID に ja / en で書かれている", () => {
+    const read = (name) => JSON.parse(readFileSync(join(ROOT, "data", name), "utf8"));
+    const overrides = read("overrides.json");
+    const known = new Set([...Object.keys(read("models.json")), ...Object.keys(read("profiles.json"))]);
     expect(overrides._comment).toContain("ja");
     expect(overrides._comment).toContain("en");
+    for (const [id, note] of Object.entries(overrides)) {
+      if (id === "_comment") continue;
+      expect(known.has(id), `overrides.json のキー ${id} が models.json / profiles.json に無い`).toBe(true);
+      expect(typeof note.ja).toBe("string");
+      expect(typeof note.en).toBe("string");
+    }
   });
 });

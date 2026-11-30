@@ -12,6 +12,7 @@ import {
   checkCustomRegion,
   customBox,
   customGroup,
+  regionNotes,
   $,
 } from "./app-harness.js";
 import { setLang } from "../src/scripts/i18n.js";
@@ -326,8 +327,10 @@ describe("FILTER-001 AC-012 カスタムを選ぶとリージョンのピッカ�
     expect(document.getElementById("filter-custom").hidden).toBe(true);
     setSelect("filter-limit", ["custom"]);
     expect(document.getElementById("filter-custom").hidden).toBe(false);
-    // 全 33 リージョンがチェックボックスとして並ぶ
-    expect(document.querySelectorAll("#filter-custom .filter-custom-box")).toHaveLength(33);
+    // 対象リージョンの全件がチェックボックスとして並ぶ (件数は region-notes.json 由来で固定しない)
+    const regionCount = Object.keys(regionNotes).filter((code) => !code.startsWith("_")).length;
+    expect(regionCount).toBeGreaterThan(0);
+    expect(document.querySelectorAll("#filter-custom .filter-custom-box")).toHaveLength(regionCount);
     expect(customBox("ap-northeast-1").checked).toBe(false);
   });
 

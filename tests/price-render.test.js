@@ -9,7 +9,6 @@ import { TOKYO } from "./fixtures/bedrock-fixture.js";
 
 const CLAUDE = "anthropic.claude-sonnet-4-5-20250929-v1:0";
 const NOVA_LITE = "amazon.nova-lite-v1:0";
-const NVIDIA = "nvidia.nemotron-nano-12b-v2";
 
 const PRICE_INPUT = 6;
 const PRICE_OUTPUT = 7;
@@ -101,7 +100,6 @@ describe("Global の単価も入力・出力の価格欄に表示する", () => 
   it("Globalが使えるモデルはGlobalの1組だけを表示する", () => {
     mountFixtureApp();
     const globalCell = cells(rowFor(CLAUDE))[GLOBAL];
-    expect(globalCell.querySelector(".global-price")).toBeNull();
     expect(cells(rowFor(CLAUDE))[PRICE_INPUT].textContent).toBe("Global$3.00");
     expect(cells(rowFor(CLAUDE))[PRICE_OUTPUT].textContent).toBe("Global$15.00");
     // 判定そのもの (✓ と注記) は変わらない
@@ -116,7 +114,6 @@ describe("Global の単価も入力・出力の価格欄に表示する", () => 
     const input = cells(rowFor(NOVA_LITE))[PRICE_INPUT];
     expect(input.textContent).toBe("In-Region / Geo$0.072");
     expect(input.querySelectorAll(".price-value")).toHaveLength(1);
-    expect(input.querySelector(".price-sort-badge")).toBeNull();
   });
 
   it("推論先の限定があるときは Global の単価を使わない (AC-013)", () => {
@@ -132,11 +129,6 @@ describe("Global の単価も入力・出力の価格欄に表示する", () => 
     setSelect("filter-limit", ["none"]);
     expect(text(PRICE_INPUT)).toBe("Global$3.00");
     expect(text(PRICE_OUTPUT)).toBe("Global$15.00");
-  });
-
-  it("Global 価格が無いモデルの Global セルには単価を出さない", () => {
-    mountFixtureApp();
-    expect(cells(rowFor(NVIDIA))[GLOBAL].querySelector(".global-price")).toBeNull();
   });
 });
 

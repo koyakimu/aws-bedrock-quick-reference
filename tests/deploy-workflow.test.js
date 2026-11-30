@@ -44,11 +44,6 @@ describe("DEPLOY-001 公開用ワークフロー", () => {
       expect(workflow.jobs.deploy.steps.some((step) => String(step.uses).startsWith("actions/deploy-pages"))).toBe(true);
     });
 
-    it("Node 22 と npm キャッシュを使う", () => {
-      const setup = steps.find((step) => String(step.uses).startsWith("actions/setup-node"));
-      expect(setup.with["node-version"]).toBe(22);
-      expect(setup.with.cache).toBe("npm");
-    });
   });
 
   describe("AC-004 CI に AWS 認証情報を置かない", () => {

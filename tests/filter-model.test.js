@@ -1,3 +1,4 @@
+// @vitest-environment node
 // FILTER-001 の単体テスト。AC-001 / 002 / 003 / 004 / 005 / 006 / 007 / 008 / 011。
 // 判定は TABLE-001 の行をそのまま使い、やり直さない。
 import { describe, it, expect } from "vitest";

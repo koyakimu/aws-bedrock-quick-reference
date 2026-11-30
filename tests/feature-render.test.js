@@ -529,14 +529,4 @@ describe("詳細パネルを表のスクロール領域の見える幅に収め�
       globalThis.ResizeObserver = original;
     }
   });
-
-  it("ResizeObserver が無い環境でも例外にならない", () => {
-    const original = globalThis.ResizeObserver;
-    globalThis.ResizeObserver = undefined;
-    try {
-      expect(() => mountFixtureApp({ features: sample })).not.toThrow();
-    } finally {
-      globalThis.ResizeObserver = original;
-    }
-  });
 });

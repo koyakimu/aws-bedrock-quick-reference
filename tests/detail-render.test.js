@@ -457,7 +457,10 @@ describe("AC-021 どのレーンも使えない", () => {
 });
 
 describe("AC-022 起点が未取得のリージョン", () => {
-  it("表が 0 行になり、パネルは 1 つも開かない", () => {
+  it("表が 0 行になり、開いていたパネルも残らない", () => {
+    // 先に開いておかないと「パネルは 1 つも開かない」が必ず通ってしまう
+    open(NOVA);
+    expect(document.querySelectorAll("tr.detail-row")).toHaveLength(1);
     app.view.setRegion(DENIED_REGION);
     expect(bodyRows()).toHaveLength(0);
     expect(document.querySelectorAll("tr.detail-row")).toHaveLength(0);

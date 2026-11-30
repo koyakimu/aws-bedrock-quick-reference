@@ -1,3 +1,4 @@
+// @vitest-environment node
 // DETAIL-001 v8 の純関数側 (レーンの要約・既定のレーン・並び・推論先・価格)。
 import { describe, it, expect } from "vitest";
 import {

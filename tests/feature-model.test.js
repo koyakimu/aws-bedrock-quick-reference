@@ -1,3 +1,4 @@
+// @vitest-environment node
 // FEATURE-001 の純関数 (feature-model.mjs)。3 状態・並べ替え値・既定列・選択肢の順。
 import { describe, it, expect } from "vitest";
 import {

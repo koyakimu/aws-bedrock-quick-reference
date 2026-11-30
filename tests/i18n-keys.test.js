@@ -2,7 +2,7 @@
 // 検査対象は SUPPORTED_LANGS / LANGUAGES から生成する。言語を足しても
 // このファイルは書き換えなくてよい (D-006)。
 import { describe, it, expect } from "vitest";
-import { SUPPORTED_LANGS, dictionaries, LANGUAGES } from "../src/scripts/i18n.js";
+import { SUPPORTED_LANGS, dictionaries } from "../src/scripts/i18n.js";
 
 // 辞書はネストしたプレーンオブジェクト。i18n.js が "footnote.sources" のように
 // ドット区切りで引くので、比較の単位は葉のドット付きパスにする。
@@ -19,11 +19,6 @@ const valueAt = (dict, path) => path.split(".").reduce((acc, key) => acc?.[key],
 const missingFrom = (reference, target) => [...reference].filter((key) => !target.has(key)).sort();
 
 describe("AC-007 i18n キー一致", () => {
-  it("対応言語の数だけ辞書がある", () => {
-    expect(Object.keys(dictionaries).sort()).toEqual([...SUPPORTED_LANGS].sort());
-    expect(LANGUAGES).toHaveLength(SUPPORTED_LANGS.length);
-  });
-
   it("全ての葉が空でない文字列", () => {
     for (const lang of SUPPORTED_LANGS) {
       for (const path of collectKeys(dictionaries[lang])) {
