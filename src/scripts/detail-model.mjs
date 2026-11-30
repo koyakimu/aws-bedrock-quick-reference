@@ -243,6 +243,44 @@ export function buildDestinationLines(
  * パネル 1 枚ぶん。共通の見出し行 (AC-010) とレーンの要約 (AC-014) を返す。
  * 「提供状況」「推論プロファイル」はこのモデルに無い (D-013)。
  */
+// bedrock-mantle で指定するモデル ID。docs のモデルカードの ID を優先し、無ければ mantle.json、
+// それも無ければ Runtime と同じ ID。見出し行とタブで同じ ID を出すために 1 か所で決める。
+function mantleModelIdOf({ features, mantle, modelId }) {
+  return (
+    features?.byModel?.[modelId]?.endpoints?.["bedrock-mantle"]?.modelId ??
+    mantle?.models?.[modelId]?.mantleModelId ??
+    modelId
+  );
+}
+
+/**
+ * 見出し行の項目 3 (MANTLE-001 AC-005) の判定。タブ・表・絞り込みと同じ接続先ごとの判定
+ * (endpointAvailability、D-021) から決める。mantle.json だけで決めると、モデルカードの地域の表を
+ * 見るタブと食い違う (タブはどれも Mantle 不可なのに見出しが ID を出す、またはその逆)。
+ * どのレーンにも判定材料が無いときだけ mantle.json の判定 (無ければ null) に戻す。
+ */
+function mantleHeader({ endpoints, features, mantle, modelId, region }) {
+  const fallback = judgeMantle(mantle, modelId, region);
+  const mantleModelId = mantleModelIdOf({ features, mantle, modelId });
+  const verdicts = LANE_ORDER.map((lane) => endpoints[lane].mantle);
+  if (verdicts.every((verdict) => verdict == null)) {
+    return fallback ? { ...fallback, mantleModelId } : null;
+  }
+  const available = verdicts.some((verdict) => verdict === true);
+  // 「このモデルは Mantle で提供されていない」と言えるのは、モデルカードに bedrock-mantle の行が無いとき。
+  // モデルカードが無いモデルは mantle.json の記載に従う。
+  const cardEndpoints = features?.byModel?.[modelId]?.endpoints;
+  const modelSupported =
+    available ||
+    (cardEndpoints ? Boolean(cardEndpoints["bedrock-mantle"]) : (fallback?.modelSupported ?? true));
+  return {
+    modelSupported,
+    regionSupported: isMantleRegion(mantle, region),
+    available,
+    mantleModelId,
+  };
+}
+
 export function buildDetail(
   modelId,
   { models, profiles, regionNotes, prices, region, mantle = null, features = {}, lang = "ja" } = {},
@@ -275,12 +313,12 @@ export function buildDetail(
     // AC-010 項目 3: mantle があるリージョンのときだけ出す (MANTLE-001 AC-005)。
     mantleRegion: isMantleRegion(mantle, region),
     mantleEndpoint: isMantleRegion(mantle, region) ? mantleEndpointOf(region) : null,
-    mantle: judgeMantle(mantle, modelId, region),
+    mantle: mantleHeader({ endpoints, features, mantle, modelId, region }),
     summaries,
     defaultLane: defaultLane(summaries),
     anyLane: LANE_ORDER.some((lane) => summaries[lane].usable),
     // Mantle だけで使えるタブに出す bedrock-mantle の呼び出し ID (docs のモデルカード。無ければ Runtime と同じ ID)。
-    mantleModelId: features?.byModel?.[modelId]?.endpoints?.["bedrock-mantle"]?.modelId ?? modelId,
+    mantleModelId: mantleModelIdOf({ features, mantle, modelId }),
     prices,
   };
 }

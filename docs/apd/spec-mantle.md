@@ -1,7 +1,7 @@
 ---
 spec_id: "MANTLE-001"
 context: "mantle"
-version: 2
+version: 3
 issue_ref: null
 title: "もう一つの接続先 bedrock-mantle と対応モデルの表示"
 decision_refs:
@@ -68,6 +68,8 @@ decision_refs:
     1. `bedrock-mantle` の FQDN
     2. そこで呼べる API（**OpenAI Responses / Chat Completions / Anthropic Messages** のみ）
     3. **Mantle で指定するモデル ID**（コピーボタン付き）。✓ にならない組み合わせでは ID の代わりに AC-003 と同じ理由の文言を出す
+       - ✓ かどうかは、詳細パネルのタブ・表・絞り込みと同じ接続先ごとの判定（D-021。docs のモデルカードの地域の表）で決める。In-Region / Geo / Global のどれかが Mantle で使えれば ✓。どのレーンにも判定材料が無いときだけ `mantle.json` の判定に戻す
+       - モデル ID は docs のモデルカードの bedrock-mantle の ID を優先し、無ければ `mantle.json`、それも無ければモデル ID をそのまま使う。Mantle だけで使えるタブ（DETAIL-001 v12）と同じ ID になる
   - R に mantle が無いときは**この項目ごと出さない**。「提供なし」の行も置かない（呼べない宛先を見せないため。起点バーの AC-002 の表示は変わらない）
 - **And**: AC-004 の注記が項目 3 の中に 1 行で出る。DETAIL-001 v8 AC-010 の「起点の `bedrock-runtime` エンドポイント」は項目 2 そのもの
 
@@ -170,6 +172,10 @@ decision_refs:
 
 ## 変更履歴
 
+- **version 3** (2026-11-30): 見出し行の項目 3 の ✓ とモデル ID を、タブ・表・絞り込みと同じ判定（D-021）から決める（AC-005）。
+  理由: 見出しだけが `mantle.json` で判定していたため、東京起点の Claude Opus 5 でタブはどれも Mantle 不可なのに見出しが
+  Mantle のモデル ID を出す、Qwen3 32B でタブは Mantle ✓ なのに見出しが「記載がありません」と出る、DeepSeek-V3.1 で
+  見出し（`deepseek.v3-v1:0`）とタブ（`deepseek.v3.1`）の ID が違う、といった食い違いが実データで起きていた
 - **version 2** (2026-09-15): 詳細パネルの接続先の置き場所を、パネル末尾の独立した「接続先」節から
   **DETAIL-001 v8 AC-010 の共通の見出し行**へ移した（AC-005 を改訂、UI Description と AC Coverage を追随）。
   `bedrock-runtime` の FQDN は見出し行の項目 2、`bedrock-mantle` は項目 3 で、**起点に mantle が
