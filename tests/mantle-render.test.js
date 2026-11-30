@@ -1,6 +1,6 @@
 // MANTLE-001 の描画 (jsdom)。エンドポイント行・注記・Mantle 列・詳細パネルの接続先節。
 import { describe, it, expect, beforeEach } from "vitest";
-import { mountFixtureApp, rowFor, $, regionNotes } from "./app-harness.js";
+import { mountFixtureApp, $, regionNotes, columnKeys } from "./app-harness.js";
 import { mountTableView } from "../src/scripts/table-view.js";
 import { TOKYO, NON_MANTLE_REGION } from "./fixtures/bedrock-fixture.js";
 
@@ -130,7 +130,7 @@ describe("AC-006 出典リンク", () => {
 });
 
 describe("AC-007 mantle データが無いとき", () => {
-  it("エンドポイント行は「提供なし」で、比較表は8列のまま描画される", () => {
+  it("エンドポイント行は「提供なし」で、比較表は列を欠かさず描画される", () => {
     // mantle を渡さずに組み立て直す (データが用意されていない状態)。
     const host = document.createElement("main");
     document.body.replaceChildren(host);
@@ -146,9 +146,13 @@ describe("AC-007 mantle データが無いとき", () => {
     expect(host.querySelector("#mantle-endpoint-label").textContent).toBe(
       "Mantle: このリージョンでは提供なし",
     );
-    for (const tr of host.querySelectorAll("tbody tr[data-model-id]")) {
-      const tds = [...tr.children];
-      expect(tds, tr.dataset.modelId).toHaveLength(8);
+    // 列の数は直書きせずヘッダから数える。各行はヘッダと同じ数のセルを持つ。
+    const columns = columnKeys(host.querySelector("#models-table table")).length;
+    expect(columns).toBeGreaterThan(0);
+    const rows = host.querySelectorAll("tbody tr[data-model-id]");
+    expect(rows.length).toBeGreaterThan(0);
+    for (const tr of rows) {
+      expect([...tr.children], tr.dataset.modelId).toHaveLength(columns);
     }
   });
 });

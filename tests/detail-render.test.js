@@ -1,6 +1,6 @@
 // DETAIL-001 v8 の描画 (jsdom)。共通の見出し行・レーンのタブ・タブパネルの中身。
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { mountFixtureApp, rowFor, bodyRows } from "./app-harness.js";
+import { mountFixtureApp, rowFor, bodyRows, columnKeys } from "./app-harness.js";
 import { panelId } from "../src/scripts/detail-view.js";
 import { setLang } from "../src/scripts/i18n.js";
 import {
@@ -205,16 +205,14 @@ describe("AC-016 使えない Geo / Global のレーン", () => {
 describe("AC-017 レーンのパネルの中身の順番", () => {
   it("図 → 推論先 → 価格。IDはAPI接続情報に集約", () => {
     const lane = visibleLane(open(CLAUDE_45));
-    const order = [...lane.querySelectorAll("figure.flow, section")].map(
-      (element) => element.tagName.toLowerCase() + ":" + (element.className || ""),
-    );
-    expect(order).toEqual([
-      "figure:flow",
-      "section:detail-dest",
-      "figure:flow",
-      "section:detail-dest",
-      "section:detail-price",
-    ]);
+    // 節の種類だけを順に読む。className の文字列の完全一致にすると、装飾のクラスを足しただけで落ちる。
+    const kindOf = (element) =>
+      element.matches("figure.flow")
+        ? "flow"
+        : ["detail-dest", "detail-price"].find((name) => element.classList.contains(name)) ??
+          `${element.tagName.toLowerCase()}.${element.className}`;
+    const order = [...lane.querySelectorAll("figure.flow, section")].map(kindOf);
+    expect(order).toEqual(["flow", "detail-dest", "flow", "detail-dest", "detail-price"]);
   });
 });
 
@@ -419,7 +417,8 @@ describe("詳細パネルの備考", () => {
       [profileId]: { ja: "Globalの注意事項", en: "Global note" },
     } });
     let panel = open(CLAUDE_45);
-    expect(panel.querySelector('td').colSpan).toBe(8);
+    // パネルのセルは表の全列にまたがる (列の数はヘッダから数える)。
+    expect(panel.querySelector('td').colSpan).toBe(columnKeys().length);
     expect(panel.querySelector('.detail-notes').textContent).toContain('モデルの注意事項');
     expect(panel.querySelector('.detail-notes').textContent).toContain('Globalの注意事項');
     setLang('en');
