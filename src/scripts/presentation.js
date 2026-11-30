@@ -1,15 +1,10 @@
 import { decorateOverview } from './region-overview.js';
-import { decorateRegionMaps } from './region-map.js';
 import { mountTableScroll } from './table-scroll.js';
 // Layout enhancements preserve the application's existing data and event handlers.
 window.addEventListener('load', () => {
   const $ = selector => document.querySelector(selector);
   const en = () => document.documentElement.lang === 'en';
   const words = (ja, english) => en() ? english : ja;
-  const title = $('.brand h1');
-  title.removeAttribute('data-i18n');
-  title.textContent = 'AWS Bedrock Reference';
-  document.title = 'AWS Bedrock Reference';
   const connection = document.createElement('details');
   connection.className = 'connection-details';
   const connectionTitle = document.createElement('summary');
@@ -55,7 +50,9 @@ window.addEventListener('load', () => {
       select.before(details);
       select.hidden = true;
       const label = document.querySelector(`label[for="${select.id}"]`);
-      if (label) { label.id = `${select.id}-label`; details.setAttribute('aria-labelledby',label.id); }
+      // フォーカスを受けるのは summary なので、名前は summary に付ける (欄のラベル + 選択中の値)。
+      summary.id = `${select.id}-summary`;
+      if (label) { label.id = `${select.id}-label`; summary.setAttribute('aria-labelledby', `${label.id} ${summary.id}`); }
       details.addEventListener('toggle', () => {
         if (details.open) for (const value of pickers.values()) if (value.details !== details) value.details.open = false;
       });
@@ -120,15 +117,6 @@ window.addEventListener('load', () => {
       const price = panel.querySelector(':scope > .detail-price');
       if (blocks.length === 1 && price) blocks[0].append(price);
     }
-    // The inherited generic Geo caption incorrectly implies overseas routing even for JP.
-    // Keep the destinations and the log-location statement; describe routing neutrally.
-    for (const caption of document.querySelectorAll('.flow figcaption')) {
-      if (caption.textContent.includes('の外に出ることはあるが')) {
-        const sentences = caption.textContent.split('。');
-        sentences[0] = '推論は、このプロファイルに定義された推論先のいずれかで実行されます';
-        caption.textContent = sentences.join('。');
-      }
-    }
     for(const [key,ja,english] of [['inRegion','特定リージョン内での推論','Within a specific region'],['geo','特定地理圏内での推論','Within a specific geography'],['global','グローバルでの推論','Across supported regions worldwide']]) {
       const cell = $(`.table-frame th[data-key="${key}"]`);
       if (cell) cell.dataset.description = words(ja,english);
@@ -136,7 +124,6 @@ window.addEventListener('load', () => {
     columnObserver.disconnect();
     for (const cell of document.querySelectorAll('#models-table th.sticky-provider,#regions-matrix th.sticky-1')) columnObserver.observe(cell);
     decorateOverview();
-    decorateRegionMaps();
     for (const frame of document.querySelectorAll('#models-table, #regions-matrix')) {
       if (!tableScrolls.has(frame)) tableScrolls.set(frame, mountTableScroll(frame));
       tableScrolls.get(frame).update();

@@ -39,7 +39,7 @@
 .map-explanation{font-size:11px!important;line-height:1.7!important;color:#a3becc!important;margin:12px 24px!important}
 .map-residency-note{padding:12px 24px;border-top:1px solid #31536566;font-size:11px;line-height:1.8;color:#b5cbd7}
 .map-residency-note p{font-size:11px!important;line-height:1.8!important;margin:6px 0!important;color:inherit!important}
-.map-residency-note .map-retention-exception{color:#f0cf9e!important;margin:0 0 10px!important}
+.map-residency-note .map-retention-exception,.map-residency-note .map-abuse-detection{color:#f0cf9e!important;margin:0 0 10px!important}
 .map-audit-details summary{cursor:pointer;color:#9cbcca;font-size:10px}
 .map-audit-details a,.map-retention-exception a{display:inline-block;margin:4px 10px 0 0;color:#91dff0}
 .map-unavailable{display:flex;flex-direction:column;gap:6px;padding:22px;border:1px dashed var(--border,#9caaba);border-radius:10px;font-size:12px;color:inherit;opacity:.75}
@@ -56,3 +56,8 @@
 
 /* Fit the map and its controls inside narrow detail panels. */
 @media(max-width:600px){.map-header{flex-wrap:wrap}.map-header>div:first-child{flex:1 0 100%}.map-header .map-count{margin-left:0}.map-header .map-zoom{margin-left:auto}}
+
+/* FLOW-001 AC-007: 地図の下のキャプションと出典の行。地図のカードの外なのでページの配色に従う。 */
+figure.flow figcaption{margin-top:8px;color:var(--fg-muted)}
+figure.flow figcaption p{margin:0 0 4px}
+figure.flow .flow-caption{color:var(--fg)}

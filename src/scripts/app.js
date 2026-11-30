@@ -25,6 +25,8 @@ export function mountApp({
   prices = {},
   // FEATURE-001: data/features.json。無ければ {} で機能列も機能の節も出さない。
   features = {},
+  // FLOW-001 AC-006: data/model-policies.json (モデル別の不正利用検知の保存)。
+  policies = {},
   location: loc = typeof window !== "undefined" ? window.location : undefined,
   history: hist = typeof window !== "undefined" ? window.history : undefined,
   // 画面ビュー (REGIONS-001) の入口。タブの UI ができるまでは既定の "origin" のまま。
@@ -61,6 +63,7 @@ export function mountApp({
     mantle,
     prices,
     features,
+    policies,
   });
 
   // 取得日時・出典の脚注は 2 つのビューで共用する 1 つにする (REGIONS-001 UI Description)。

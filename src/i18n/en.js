@@ -13,6 +13,7 @@ export const en = {
   app: {
     title: "Amazon Bedrock Quick Reference",
     tagline: "Model x source Region x where inference actually runs",
+    buildMeta: "Built {build} / data fetched {fetched}",
   },
   lang: {
     label: "Language",
@@ -309,7 +310,7 @@ export const en = {
     destGeoNote:
       "Destinations when the source is {place}. Change the source and the destinations change too",
     destGlobalNote:
-      "Place names are examples. AWS selects from supported Regions worldwide",
+      "The routes in the figure are examples. AWS selects from supported Regions worldwide",
     noLane: "Check model availability in this source Region",
   },
   share: {
@@ -336,41 +337,62 @@ export const en = {
     docGlobalCris: "Global cross-Region inference",
     docEndpoints: "Amazon Bedrock endpoints and quotas",
   },
-  // FLOW-001: the data-flow figures. Every string inside a figure comes from here (AC-009).
-  // A figure may only assert C-1 … C-8 below (AC-008 / D-014).
+  // FLOW-001 v2: the figure in the detail panel (a map). Every string in the figure comes from here (AC-009).
   flow: {
-    you: "You",
-    request: "Request",
-    response: "Response",
-    responseSamePath: "The response comes back along the same path",
-    originTag: "Source Region",
-    processedHere: "Processed here",
-    record: "Records",
-    recordTrail: "CloudTrail (records where it ran)",
-    recordWatch: "CloudWatch · invocation logs",
-    recordBilling: "Billing · batch output",
-    recordStaysIn: "stays in {place}",
-    regionTitle: "{place} Region",
+    titleGeo: "Regional routing",
+    titleGlobal: "Worldwide routing",
+    countRegions: "{count} REGIONS",
+    countGlobal: "GLOBAL",
+    legendInput: "Inference input",
+    legendOutput: "Response",
+    legendLogs: "Logs at origin",
+    mapViewport: "Map diagram; use the controls to zoom in or fit all inference regions",
+    requestOrigin: "REQUEST ORIGIN",
+    logsHere: "Logs recorded here",
+    logsServices: "CloudTrail / CloudWatch",
+    inferenceHere: "INFERENCE HERE",
+    inferenceLabel: "INFERENCE",
+    zoomFit: "Fit",
+    zoomOutLabel: "Zoom out",
+    zoomInLabel: "Zoom in",
+    zoomFitLabel: "Fit all inference regions",
+    destinationsLabel: "Inference regions",
+    explainInRegion: "Inference stays in the origin region.",
+    explainGeo: "Each request is processed in one of these regions. Lines show possible routes.",
+    explainGlobal: "Illustrative worldwide routes; destinations are not fixed.",
+    unavailableTitle: "Not offered",
+    unavailableBody: "Check the inference modes offered for this model and source Region.",
     notOfferedHere: "This model is not offered directly in {place}",
-    areaTitle: "{area} geography",
-    domesticCount: "In country {count}",
-    foreignCount: "Abroad {count}",
-    destinationCount: "Destinations {count}",
-    somewhereIn: "Processed somewhere within {area}",
-    cannotChoose: "AWS selects the inference Region",
-    worldTitle: "Worldwide supported Regions",
-    globalInnerTitle: "{place} · where the records stay",
-    includesForeign: "Includes abroad · selected by AWS",
-    noRightWall: "Inference across worldwide supported Regions",
-    andMore: "and more…",
     abuseDetection:
       "Inputs and outputs stored for abuse detection may be placed in the destination Region",
+    retention: "Abuse detection: {traffic} is retained in {location} for up to {days} days. {exception}",
+    retentionTrafficAll: "all input/output traffic",
+    retentionTrafficFlagged: "classifier-flagged input/output traffic",
+    retentionAtOrigin: "the source Region",
+    retentionAtDestination: "the inference destination Region",
+    retentionSource: "Source",
+    detailsTitle: "Details & sources",
+    detailsInRegion: "Inference input and output are processed within the source Region.",
+    detailsCrossRegion:
+      "Inference input (including prompts) and output can cross Regions. CloudTrail records the request in the source Region.",
+    detailsSchematic:
+      "Arrows include input prompts and output results. Each request runs in one destination; motion is illustrative. Region markers and self-loops are schematic, not data-center locations or region boundaries.",
+    detailsLogging:
+      "Invocation logging is off by default. When enabled on bedrock-runtime, delivery is to CloudWatch Logs / S3 in the same account and Region as the configuration. Origin placement is inferred from this requirement. Customer-configured forwarding or replication is outside this diagram.",
+    docCrossRegion: "Cross-Region inference",
+    docGeographic: "Geographic inference",
+    docGlobal: "Global inference",
+    docLogging: "Invocation logging",
+    naturalEarth: "Natural Earth",
     ariaInRegion:
       "Data sent to {place} does not leave the {place} Region. The response comes back along the same path. CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
     ariaInRegionOff:
-      "Data sent to {place} does not leave the {place} Region. However this model is not offered directly in {place}, so this option cannot be used and the inside of the boundary is inactive. The response comes back along the same path. CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
+      "This model is not offered directly in {place}, so inference within the {place} Region cannot be used.",
+    ariaUnavailable: "This model cannot be called this way from {place}.",
     ariaGeo:
       "Data sent to {place} may leave {country} but does not leave {area}. The response comes back along the same path. CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
+    ariaGeoDomestic:
+      "Data sent to {place} does not leave {country}, because every destination of this profile is in {country}. The response comes back along the same path. CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
     ariaGeoUnknown:
       "Data sent to {place} does not leave {area}. The country of the source Region is unknown, so destinations are not split into in-country and abroad. The response comes back along the same path. CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
     ariaGlobal:
@@ -378,26 +400,18 @@ export const en = {
     captionInRegion:
       "Data sent to {place} does not leave the {place} Region. CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
     captionInRegionOff:
-      "Data sent to {place} does not leave the {place} Region (this model is not offered there, so this option cannot be used). CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
+      "This model is not offered directly in {place}, so this option (inference within the {place} Region) cannot be used.",
+    captionUnavailable: "This model cannot be called this way from {place}.",
     captionGeo:
-      "Data sent to {place} may leave {country} but does not leave {area} (the inner boundary is {country}, the outer one is {area}). CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
+      "Data sent to {place} may leave {country} but does not leave {area}. CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
+    captionGeoDomestic:
+      "Data sent to {place} does not leave {country}, because every destination of this profile is in {country}. CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
     captionGeoUnknown:
       "Data sent to {place} does not leave {area} (the country of the source Region is unknown, so destinations are not split into in-country and abroad). CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
     captionGlobal:
-      "AWS selects the inference destination from supported Regions worldwide (place names are examples). CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
+      "AWS selects the inference destination from supported Regions worldwide (the routes on the map are examples). CloudTrail, CloudWatch, invocation logs and billing stay in {place}.",
     sources:
       "Sources: AWS docs (cross-region-inference / global-cross-region-inference / inference-profiles-support). Where invocation logs land is inferred from “the destination must be in the same Region”.",
-    // AC-008: the claims a figure may make, with how well each is evidenced.
-    claims: {
-      c1: "Every cross-Region inference request is recorded in the source Region's CloudTrail (stated)",
-      c2: "CloudWatch and CloudTrail keep recording in the source Region (stated)",
-      c3: "Billing is calculated with the source Region's unit prices (stated)",
-      c4: "Batch output files are written to an S3 bucket in the source Region (stated)",
-      c5: "Model invocation logging can only write to the same account and Region as its configuration, so the logs stay in the source Region (inferred)",
-      c6: "Inputs and outputs stored for abuse detection may be placed in the destination Region (stated)",
-      c7: "With geographic profiles data stays in the AWS Regions where it already is and is stored only in the source Region by default (stated)",
-      c8: "Data in transit stays inside the AWS network and is encrypted (stated)",
-    },
   },
   // --- View tabs (REGIONS-001 AC-001) ---
   view: {

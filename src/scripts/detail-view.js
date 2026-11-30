@@ -1,6 +1,6 @@
 // 行の展開と詳細パネル (DETAIL-001 v8)。
 // パネルは 共通の見出し行 → レーンのタブ → タブごとの 図 / 指定する ID / 推論先 / 価格。
-// データの組み立ては detail-model.mjs、図は flow-figure.js が持ち、ここは DOM とイベントだけ。
+// データの組み立ては detail-model.mjs、図 (地図) は region-map.js が持ち、ここは DOM とイベントだけ。
 import {
   LANE_GEO,
   LANE_GLOBAL,
@@ -14,7 +14,7 @@ import {
   resolveLane,
 } from "./detail-model.mjs";
 import { formatPrice } from "./bedrock-view-model.mjs";
-import { buildFlowFigure } from "./flow-figure.js";
+import { buildRegionMap, fitRegionMaps } from "./region-map.js";
 import { createCopyable } from "./copy.js";
 import { geoAreaLabel } from "./geo-labels.js";
 import { t, getLang, LANG_CHANGED_EVENT } from "./i18n.js";
@@ -433,16 +433,19 @@ function featureSection(modelId, { features }) {
 }
 
 /** 図 + 指定する ID + 推論先 の 3 点セット (AC-017 / AC-018 の 1 ブロック)。 */
-function laneBlock(lane, { modelId, detail, regionNotes, profile, available, heading }) {
+function laneBlock(lane, { modelId, detail, regionNotes, policies, profile, available, heading }) {
   const block = el("div", "lane-block");
   if (profile) block.dataset.profileId = profile.profileId;
   if (heading) block.appendChild(el("h4", "lane-block-head", heading));
+  // FLOW-001: 図は地図。ここで直接組み立て、後から差し替えない (D-022)。
   block.appendChild(
-    buildFlowFigure(lane, {
+    buildRegionMap(lane, {
       available,
-      destinations: profile?.destinations ?? (available ? [detail.region] : []),
+      destinations: profile?.destinations ?? [],
       region: detail.region,
+      modelId,
       regionNotes,
+      policies,
       prefix: profile?.prefix ?? null,
     }),
   );
@@ -470,7 +473,7 @@ function mismatchNote(modelId, lane, { features, profiles }) {
   return note;
 }
 
-function lanePanel(lane, { modelId, detail, regionNotes, prices, features, profiles }) {
+function lanePanel(lane, { modelId, detail, regionNotes, policies, prices, features, profiles }) {
   const summary = detail.summaries[lane];
   const panel = el("div", "lane-panel");
   panel.id = laneId(modelId, lane);
@@ -501,6 +504,7 @@ function lanePanel(lane, { modelId, detail, regionNotes, prices, features, profi
           modelId,
           detail,
           regionNotes,
+          policies,
           profile,
           available: true,
           heading: geoAreaLabel(profile.prefix),
@@ -509,7 +513,7 @@ function lanePanel(lane, { modelId, detail, regionNotes, prices, features, profi
     }
   } else if (lane === LANE_GEO) {
     panel.appendChild(
-      laneBlock(lane, { modelId, detail, regionNotes, profile: null, available: false }),
+      laneBlock(lane, { modelId, detail, regionNotes, policies, profile: null, available: false }),
     );
   } else if (lane === LANE_GLOBAL) {
     panel.appendChild(
@@ -517,13 +521,14 @@ function lanePanel(lane, { modelId, detail, regionNotes, prices, features, profi
         modelId,
         detail,
         regionNotes,
+        policies,
         profile: summary.available ? { profileId: summary.id, prefix: "global", destinations: [] } : null,
         available: summary.available,
       }),
     );
   } else {
     panel.appendChild(
-      laneBlock(lane, { modelId, detail, regionNotes, profile: null, available: summary.available }),
+      laneBlock(lane, { modelId, detail, regionNotes, policies, profile: null, available: summary.available }),
     );
   }
 
@@ -645,6 +650,8 @@ export function mountDetailView({
   mantle = null,
   prices = {},
   features = {},
+  // FLOW-001 AC-006: data/model-policies.json。無ければモデル別の保存の注記を出さない。
+  policies = {},
 } = {}) {
   const open = new Set();
 
@@ -699,7 +706,7 @@ export function mountDetailView({
     const tabs = laneTabs(modelId, detail, { onSelect: select });
     panel.appendChild(tabs.tablist);
     for (const lane of LANE_ORDER) {
-      const element = lanePanel(lane, { modelId, detail, regionNotes, prices, features, profiles });
+      const element = lanePanel(lane, { modelId, detail, regionNotes, policies, prices, features, profiles });
       panels.set(lane, element);
       panel.appendChild(element);
     }
@@ -753,6 +760,8 @@ export function mountDetailView({
       if (!isOpen) continue;
       const { tr: panel } = buildPanelRow(modelId, tr.children.length);
       tr.insertAdjacentElement("afterend", panel);
+      // 地図の範囲はレイアウトが要るので、DOM に入れてから切り詰める。
+      fitRegionMaps(panel);
     }
   }
 

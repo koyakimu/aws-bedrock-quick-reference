@@ -13,6 +13,7 @@ export const ja = {
   app: {
     title: "Amazon Bedrock Quick Reference",
     tagline: "モデル × 起点リージョン × 推論が実際に行われる場所",
+    buildMeta: "ビルド {build} / データ取得 {fetched}",
   },
   lang: {
     label: "表示言語",
@@ -308,7 +309,7 @@ export const ja = {
     destScopeLabel: "範囲",
     destGlobalScope: "世界の対応リージョン（AWSが自動選択）",
     destGeoNote: "起点が{place}のときの推論先。起点が変わると推論先も変わる",
-    destGlobalNote: "図の地名は例示。AWSが世界の対応リージョンから推論先を選択",
+    destGlobalNote: "図の経路は例示。AWSが世界の対応リージョンから推論先を選択",
     noLane: "この起点リージョンでの提供状況を確認してください",
   },
   share: {
@@ -335,67 +336,78 @@ export const ja = {
     docGlobalCris: "Global cross-Region inference",
     docEndpoints: "Amazon Bedrock のエンドポイントとクォータ",
   },
-  // FLOW-001: データの流れ図。図の中の文字列はすべてここから引く (AC-009)。
-  // 図が主張してよい内容は claims の C-1 〜 C-8 だけ (AC-008 / D-014)。
+  // FLOW-001 v2: 詳細パネルの図 (地図)。図の中の文言はすべてここから引く (AC-009)。
   flow: {
-    you: "あなた",
-    request: "リクエスト",
-    response: "応答",
-    responseSamePath: "応答は同じ経路で戻る",
-    originTag: "起点リージョン",
-    processedHere: "ここで処理",
-    record: "記録",
-    recordTrail: "CloudTrail（処理先を記録）",
-    recordWatch: "CloudWatch ・ 呼び出しログ",
-    recordBilling: "請求 ・ バッチ出力",
-    recordStaysIn: "{place}に残る",
-    regionTitle: "{place}リージョン",
+    titleGeo: "地域内の推論先",
+    titleGlobal: "世界の対応リージョンへ",
+    countRegions: "{count} リージョン",
+    countGlobal: "GLOBAL",
+    legendInput: "推論の入力",
+    legendOutput: "応答",
+    legendLogs: "送信元でログ記録",
+    mapViewport: "地図と保存先の図。ボタンで拡大・全体表示を切り替えられます",
+    requestOrigin: "リクエスト送信元",
+    logsHere: "ここでログを記録",
+    logsServices: "CloudTrail / CloudWatch",
+    inferenceHere: "ここで推論",
+    inferenceLabel: "推論",
+    zoomFit: "全体",
+    zoomOutLabel: "地図を縮小",
+    zoomInLabel: "地図を拡大",
+    zoomFitLabel: "推論先全体を表示",
+    destinationsLabel: "推論先",
+    explainInRegion: "送信元リージョン内で推論します。",
+    explainGeo: "各リクエストは、推論先のいずれか1か所で処理されます。線は経路の候補です。",
+    explainGlobal: "世界への振り分けを示す概念図です。地点・経路は模式表現です。",
+    unavailableTitle: "提供なし",
+    unavailableBody: "このモデル・送信元リージョンでの提供状況です。他の推論方式やリージョンも確認できます。",
     notOfferedHere: "このモデルは{place}で直接提供なし",
-    areaTitle: "{area} 地理圏",
-    domesticCount: "国内 {count}",
-    foreignCount: "国外 {count}",
-    destinationCount: "推論先 {count}",
-    somewhereIn: "{area} 内のどこかで処理",
-    cannotChoose: "AWSが推論先を自動選択",
-    worldTitle: "世界の対応リージョン",
-    globalInnerTitle: "{place} ・ 記録が残る場所",
-    includesForeign: "国外を含む ・ AWSが自動選択",
-    noRightWall: "世界の対応リージョンが推論先",
-    andMore: "ほか…",
     abuseDetection: "不正利用検知で保存される入出力は推論先に置かれうる",
+    retention: "不正利用検知：{traffic}が{location}に最大{days}日間保存されます。{exception}",
+    retentionTrafficAll: "すべての入力・出力",
+    retentionTrafficFlagged: "分類器で検知された入力・出力",
+    retentionAtOrigin: "送信元リージョン",
+    retentionAtDestination: "推論先リージョン",
+    retentionSource: "出典",
+    detailsTitle: "説明・出典",
+    detailsInRegion: "推論の入力・出力は、送信元リージョン内で処理されます。",
+    detailsCrossRegion:
+      "推論の入力（プロンプトなど）と出力はリージョンをまたぐ場合があります。CloudTrailは送信元リージョンで記録します。",
+    detailsSchematic:
+      "矢印は入力プロンプト・出力結果の移動を示します。1リクエストの処理先は1か所で、動きは概念表現です。地点・周回線は概略表現で、施設の所在地や地理的な境界ではありません。",
+    detailsLogging:
+      "呼び出しログは既定で無効です。bedrock-runtimeで有効化した場合、設定と同じアカウント・リージョンのCloudWatch Logs / S3へ出力します。送信元での保存はこの要件からの推定です。利用者によるログ転送・複製は、この図の対象外です。",
+    docCrossRegion: "Cross-Region inference",
+    docGeographic: "Geographic inference",
+    docGlobal: "Global inference",
+    docLogging: "Invocation logging",
+    naturalEarth: "Natural Earth",
     ariaInRegion:
       "{place}に送ったデータは{place}リージョンの外に出ない。応答は同じ経路で戻る。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
-    ariaInRegionOff:
-      "{place}に送ったデータは{place}リージョンの外に出ない。ただしこのモデルは{place}で直接提供がないため、この指定は使えず、枠の中は無効。応答は同じ経路で戻る。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
+    ariaInRegionOff: "このモデルは{place}で直接提供されていないため、{place}リージョン内での推論は使えない。",
+    ariaUnavailable: "このモデルは、{place}を起点とするこの使い方では呼べない。",
     ariaGeo:
       "{place}に送ったデータは{country}の外に出ることはあるが、{area} の外には出ない。応答は同じ経路で戻る。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
+    ariaGeoDomestic:
+      "{place}に送ったデータは、推論先がすべて{country}国内にあるため{country}の外に出ない。応答は同じ経路で戻る。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
     ariaGeoUnknown:
       "{place}に送ったデータは {area} の外には出ない。起点の国が分からないため国内・国外には切り分けない。応答は同じ経路で戻る。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
     ariaGlobal:
       "{place}に送ったデータは、AWSが世界の対応リージョンから選んだ推論先で処理される。応答は同じ経路で戻る。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
     captionInRegion:
       "{place}に送ったデータは{place}リージョンの外に出ない。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
-    captionInRegionOff:
-      "{place}に送ったデータは{place}リージョンの外に出ない（このモデルでは提供がなく、この指定は使えない）。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
+    captionInRegionOff: "このモデルは{place}で直接提供されていないため、この使い方（{place}リージョン内での推論）は使えない。",
+    captionUnavailable: "このモデルは、{place}を起点とするこの使い方では呼べない。",
     captionGeo:
-      "{place}に送ったデータは{country}の外に出ることはあるが、{area} の外には出ない（内側の枠が{country}、外側の枠が {area}）。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
+      "{place}に送ったデータは{country}の外に出ることはあるが、{area} の外には出ない。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
+    captionGeoDomestic:
+      "{place}に送ったデータは、推論先がすべて{country}国内にあるため{country}の外に出ない。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
     captionGeoUnknown:
       "{place}に送ったデータは {area} の外には出ない（起点の国が分からないため国内・国外には切り分けない）。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
     captionGlobal:
-      "AWSが世界の対応リージョンから推論先を選択します（地名は例示）。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
+      "AWSが世界の対応リージョンから推論先を選択します（地図の経路は例示）。CloudTrail・CloudWatch・呼び出しログ・請求は{place}に残る。",
     sources:
       "出典: AWS docs（cross-region-inference / global-cross-region-inference / inference-profiles-support）。呼び出しログの所在は「出力先は同一リージョン限定」からの推定。",
-    // AC-008 の主張と根拠の対応表。図に出せる主張はこの 8 つだけ。
-    claims: {
-      c1: "cross-Region inference のリクエストはすべて起点リージョンの CloudTrail に記録される（明示）",
-      c2: "CloudWatch と CloudTrail は引き続き起点リージョンで記録する（明示）",
-      c3: "料金は起点リージョンの単価で計算される（明示）",
-      c4: "バッチの出力ファイルは起点リージョンの S3 バケットに置かれる（明示）",
-      c5: "モデル呼び出しログの出力先は設定と同じアカウント・同じリージョンに限られるため、ログは起点リージョンに残る（推定）",
-      c6: "不正利用検知のために保存される入出力は、推論先リージョンに置かれうる（明示）",
-      c7: "地理圏プロファイルではデータは元々存在する AWS リージョンに留まり、既定では起点リージョンにのみ保存される（明示）",
-      c8: "転送中のデータは AWS のネットワーク内に留まり、暗号化される（明示）",
-    },
   },
   // --- 画面ビューのタブ (REGIONS-001 AC-001) ---
   view: {
