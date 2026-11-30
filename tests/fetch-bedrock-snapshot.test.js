@@ -554,6 +554,16 @@ describe("--from-raw 生データからの再正規化 (D-008)", () => {
     expect(USAGE).toContain("--from-raw");
   });
 
+  it("--from-raw と --date、--from-raw と --profile の同時指定は黙って無視せずに弾く", () => {
+    expect(() => parseArgs(["--from-raw", "2026-09-14", "--account-kind", "k", "--date", "2026-09-15"])).toThrow(
+      "--from-raw と --date は同時に指定できません",
+    );
+    expect(() => parseArgs(["--from-raw", "2026-09-14", "--account-kind", "k", "--profile", "sandbox"])).toThrow(
+      "--from-raw と --profile は同時に指定できません",
+    );
+    expect(USAGE).toContain("--from-raw は --profile / --regions / --date と同時に指定できない");
+  });
+
   it("生データを読み直して runSnapshot と同じ生成物を作る (aws は呼ばない)", () => {
     const { dataDir, rawRoot } = makeDirs();
     const runner = tokyoOkUsEastDenied();

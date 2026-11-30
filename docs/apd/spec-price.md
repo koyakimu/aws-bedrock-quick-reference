@@ -1,7 +1,7 @@
 ---
 spec_id: "PRICE-001"
 context: "price"
-version: 5
+version: 6
 issue_ref: null
 title: "公開価格表の取り込みと、同じ行で見える価格の目安"
 decision_refs:
@@ -39,7 +39,7 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 - **Given**: AC-001 の取得が走っている
 - **When**: 1 ファイル取得するたびに
 - **Then**: 生 JSON を `data/raw/<日付>/prices-<offerCode>-<region>.json` に保存する。このディレクトリは gitignore 対象で、リポジトリには入らない
-- **And**: `--from-raw YYYY-MM-DD` を指定すると、ネットワークを一切使わずに `data/raw/<日付>/` から `data/prices.json` を作り直せる（正規化の規則や対応表を直したときの経路）
+- **And**: `--from-raw YYYY-MM-DD` を指定すると、ネットワークを一切使わずに `data/raw/<日付>/` から `data/prices.json` を作り直せる（正規化の規則や対応表を直したときの経路）。`--from-raw` と `--regions` / `--date` を同時に渡すと、黙って無視せずに引数エラーにする（features と同じ扱い）
 
 ### AC-003 (正規化は純関数)
 - **Given**: `scripts/lib/prices.mjs`
@@ -129,6 +129,15 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 - **When**: 推論先の限定（FILTER-001）を「制限なし」以外に設定する
 - **Then**: 入力単価・出力単価の列は In-Region / Geo の単価を出し、ラベルも「In-Region / Geo」になる。価格列の並べ替えもこの単価で行う。限定を外すと Global の単価に戻る。Global は限定を満たさない（FILTER-001 AC-008）ので、Global の単価を出したままだと限定内で払う額より安く見えるため。詳細パネルの価格は変えない
 
+### AC-014 (Error Case: Marketplace の取得が欠けたら書かない)
+- **Given**: `node scripts/fetch-bedrock-marketplace-prices.mjs --profile <名前>` の実行中に、SSO のトークン切れなどで一部または全部のモデルの `ListFoundationModelAgreementOffers` が失敗する
+- **When**: 取得が終わる（`--from-raw` で読み直すときも同じ）
+- **Then**: 「Agreement not supported for this model」（Marketplace 経由でないモデル。失敗ではない）以外の失敗が 1 件でもあるか、offer の単価があるモデル（`byModel`）が前回の `data/marketplace-prices.json` の半分未満なら、`data/marketplace-prices.json` を書かず（既存のファイルは 1 バイトも変わらない）、理由を stderr に出して終了コード 1 で終わる。前回が無い初回は件数を比べない
+- **And**: `marketplace-prices.json` が欠けると、続く `fetch-bedrock-prices.mjs` で Marketplace 由来の単価だけが消え、全体の件数を見る `checkPriceGuard` では止まらないため、取得側で止める
+- **And**: `--from-raw` では、取得のときに失敗したモデル（`.err` だけがあり `.json` が無いもの）を失敗に数える。同じ日付で取り直すときは、モデルごとに前回の `.json` / `.err` を消してから書く
+- **And**: `--dry-run` は取得と生データの保存だけ行い `data/marketplace-prices.json` を書かない。`--from-raw` と `--date` の同時指定は引数エラー
+- **And**: API のエラー原文は `data/raw/<日付>/marketplace/*.err` にだけ残し、生成物・理由の文字列・ログには入れない（D-008）。判定は `scripts/lib/marketplace-prices.mjs` の純関数 `checkMarketplaceGuard`
+
 ### AC-NFR-001 (認証なしで取得できる)
 - **Given**: AWS の認証情報（SSO のセッション、環境変数、`~/.aws`）が一切無い環境
 - **When**: `node scripts/fetch-bedrock-prices.mjs` を実行する
@@ -170,7 +179,7 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 | AC ID | Test Type | Description |
 |-------|-----------|-------------|
 | AC-001 | unit (vitest, node) | `okRegions(fetchLog)` が `status: "ok"` だけを昇順で返すこと、実データで 17 件になること、`parsePriceArgs` が `--regions` / `--date` / 不正な引数を扱うこと、`PRICE_OFFERS` が 2 つであることを検証 |
-| AC-002 | unit (vitest, node) | `rawName(offer, region)` と `priceFileUrl(offer, region)` の文字列、`.gitignore` に `data/raw/` があること、`--from-raw` が `--regions` と併用できないことを検証 |
+| AC-002 | unit (vitest, node) | `rawName(offer, region)` と `priceFileUrl(offer, region)` の文字列、`.gitignore` に `data/raw/` があること、`--from-raw` が `--regions` / `--date` と併用できないこと（`--date` は features と同じ文言。`tests/fetch-cli-args.test.js`）を検証 |
 | AC-003 | 目視 + 構成 | `prices.mjs` が `node:fs` / `fetch` / `Date` を import しないこと（`fetch-bedrock-prices.mjs` だけが持つ） |
 | AC-004 | unit (vitest, node) | `toPerMillion` の 1K / 1M / 非トークン単位、`roundPrice` の 6 桁、`axisOf` の 4 軸と範囲外 5 種、`kindOf` の 7 種別と組み合わせ、`readProduct` が 2 つの offer それぞれで 軸・種別・mantle・latency optimized を正しく読むことを検証 |
 | AC-005 | unit (vitest, node) | `stripEdition` / `buildNameIndex` / `resolveModelIds` を、自動一致・地図優先・同名複数・`usagetype:` 鍵・`null`（該当なし）の 5 経路で検証 |
@@ -182,6 +191,7 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 | AC-011 | unit + integration (vitest, jsdom) | 空の `prices` で列が「—」+ `dim` になること、詳細が「価格データなし」になること、行数が変わらないこと、`normalizePrices({files:{}})` が例外にならないことを検証 |
 | AC-012 | integration (jsdom, vitest) | `byModel` の JSON に `mantle` が現れないこと（正規化側）と、描画された表に SKU / usagetype が出ないこと |
 | AC-013 | unit (vitest) + integration (jsdom, vitest) | `annotateRow` が限定ありのとき `comparisonPrices` / `priceInput` / `priceOutput` を Global を除いた単価に差し替え、限定なしでは差し替えないことを検証。画面で限定を選ぶと価格列のラベルと単価が In-Region / Geo になり、外すと Global に戻ることを検証 |
+| AC-014 | unit + integration (vitest, node, `aws` をスタブ) | `checkMarketplaceGuard` を失敗あり・半分未満・半分ちょうど・前回なしで単体検証。`runMarketplace` に偽 runner と一時ディレクトリを渡し、「Agreement not supported」だけなら書くこと、status 255 のトークン切れが 1 件でもあれば既存ファイルがバイト単位で変わらず原文が `.err` にだけ残ること、全滅なら初回でも書かないこと、半分未満で書かないこと、`--dry-run` で書かないこと、`--from-raw` が `.err` を失敗に数えること、同じ日付の取り直しで前回の `.json` / `.err` を消すことを検証（`tests/fetch-bedrock-marketplace-prices.test.js`） |
 | AC-NFR-001 | 手動実行 | 17 リージョンの実取得を 1 度行い、`aws` を呼ばずに `data/prices.json` が生成されることを確認。`tests/no-runtime-deps.test.js` が `dependencies` の空を担保する |
 | AC-NFR-002 | 手動確認 | `npm run build` の出力サイズを確認（2026-09-14 時点 324 kB） |
 
@@ -245,6 +255,7 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 ## 変更履歴
 
 - **version 1** (2026-09-14): 初版
+- **version 6** (2026-11-30): Marketplace の単価取得に安全弁と `--dry-run` を足した（AC-014）。`fetch-bedrock-prices.mjs` の `--from-raw` と `--date` の同時指定を引数エラーにした（AC-002）。理由: 「Agreement not supported」以外の失敗（認証切れなど）をログに出すだけで `marketplace-prices.json` を書いて終了コード 0 で終わり、`byModel` が空になると Marketplace 由来の 21 モデルの単価が消えても `checkPriceGuard`（全体の半分）では止まらなかった（#27）。また `--from-raw` と一緒に渡した `--date` を黙って無視していた（#29）
 - **version 5** (2026-11-30): 推論先の限定が付いているときは、価格列と価格の並べ替えに Global の単価を使わず In-Region / Geo の単価を使う（AC-013）。理由: 東京起点で「日本国内」に限定しても Claude Haiku 4.5 が Global の $1.00 / $5.00 のまま表示され、限定内で使える単価（$1.10 / $5.50）より安く見えた
 - **version 4** (2026-10-08): Global のバッチ・キャッシュ (`globalBatch` / `globalCacheRead` / `globalCacheWrite`) を取り込み、詳細の Global のタブに出す (D-019)
 - **version 3** (2026-10-08): Price List に bedrock-runtime の単価が無いモデルだけ AWS Marketplace の offer の rateCard で補い、出典を出す。価格未収録のモデルに docs のリンクを出す (D-018)
@@ -275,7 +286,8 @@ Price List に bedrock-runtime の単価が 1 つも無いモデルだけ、Bedr
 rateCard の単価で埋める。Price List に単価があるモデルは触らない。
 
 - 取得: `node scripts/fetch-bedrock-marketplace-prices.mjs --profile <名前>` (SSO 必須) → `data/marketplace-prices.json`。
-  生データは `data/raw/<日付>/marketplace/` (gitignore 対象)。`--from-raw <日付>` で作り直せる
+  生データは `data/raw/<日付>/marketplace/` (gitignore 対象)。`--from-raw <日付>` で作り直せる。`--dry-run` は書き出さない。
+  「Agreement not supported」以外の失敗が 1 件でもあるか、`byModel` が前回の半分未満なら書かずに終了コード 1 (AC-014)
 - 反映: `node scripts/fetch-bedrock-prices.mjs` (または `--from-raw`) が読み込んで `data/prices.json` に入れる
 - dimension の読み方: `[略号_]<軸>_tokens_[30m_|1h_][long_ctx_][global_]<階層>`。種別の規則は Price List と同じ。
   ultrafast と 1 時間 TTL のキャッシュ書き込みは範囲外。画像の課金 (`CreatedImage<名前>`) は、13 モデルで 1 つの offer を共有する
