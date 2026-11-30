@@ -75,6 +75,27 @@ describe("AC-007 入力 / 出力 の価格列", () => {
   });
 });
 
+describe("並べ替えてもキーボードのフォーカスが列見出しに残る", () => {
+  it("押した列の並べ替えボタンにフォーカスが戻る", () => {
+    mountFixtureApp();
+    const button = () => [...document.querySelectorAll("thead th")][PRICE_INPUT].querySelector("button.sort-btn");
+    const before = button();
+    before.focus();
+    before.click();
+    // ヘッダは作り直されるので、同じノードではなく同じ列の新しいボタンに戻る
+    expect(document.activeElement).toBe(button());
+    expect(document.activeElement.closest("th").dataset.key).toBe("priceInput");
+  });
+
+  it("フォーカスが表の外にあるときは動かさない", () => {
+    mountFixtureApp();
+    const search = document.getElementById("filter-q");
+    search.focus();
+    [...document.querySelectorAll("thead th")][PRICE_INPUT].querySelector("button.sort-btn").click();
+    expect(document.activeElement).toBe(search);
+  });
+});
+
 // --- AC-008 Global セルの単価 ---
 describe("Global の単価も入力・出力の価格欄に表示する", () => {
   it("Globalが使えるモデルはGlobalの1組だけを表示する", () => {

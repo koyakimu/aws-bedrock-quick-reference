@@ -34,6 +34,19 @@ describe("FILTER-001 AC-001 提供元の選択肢は実データ由来", () => {
   });
 });
 
+describe("FILTER-001 AC-001 選択中の提供元は起点を切り替えても選択肢に残る", () => {
+  it("切り替え先に行が無い提供元も、選ばれたまま選択肢に残る", () => {
+    mountFixtureApp();
+    setSelect("filter-provider", ["Anthropic"]);
+    // us-east-1 は fixture では未取得で、行が 1 つも無い
+    setSelect("source-region", ["us-east-1"]);
+    expect(bodyRows()).toHaveLength(0);
+    const selected = [...document.getElementById("filter-provider").selectedOptions].map((o) => o.value);
+    expect(selected).toEqual(["Anthropic"]);
+    expect($(".filter-chips").textContent).toContain("Anthropic");
+  });
+});
+
 describe("FILTER-001 AC-002 モダリティの選択肢は 5 種", () => {
   it("TEXT / IMAGE / SPEECH / VIDEO / EMBEDDING", () => {
     mountFixtureApp();

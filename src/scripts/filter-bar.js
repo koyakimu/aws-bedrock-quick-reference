@@ -315,7 +315,10 @@ export function mountFilterBar({
 
   // 選択肢は表示中データに現れる providerName の実値から生成する (AC-001)。
   function renderProviderOptions(rows) {
-    const values = providerOptions(rows);
+    // 選択中の提供元は、切り替えた先の起点に行が無くても選択肢に残す。消すと条件は効いたまま
+    // (チップは残り 0 件になる) なのにセレクタだけ「すべて」に見え、次の操作で黙って条件から外れる。
+    const available = providerOptions(rows);
+    const values = [...available, ...state.provider.filter((value) => !available.includes(value))];
     providerSelect.replaceChildren(
       ...values.map((value) => {
         const option = document.createElement("option");
