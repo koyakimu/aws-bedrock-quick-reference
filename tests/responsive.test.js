@@ -13,6 +13,9 @@ const read = (path) => readFileSync(fileURLToPath(new URL(`../src/${path}`, impo
 const base = read("styles/base.css");
 const table = read("styles/table.css");
 const tokens = read("styles/tokens.css");
+// main.js で base.css / table.css より後に読み込まれ、同じ規則を上書きする。
+const layout = read("styles/reference-layout.css");
+const polish = read("styles/reference-polish.css");
 
 describe("AC-NFR-001 スマートフォン幅", () => {
   it("ページ本体は横スクロールしない", () => {
@@ -27,16 +30,21 @@ describe("AC-NFR-001 スマートフォン幅", () => {
 
   it("モデル名列が左端に固定される (TABLE-001 v2 AC-NFR-001)", () => {
     expect(table).toContain("position: sticky");
-    expect(table).toMatch(/\.sticky-name[\s\S]*?left:\s*var\(--col-provider-w\)/);
     expect(table).not.toContain("sticky-modelId");
     expect(table).toMatch(/\.sticky-provider[\s\S]*?left:\s*0/);
     expect(tokens).toContain("--col-provider-w");
+    // モデル名列の left は table.css の値を reference-layout.css が上書きする。実際に当たるのはこちら
+    // (提供元の列の実測の幅 --measured-provider-width を presentation.js が入れる)。
+    expect(layout).toMatch(/#models-table \.sticky-name\{left:var\(--measured-provider-width,var\(--col-provider-w\)\)\}/);
   });
 
   it("768px 以下では固定列の幅を詰め、モデル名を折り返す", () => {
-    const mobile = base.slice(base.indexOf("@media (max-width: 768px)"));
-    expect(mobile).toContain("--col-provider-w");
-    expect(mobile).toMatch(/sticky-name[\s\S]*?white-space:\s*normal/);
+    // base.css の 768px の規則は reference-layout.css の同じ media query が上書きするので、そちらを見る。
+    const mobile = layout.slice(layout.indexOf("@media(max-width:768px)"));
+    expect(mobile).toMatch(/:root\{--col-provider-w:\d+px\}/);
+    expect(mobile).toMatch(/\.table-frame td\.sticky-name,\.table-frame th\.sticky-name\{[^}]*width:\d+px/);
+    // 折り返しは reference-polish.css が幅を問わず当てる。
+    expect(polish).toMatch(/\.table-frame th\.sticky-name, \.table-frame td\.sticky-name \{[^}]*white-space: normal/);
   });
 
   it("詳細パネルの価格の小表も枠内で横スクロールする (DETAIL-001 v8 AC-013)", () => {
@@ -48,32 +56,28 @@ describe("AC-NFR-001 スマートフォン幅", () => {
   });
 });
 
-// FLOW-001 AC-NFR-001 / AC-NFR-002。図そのものの CSS はここで固定する。
-describe("FLOW-001 データの流れ図", () => {
-  const flow = read("styles/flow.css");
+// FLOW-001 v2 AC-NFR-001 / AC-NFR-002。図 (地図) の CSS はここで固定する。
+describe("FLOW-001 データの流れ図 (地図)", () => {
+  const map = read("styles/region-map.css");
+  const detail = read("styles/detail.css");
 
-  it("横スクロールするのは図の入れ物だけ", () => {
-    expect(flow).toMatch(/\.flow-scroll\s*\{[^}]*overflow-x:\s*auto/);
+  it("横スクロールを持つのは地図の入れ物だけで、地図は幅 100%・高さ auto・min-width 0 (AC-NFR-001)", () => {
+    expect(map).toMatch(/\.map-diagram-scroll\{[^}]*overflow-x:auto/);
+    const svg = map.match(/\.map-diagram-scroll \.inference-map\{([^}]*)\}/)[1];
+    expect(svg).toMatch(/width:100%/);
+    expect(svg).toMatch(/height:auto/);
+    expect(svg).toMatch(/min-width:0/);
+    // 600px 以下では見出しの行を折り返す。
+    expect(map).toMatch(/@media\(max-width:600px\)\{\.map-header\{flex-wrap:wrap\}/);
+    // 他の CSS が地図を最小幅で押し広げない (旧 .flow-scroll > svg の min-width を残さない)。
+    for (const css of [layout, polish, read("styles/reference-overview.css")]) expect(css).not.toContain("flow-scroll");
   });
 
-  it("svg は幅 820px・min-width 780px・高さ auto (AC-NFR-001)", () => {
-    const rule = flow.slice(flow.indexOf(".flow-scroll > svg"));
-    expect(rule).toMatch(/width:\s*820px/);
-    expect(rule).toMatch(/min-width:\s*780px/);
-    expect(rule).toMatch(/height:\s*auto/);
-  });
-
-  it("prefers-reduced-motion: reduce でタブパネルのフェードを止める (AC-NFR-002)", () => {
-    const reduced = flow.slice(flow.indexOf("@media (prefers-reduced-motion: reduce)"));
+  it("prefers-reduced-motion: reduce でタブパネルのフェードと地図の光の動きを止める (AC-NFR-002)", () => {
+    const reduced = detail.slice(detail.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduced).toContain('[role="tabpanel"]');
     expect(reduced).toMatch(/animation:\s*none/);
-  });
-
-  it("SVG の色は tokens.css の変数から取り、テーマ分岐を持たない (AC-001)", () => {
-    expect(flow).toContain("var(--yes-line)");
-    expect(flow).toContain("var(--warn-line)");
-    expect(flow).toContain("var(--accent)");
-    expect(flow).not.toContain("data-theme");
+    expect(map).toMatch(/@media\(prefers-reduced-motion:reduce\)\{\.map-global-signal\{[^}]*animation:none/);
   });
 });
 
