@@ -1,7 +1,7 @@
 ---
 spec_id: "DETAIL-001"
 context: "detail"
-version: 11
+version: 13
 issue_ref: null
 title: "行の展開による使い方ごとのデータの流れの表示"
 decision_refs:
@@ -13,6 +13,7 @@ decision_refs:
   - D-013
   - D-014
   - D-015
+  - D-022
 ---
 
 ## User Story
@@ -60,10 +61,10 @@ decision_refs:
 ### AC-016 (使えないレーンも開ける)
 - **Given**: モデル M が起点 R で In-Region 不可
 - **When**: タブを見る / In-Region のタブを選ぶ
-- **Then**: そのタブは**淡色**になるが `disabled` にはせず、選べる。開いたパネルには FLOW-001 の図（内側を淡色にしたもの。FLOW-001 AC-003）と「このモデルは＜起点の地名＞で直接提供なし」が出る
+- **Then**: そのタブは**淡色**になるが `disabled` にはせず、選べる。開いたパネルには FLOW-001 の図の「提供なし」の状態（FLOW-001 AC-003）と「このモデルは＜起点の地名＞で直接提供なし」が出る
 - **And**: 使えないレーンでは、価格表に単価があっても**単価の表は出さない**。「この使い方では呼べないため、価格は出していない」旨と、同じ標準の単価を使えるレーン（In-Region が不可で Geo が可なら Geo）があればその名前を出す（2026-10-08 変更。東京の標準の単価は Geo で呼んだときの価格でもあり、In-Region の不可のタブに並べると「提供なしなのに価格がある」と読めるため）
 - **And**: **Geo / Global が不可のとき**、そのレーンのパネルは AC-017 の 4 節のうち「指定する ID」を出さない。中身は上から **図 → 推論先 → 価格** の 3 つになる
-  - **図**: FLOW-001 の図を 1 枚出し、境界の内側（起点・推論先・記録）をまとめて淡色にする（`.s-off`。FLOW-001 AC-003）。推論先のチップは 1 つも描かない
+  - **図**: FLOW-001 の図を 1 枚出し、「提供なし」の状態にする（`div.map-unavailable`。FLOW-001 AC-003）。地図・推論先の地点・チップは描かない
   - **指定する ID**: **出さない**。対応する推論プロファイルが無く、指定できる ID がそもそも存在しないため。モデル ID を代わりに置くこともしない（In-Region はモデル ID がそのまま指定する ID なので、不可でも AC-017 のとおり出す）
   - **推論先**: 「提供なし」の 1 行だけ（タブの要約と同じ語。AC-014）。Geo の「国内 0」の行も、Global の「範囲: 全商用リージョン」の行も出さない
   - **価格**: 上の And のとおり
@@ -82,10 +83,10 @@ decision_refs:
 ### AC-019 (推論先の表示)
 - **Given**: あるレーンのタブパネルの「推論先」節を描画する
 - **When**: 節を見る
-- **Then**: レーンごとに次の形になる。**リージョンコードは出さず地名で出す**（コードは REGIONS-001 の行列と FLOW-001 の図の起点ノードで読める）
+- **Then**: レーンごとに次の形になる。**リージョンコードは出さず地名で出す**（コードは REGIONS-001 の行列と、FLOW-001 の図の推論先のチップの `title` で読める）
   - **In-Region**: 起点の地名 1 件。不可のときは「提供なし（＜起点の地名＞では推論プロファイル経由のみ）」
   - **Geo**: 「国内 N」「国外 M」の 2 行に地名を「・」で連ねる。国外の行は warn 色。国外が 0 件ならその行を出さない。節の下に「起点が＜起点の地名＞のときの推論先。**起点が変わると推論先も変わる**」の注記
-  - **Global**: 「範囲: 全商用リージョン（国外を含む・限定できない）」の 1 行のみ。個別のリージョンを列挙しない。節の下に「個別のリージョン名は API から取得できないため、図の地名は例示」の注記（D-003、Design FAQ Q6）
+  - **Global**: 「範囲: 全商用リージョン（国外を含む・限定できない）」の 1 行のみ。個別のリージョンを列挙しない。節の下に「個別のリージョン名は API から取得できないため、図の経路は例示」の注記（D-003、Design FAQ Q6）
 
 ### AC-018 (Geo に複数のプロファイルがあるとき)
 - **Given**: 起点 R でモデル M に Geo プロファイルが 2 つ以上ある（例: 東京起点の `jp.` と `apac.`）
@@ -144,7 +145,7 @@ decision_refs:
   2. **レーンのタブ**（`div.lane-tabs`、`role="tablist"`）: 見出しと要約の 2 行。選択中は下線がアクセント色、使えないレーンは淡色
   3. **レーンのタブパネル**: 図 → 指定する ID → 推論先 → 価格
   4. **機能の節**: レーンのタブパネル群の下に 1 回だけ（AC-023）
-- 375px では見出し行を 1 列に積み、タブは折り返す。図は横スクロールの入れ物に入る（FLOW-001 AC-NFR-001）
+- 375px では見出し行を 1 列に積み、タブは折り返す。図は詳細パネルの幅に収まる（FLOW-001 AC-NFR-001）
 - **「提供状況」節と「推論プロファイル」節はパネルに無い**。前者は REGIONS-001 の行列、後者は将来の「プロファイル」ビューが持つ（D-013）
 
 ## Context Boundary
@@ -177,7 +178,7 @@ decision_refs:
 | AC-010 | integration (jsdom, vitest) | 見出し行にモデル ID とコピーボタン、`bedrock-runtime` の FQDN が出て、コピー文字列がモデル ID と完全一致すること、mantle が無いリージョンで 3 項目目が出ないことを検証 |
 | AC-014 | unit + integration (vitest, jsdom) | `buildLaneSummaries(M, { models, profiles, region, regionNotes })` が 3 レーン分の要約（可否・国内 N・国外 M）を返すことを検証（国外 0 件 / `country` 不明 / 全不可を含む）。描画側で 3 タブが常に存在し、M ≧ 1 のとき要約に warn クラスが付くことを検証 |
 | AC-015 | unit + integration (vitest, jsdom) | `defaultLane(summaries)` が In-Region → Geo → Global の順に最初の可を返し、全不可なら In-Region を返すことを検証。描画側で該当タブが `aria-selected="true"` になることを検証 |
-| AC-016 | integration (jsdom, vitest) | 不可レーンのタブに淡色クラスが付き `disabled` が無いこと、クリックで開けること、パネルに「直接提供なし」が出ること、単価があれば価格節と注記が出ることを検証（`tests/detail-render.test.js` の describe「AC-016 使えないレーンも開ける」）。不可の Geo / Global については、`.detail-id` が無くブロックにモデル ID が出ないこと、`.dest-list` が `unavailable` の 1 行だけ（「国内 0」も「全商用リージョン」も出さない）になること、図に `g.s-off` があって推論先のチップ（`rect.s-chip-*`）が 0 個であること、可のレーンでは `g.s-off` が無いこと、In-Region 不可ではモデル ID が残ることを検証（同ファイルの describe「AC-016 使えない Geo / Global のレーン」） |
+| AC-016 | integration (jsdom, vitest) | 不可レーンのタブに淡色クラスが付き `disabled` が無いこと、クリックで開けること、パネルに「直接提供なし」が出ること、単価があれば価格節と注記が出ることを検証（`tests/detail-render.test.js` の describe「AC-016 使えないレーンも開ける」）。不可の Geo / Global については、`.detail-id` が無くブロックにモデル ID が出ないこと、`.dest-list` が `unavailable` の 1 行だけ（「国内 0」も「全商用リージョン」も出さない）になること、図が `div.map-unavailable` で地図（`div.region-map`）も推論先のチップ（`.map-region-chip`）も無いこと、可のレーンでは図が `div.region-map` で `div.map-unavailable` が無いこと、In-Region 不可ではモデル ID が残ることを検証（同ファイルの describe「AC-016 使えない Geo / Global のレーン」） |
 | AC-017 | integration (jsdom, vitest) | 各レーンのパネル内で 図 → ID → 推論先 → 価格 の DOM 順序を検証（`tests/detail-render.test.js` の describe「AC-017 レーンのパネルの中身の順番」）。不可の Geo / Global で「指定する ID」が抜ける形は AC-016 の describe が押さえる |
 | AC-019 | unit + integration (vitest, jsdom) | `buildDestinationLines(lane, ...)` が地名だけを返し、リージョンコードを含まないことを検証（ja / en）。Geo の国外行の warn クラス、Global の 1 行と注記、In-Region 不可時の文言を検証 |
 | AC-018 | unit + integration (vitest, jsdom) | `sortGeoProfiles(profiles, R)` が件数の昇順（同数は接頭辞昇順）になることを検証。東京起点の `jp.` + `apac.` の fixture で図が 2 枚・ID が 2 つ・価格節が 1 つになることを検証 |
@@ -186,7 +187,7 @@ decision_refs:
 | AC-020 | integration (jsdom, vitest) | 行 A で Global を選び行 B を開くと Global が選ばれること、Global 不可の行 C では既定に戻ること、`location.search` と `localStorage` が変わらないことを検証 |
 | AC-021 | integration (jsdom, vitest) | 全不可の fixture で 3 タブが淡色になり説明文が出ることを検証 |
 | AC-022 | integration (jsdom, vitest) | denied 起点で詳細パネルが 1 つも開かないこと、パネルのコードに `cause` の参照が無いことを検証 |
-| — (375px 表示) | e2e（Playwright MCP で 375px のスクリーンショットを手動確認） | 見出し行が 1 列になり、タブが折り返し、図が横スクロールの入れ物に収まることを目視。スクリーンショットはリポジトリに入れない |
+| — (375px 表示) | e2e（Playwright MCP で 375px のスクリーンショットを手動確認） | 見出し行が 1 列になり、タブが折り返し、図が詳細パネルの幅に収まることを目視。スクリーンショットはリポジトリに入れない |
 
 ## Deliverable Previews
 
@@ -208,6 +209,7 @@ decision_refs:
 
 ## 変更履歴
 
+- **version 13** (2026-11-30): 図の記述を FLOW-001 v2 の地図に合わせた。使えないレーンの図は「提供なし」の状態（`div.map-unavailable`）で、地図・地点・チップを描かない（AC-016）。Global の推論先の注記を「図の経路は例示」にした（AC-019）。375px では図が詳細パネルの幅に収まる（UI Description）。判定・パネルの中身の並び・他の AC は変えない。frontmatter の版数が version 12 の変更履歴に追随していなかったので 13 に揃えた。理由: 本番の画面の図は地図で、境界の図（`g.s-off` / `rect.s-chip-*`）は利用者に一度も見えていなかった（D-022、Issue #30）
 - **version 12** (2026-10-27): レーンのタブの可否を表と同じく bedrock-runtime と bedrock-mantle をまとめた判定にした。Mantle だけで使えるタブは淡色にせず「Mantle のみ」と出し、パネルには注記・bedrock-mantle の呼び出し ID・推論先 (In-Region は起点、Geo / Global は「docs に記載なし」)・Mantle の単価だけを出す。Runtime の流れ図は出さない。Runtime だけで使えるタブには「Runtime のみ」を添える。既定のタブ・覚えたタブ・「提供状況を確認してください」(AC-021) も同じ判定に従う（D-021）
 - **version 11** (2026-10-08): AC-013 の価格の行に priority / flex、Global のバッチ・キャッシュ、長文コンテキスト、bedrock-runtime / bedrock-mantle の分割、Marketplace の出典、価格が無いときの docs リンクを足した（D-017 / D-018 / D-019）。AC-016 を「呼べないレーンには単価の表を出さず、同じ標準の単価を使えるレーンを案内する」に改めた。Geo / Global のタブに、docs のモデルカードと ListInferenceProfiles の推論 ID が食い違うときの注釈（両方の ID とモデルカードへのリンク）を足した（D-019）。理由: オーナーのレビュー（「提供なしなのに価格が書いてある」「Runtime と Mantle は別の価格」「食い違いには注釈を」）
 - **version 10** (2026-10-06): レーンのタブパネル群の下に **機能** の節を 1 回だけ足した（AC-023 を追加、AC-017 に And を追記、UI Description を 4 段に改訂）。機能はレーンに依らないので、レーンのパネルごとには繰り返さない。機能 × 接続先の表・Prompt caching の表・Computer use の表・モデルカードへのリンクで、値は FEATURE-001 が作る `data/features.json` から取る。既存の AC-001 〜 AC-022 は変更しない。理由: 機能 × 接続先の一覧と Prompt caching / Computer use の詳細（表の機能列には出ない docs の値）を行を開いたときに見られるようにするため（D-015）
