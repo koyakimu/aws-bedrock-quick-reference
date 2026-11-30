@@ -20,6 +20,7 @@ import {
   removeCondition,
   UNGROUPED_GEO,
 } from "./filter-model.mjs";
+import { isFetchedStatus } from "./bedrock-view-model.mjs";
 import { countryLimitLabel, geoAreaLabel, geoLimitLabel } from "./geo-labels.js";
 import { t, getLang, applyTranslations, LANG_CHANGED_EVENT } from "./i18n.js";
 import { regionName, regionOptionLabel } from "./region-names.js";
@@ -366,9 +367,9 @@ export function mountFilterBar({
   }
 
   function renderEmpty(conditions, { total, shown, status }) {
-    // 絞り込みで 0 件になったときだけ出す。denied (データなし) と
+    // 絞り込みで 0 件になったときだけ出す。未取得 (データなし) と
     // 「このリージョンでは提供なし」は別の見た目のまま (AC-010)。
-    empty.hidden = !(status === "ok" && total > 0 && shown === 0);
+    empty.hidden = !(isFetchedStatus(status) && total > 0 && shown === 0);
     emptyList.replaceChildren(
       ...conditions.map((condition) => el("li", null, conditionLabel(condition, limitOptions))),
     );

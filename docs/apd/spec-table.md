@@ -1,7 +1,7 @@
 ---
 spec_id: "TABLE-001"
 context: "table"
-version: 12
+version: 14
 issue_ref: null
 title: "起点リージョン選択とメイン比較表"
 decision_refs:
@@ -79,18 +79,19 @@ decision_refs:
 ### AC-008 (脚注)
 - **Given**: ページを開く
 - **When**: 表の下を見る
-- **Then**: `fetch-log.json` の `generatedAt`（取得日時）、`accountKind`、「未取得のリージョン」の見出しの下に `status` が `denied` のリージョンの一覧（取得できなかった理由は書かない）、および出典 docs（ListFoundationModels / ListInferenceProfiles / geographic cross-region inference / global cross-region inference / Bedrock エンドポイント）へのリンクが表示される
+- **Then**: `fetch-log.json` の `generatedAt`（取得日時）、`accountKind`、「未取得のリージョン」の見出しの下に、起点として選べるリージョン（`region-notes.json` の全件）のうち `status` が `ok` 以外のもの（`denied` / `partial` / `fetch-log.json` に記録なし）の一覧（取得できなかった理由は書かない）、および出典 docs（ListFoundationModels / ListInferenceProfiles / geographic cross-region inference / global cross-region inference / Bedrock エンドポイント）へのリンクが表示される
 - **And**: 価格データがあるときは、**価格の取得日**（`prices.json` の `generatedAt`）と**価格表の発行日**（`publicationDate`）、および AWS Price List Bulk API へのリンクが同じ脚注に出る（PRICE-001 AC-009）
 - **And**: 機能表のデータがあるときは、**機能表の取得日**（`features.json` の `generatedAt`）と出典（公式 docs のモデルカード）へのリンクが同じ脚注に出る（FEATURE-001 AC-012）
 
 ### AC-009 (Error Case: 未取得のリージョンを選んだとき)
-- **Given**: `fetch-log.json.regions["us-east-1"].status` が `"denied"` の状態で、起点リージョンに `us-east-1` を選ぶ
+- **Given**: `fetch-log.json.regions["us-east-1"].status` が `"ok"` 以外（`"denied"` / `"partial"`、または `fetch-log.json` に `us-east-1` の記録が無い）の状態で、起点リージョンに `us-east-1` を選ぶ
 - **When**: 表を描画する
 - **Then**: 表の上にバナーが出て、見出し「このリージョンのデータはまだ取得できていません」と本文「提供がないという意味ではありません。取得済みのリージョンを選ぶと表を表示できます。」の 2 文だけが表示される。**取得できなかった理由（`cause`）も、アカウント・権限・オプトインに触れる文言も表示しない**（D-008。`cause` はメンテナ向けの情報で `fetch-log.json` にのみ残る）。表は 0 行になり、「提供なし」とは異なる見た目（バナー付きの空状態）になる。空の表を無言で出してはいけない
 - **And**: 起点リージョンのセレクタでは、未取得のリージョンも選べるまま、選択肢のラベルに「（未取得）」の接尾辞が付く
+- **And**（v14）: `partial`（モデル一覧と推論プロファイルの片方だけ取れた）も `denied` と同じく未取得として扱い、取れた分の行は出さない。In-Region / Geo / Global の片方の材料が欠けた行は、判定が「不可」に倒れて誤読されるため。バナー・選択肢の接尾辞・脚注の一覧（AC-008）・REGIONS-001 の行列の空欄と注記（REGIONS-001 AC-005 / AC-007）は、すべて「`status` が `ok` 以外」という同じ条件で決まる
 
 ### AC-010 (Error Case: 取得済みだがモデルが 0 件)
-- **Given**: `fetch-log.json.regions[R].status` が `"ok"` で `models` が 0
+- **Given**: `fetch-log.json.regions[R].status` が `"ok"` で `models` が 0（`ok` 以外は AC-009 の未取得で、「提供なし」にはしない）
 - **When**: そのリージョンを選ぶ
 - **Then**: 「このリージョンでは提供なし」と表示される。AC-009 の「未取得」バナーは出ない
 
@@ -209,7 +210,7 @@ decision_refs:
 | AC-006 | integration (jsdom, vitest) | 描画された `<th>` の並び（10 列）と 1 行分のセル内容を検証（行の並びは AC-014） |
 | AC-007 | integration (jsdom, vitest) | 表の中に `.copy-btn` と `.copyable` が 0 個であること、エンドポイントのコピーボタンは残っていることを検証 |
 | AC-008 | integration (jsdom, vitest) | 脚注に `generatedAt` / `accountKind` / 「未取得のリージョン」の見出しと該当リージョン名 / 出典リンク数が出ることと、理由の文が出ないことを検証 |
-| AC-009 | integration (jsdom, vitest) | denied の fixture でバナーの有無・2 文の文言・選択肢の「（未取得）」接尾辞・表 0 行を検証。併せて画面上に `cause` の説明文もエラー原文（`AccessDenied` / `arn:aws` など）も現れないことを検証 |
+| AC-009 | unit + integration (vitest, jsdom) | denied の fixture でバナーの有無・2 文の文言・選択肢の「（未取得）」接尾辞・表 0 行を検証。併せて画面上に `cause` の説明文もエラー原文（`AccessDenied` / `arn:aws` など）も現れないことを検証。`partial` と記録なしのリージョンも、ビューモデルが 0 行で未取得の一覧に入ること、描画でバナー・接尾辞・脚注がそろい「提供なし」が出ないことを合成の fetch-log で検証 |
 | AC-010 | integration (jsdom, vitest) | `ok` かつ 0 件の fixture で「提供なし」表示になり、バナーが出ないことを検証 |
 | AC-011 | integration (jsdom, vitest) | ja / en の両方で「モダリティ」セルの文字列を検証（列挙子が出ないこと） |
 | AC-012 | integration (jsdom, vitest) | `LEGACY` の行にだけタグが付くことを検証 |
@@ -239,6 +240,7 @@ decision_refs:
 
 ## 変更履歴
 
+- **version 14** (2026-11-30): `fetch-log.json` の `status` が `ok` 以外のリージョン（`denied` に加えて `partial` と記録なし）をすべて「未取得」として扱うと定めた（AC-008 / AC-009 / AC-010 を改訂）。理由: これまで `partial` と記録なしは表では 0 行の「提供なし」、行列では空欄（未取得）になり、同じリージョンが画面によって食い違っていたため（issue #28）。「提供なし」と「データなし」を区別する D-003 の方針は変えない。`partial` の取れた分の行を出す案は、Geo / Global の材料が欠けた行が「不可」に見えるので採らなかった
 - **version 13** (2026-10-26): 上段の判定を bedrock-runtime と bedrock-mantle をまとめたものにした。どちらかで使えれば可、片方だけなら「Runtime のみ / Mantle のみ」を添える。In-Region 列の並べ替え・「この起点リージョンから呼べるものだけ」・推論先の限定の In-Region も同じ判定にする。機能列は、起点で 3 区分とも使えない接続先の側を薄くし「この起点では Mantle 不可」と添える（値は変えない）（D-021）
 - **version 12** (2026-10-08): In-Region / Geo / Global の各セルの下段に、bedrock-runtime と bedrock-mantle のどちらで使えるか（Runtime ✓/✕・Mantle ✓/✕/—）を出した。Runtime は API の判定、Mantle は docs のモデルカードの地域の表。上段の判定・並べ替え・絞り込みは変えない（D-020）
 - **version 11** (2026-10-08): 価格列に、AWS Marketplace の offer から補った単価の「出典: Marketplace」と、価格未収録のときの docs のモデルカード（無ければ料金ページ）へのリンクを足した（D-018）。価格列と並べ替えは bedrock-runtime の単価だけを使う（D-017）。Geo / Global の列に、docs のモデルカードと ListInferenceProfiles の推論 ID が食い違うときの「docs と相違」の注釈を足した。判定は API のまま変えない（D-019）

@@ -161,16 +161,33 @@ describe("AC-003 行の並び", () => {
 });
 
 describe("AC-007 未取得のリージョン数", () => {
-  it("status が ok 以外の件数を数える", () => {
-    expect(unfetchedRegionCount({ regions: {} })).toBe(0);
-    expect(
-      unfetchedRegionCount({
-        regions: {
-          a: { status: "ok" },
-          b: { status: "denied", cause: "scp-deny" },
-          c: { status: "partial", cause: "timeout" },
-        },
-      }),
-    ).toBe(2);
+  // 合成の region-notes: 列になるのは a / b / c / d の 4 リージョン。
+  const notes = { _source: {}, a: {}, b: {}, c: {}, d: {} };
+
+  it("列になるリージョンのうち status が ok 以外の件数を数える (partial も未取得)", () => {
+    const fetchLog = {
+      regions: {
+        a: { status: "ok" },
+        b: { status: "denied", cause: "scp-deny" },
+        c: { status: "partial", cause: "timeout" },
+        d: { status: "ok" },
+      },
+    };
+    expect(unfetchedRegionCount(fetchLog, notes)).toBe(2);
+  });
+
+  it("fetch-log に記録が無いリージョンも数え、空欄の列の数と一致する", () => {
+    const fetchLog = { regions: { a: { status: "ok" }, b: { status: "ok" } } };
+    expect(unfetchedRegionCount(fetchLog, notes)).toBe(2);
+    expect(unfetchedRegionCount({ regions: {} }, notes)).toBe(4);
+    const blankColumns = buildMatrixColumns(notes).filter(
+      (column) => matrixCellState(undefined, fetchLog.regions[column.code]?.status ?? null).state === CELL_BLANK,
+    );
+    expect(blankColumns).toHaveLength(unfetchedRegionCount(fetchLog, notes));
+  });
+
+  it("列にならないリージョン (region-notes に無い) の記録は数えない", () => {
+    const fetchLog = { regions: { a: { status: "ok" }, b: { status: "ok" }, c: { status: "ok" }, d: { status: "ok" }, zz: { status: "denied" } } };
+    expect(unfetchedRegionCount(fetchLog, notes)).toBe(0);
   });
 });

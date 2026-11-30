@@ -211,20 +211,27 @@ export function regionStatus(fetchLog, region) {
   };
 }
 
-// 取得できなかったリージョンのコード一覧 (脚注用、昇順)。
-export function deniedRegions(fetchLog) {
-  return Object.entries(fetchLog?.regions ?? {})
-    .filter(([, entry]) => entry?.status === "denied")
-    .map(([code]) => code)
-    .sort();
-}
-
 // 起点リージョンとして選べるコード。region-notes.json のキー全件 (D-004)。
 // `_source` はメタデータなので除く。
 export function selectableRegions(regionNotes) {
   return Object.keys(regionNotes ?? {})
     .filter((key) => key !== "_source")
     .sort();
+}
+
+// 取得済みとみなすのは fetch-log の status が ok のときだけ (TABLE-001 AC-009 / D-003)。
+// denied・partial・記録なし (unknown) はどれも「未取得」として表示する。
+// 画面のどこで未取得を判断するときも、この述語だけを使う。
+export function isFetchedStatus(status) {
+  return status === "ok";
+}
+
+// 未取得のリージョンのコード一覧 (脚注用、昇順)。母数は選べるリージョン全件なので、
+// fetch-log に記録が無いリージョンも数える (REGIONS-001 AC-007 と同じ母数)。
+export function unfetchedRegions(fetchLog, regionNotes) {
+  return selectableRegions(regionNotes).filter(
+    (code) => !isFetchedStatus(regionStatus(fetchLog, code).status),
+  );
 }
 
 export function endpointOf(regionNotes, region) {
@@ -298,9 +305,9 @@ export function buildRow({ modelId, model, profiles, region, overrides, mantle =
 
 /**
  * 画面 1 枚ぶんのビューモデル。
- * status が "denied" のとき rows は必ず 0 行 (AC-009)。cause はデータモデルに残るが
- * 画面には出さない (D-008)。
- * status が "ok" で rows が 0 行なら「提供なし」(AC-010)。
+ * status が ok 以外 (denied / partial / 記録なし) のとき rows は必ず 0 行で、
+ * 画面は「未取得」になる (AC-009)。cause はデータモデルに残るが画面には出さない (D-008)。
+ * status が ok で rows が 0 行なら「提供なし」(AC-010)。
  */
 export function buildViewModel({
   models,
@@ -315,7 +322,7 @@ export function buildViewModel({
 }) {
   const fetch = regionStatus(fetchLog, region);
   const rows =
-    fetch.status === "ok"
+    isFetchedStatus(fetch.status)
       ? modelsVisibleFrom(models, region)
           .map(([modelId, model]) =>
             buildRow({ modelId, model, profiles, region, overrides, mantle, prices, features }),
@@ -342,7 +349,7 @@ export function buildViewModel({
     rows,
     generatedAt: fetchLog?.generatedAt ?? null,
     accountKind: fetchLog?.accountKind ?? null,
-    deniedRegions: deniedRegions(fetchLog),
+    unfetchedRegions: unfetchedRegions(fetchLog, regionNotes),
     // 価格の脚注 (PRICE-001 AC-009)。
     priceGeneratedAt: prices?.generatedAt ?? null,
     pricePublicationDate: prices?.publicationDate ?? null,

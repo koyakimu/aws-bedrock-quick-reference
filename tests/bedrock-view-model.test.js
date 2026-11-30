@@ -6,7 +6,8 @@ import {
   judgeGeo,
   judgeGlobal,
   regionStatus,
-  deniedRegions,
+  isFetchedStatus,
+  unfetchedRegions,
   selectableRegions,
   endpointOf,
   buildViewModel,
@@ -22,6 +23,8 @@ import {
   TOKYO,
   DENIED_REGION,
   EMPTY_REGION,
+  withAllFetched,
+  withRegionEntry,
 } from "./fixtures/bedrock-fixture.js";
 
 const R = "ap-northeast-1";
@@ -339,8 +342,25 @@ describe("fetch-log の読み取り", () => {
     expect(regionStatus(fetchLog, "sa-east-1").status).toBe("unknown");
   });
 
-  it("denied のリージョン一覧を昇順で返す", () => {
-    expect(deniedRegions(fetchLog)).toEqual([DENIED_REGION]);
+  it("取得済みとみなすのは status が ok のときだけ", () => {
+    expect(isFetchedStatus("ok")).toBe(true);
+    for (const status of ["denied", "partial", "unknown", null, undefined]) {
+      expect(isFetchedStatus(status), String(status)).toBe(false);
+    }
+  });
+
+  it("未取得のリージョン一覧は選べるリージョン全件のうち ok 以外を昇順で返す", () => {
+    const all = withAllFetched(fetchLog);
+    expect(unfetchedRegions(all, regionNotes)).toEqual([]);
+    const log = withRegionEntry(
+      withRegionEntry(withRegionEntry(all, DENIED_REGION, { status: "denied", cause: "scp-deny" }), TOKYO, {
+        status: "partial",
+        cause: "timeout",
+      }),
+      EMPTY_REGION,
+      null,
+    );
+    expect(unfetchedRegions(log, regionNotes)).toEqual([TOKYO, EMPTY_REGION, DENIED_REGION].sort());
   });
 });
 
@@ -401,6 +421,26 @@ describe("buildViewModel", () => {
     expect(JSON.stringify(view)).not.toContain("AccessDenied");
   });
 
+  // AC-009: partial (モデルかプロファイルの片方だけ取れた) も未取得。取れた分の行は出さない。
+  it("partial のリージョンは models.json に行があっても 0 行で、未取得の一覧に入る", () => {
+    const log = withRegionEntry(fetchLog, TOKYO, { status: "partial", cause: "timeout", models: 5, profiles: 0 });
+    const view = buildViewModel({ ...base, fetchLog: log, region: TOKYO });
+    expect(view.status).toBe("partial");
+    expect(isFetchedStatus(view.status)).toBe(false);
+    expect(view.rows).toEqual([]);
+    expect(view.unfetchedRegions).toContain(TOKYO);
+  });
+
+  // AC-009: fetch-log に記録が無いリージョンも未取得。
+  it("fetch-log に記録が無いリージョンは 0 行で、未取得の一覧に入る", () => {
+    const log = withRegionEntry(fetchLog, TOKYO, null);
+    const view = buildViewModel({ ...base, fetchLog: log, region: TOKYO });
+    expect(view.status).toBe("unknown");
+    expect(isFetchedStatus(view.status)).toBe(false);
+    expect(view.rows).toEqual([]);
+    expect(view.unfetchedRegions).toContain(TOKYO);
+  });
+
   // AC-010: ok かつ 0 件は「提供なし」。cause は無い。
   it("ok かつモデル 0 件のリージョンは 0 行だが status は ok", () => {
     const view = buildViewModel({ ...base, region: EMPTY_REGION });
@@ -413,7 +453,14 @@ describe("buildViewModel", () => {
     const view = buildViewModel({ ...base, region: TOKYO });
     expect(view.generatedAt).toBe("2026-09-14T08:10:00Z");
     expect(view.accountKind).toBe("sandbox");
-    expect(view.deniedRegions).toEqual([DENIED_REGION]);
+    // 素の fixture は 4 リージョンしか記録を持たないので、記録の無いリージョンも未取得に入る。
+    expect(view.unfetchedRegions).toContain(DENIED_REGION);
+    expect(view.unfetchedRegions).not.toContain(TOKYO);
+    expect(view.unfetchedRegions).toEqual(
+      Object.keys(regionNotes)
+        .filter((code) => code !== "_source" && fetchLog.regions[code]?.status !== "ok")
+        .sort(),
+    );
   });
 
   it("overrides.json の備考を行に載せる", () => {

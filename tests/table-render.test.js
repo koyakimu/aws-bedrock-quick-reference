@@ -9,6 +9,7 @@ import {
   TOKYO,
   DENIED_REGION,
   EMPTY_REGION,
+  withRegionEntry,
 } from "./fixtures/bedrock-fixture.js";
 import { cellOf, columnKeys, headerOf } from "./app-harness.js";
 
@@ -368,6 +369,27 @@ describe("AC-009 denied リージョンを選んだとき", () => {
     view.setRegion(TOKYO);
     expect(document.getElementById("denied-banner").hidden).toBe(true);
     expect(bodyRows()).toHaveLength(5);
+  });
+});
+
+// --- AC-009 partial / 記録なしも未取得 (issue #28) ---
+describe("AC-009 status が ok 以外のリージョンはすべて未取得", () => {
+  it.each([
+    ["partial", { status: "partial", cause: "timeout", models: 5, profiles: 0 }],
+    ["fetch-log に記録なし", null],
+  ])("%s の起点は未取得のバナー・選択肢の印・脚注の一覧がそろい、「提供なし」は出さない", (_label, entry) => {
+    const fetchLog = withRegionEntry(snapshot.fetchLog, TOKYO, entry);
+    mount({ mountOverrides: { fetchLog } });
+    expect(select().value).toBe(TOKYO);
+    expect(document.getElementById("denied-banner").hidden).toBe(false);
+    expect(document.getElementById("empty-state").hidden).toBe(true);
+    expect(bodyRows()).toHaveLength(0);
+    const option = [...select().options].find((o) => o.value === TOKYO);
+    expect(option.textContent).toContain("（未取得）");
+    expect(option.classList.contains("denied")).toBe(true);
+    expect(document.querySelector("#footnote .footnote-denied").textContent).toContain(TOKYO);
+    // 分類 (cause) は画面に出さない (D-008)
+    expect(document.body.textContent).not.toContain("timeout");
   });
 });
 
