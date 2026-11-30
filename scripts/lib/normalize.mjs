@@ -190,3 +190,24 @@ export function normalizeSnapshot({ regions = {}, generatedAt = null, accountKin
     fetchLog: { generatedAt, accountKind, regions: sortedObject(log) },
   };
 }
+
+// 安全弁 (AC-015): 書き出してはいけない結果なら理由の文字列を、書いてよければ null を返す。
+// SSO のトークン切れなどで全リージョンが失敗したときや、取得の不具合でモデルが激減したときに、
+// 欠けた生成物を公開しないため。PRICE-001 の checkPriceGuard と同じ形にしてある。
+//
+// - fetchedLog はこの回に取得したリージョンだけの fetch-log (マージ前)。status: "ok" が 1 件も無ければ止める
+// - モデル数は、前回の models.json と、これから書く models.json (マージ後) を比べる。
+//   部分取得でも生成物全体どうしを比べるので、取得したリージョンの件数と全体の件数を比べることはない
+// - 前回が無ければ (初回) モデル数の比較はしない
+export function checkSnapshotGuard({ previousModels, models, fetchedLog }) {
+  const statuses = Object.values(fetchedLog?.regions ?? {}).map((entry) => entry?.status);
+  if (!statuses.includes("ok")) {
+    return `status: "ok" のリージョンが 1 件もありません (${statuses.length} 件中)。SSO のトークン切れなどで取得できていない可能性があるので、生成物を書きません (DATA-001 AC-015)`;
+  }
+  const before = Object.keys(previousModels ?? {}).length;
+  const after = Object.keys(models ?? {}).length;
+  if (before > 0 && after * 2 < before) {
+    return `モデル数が前回の ${before} から ${after} に減りました (半分未満)。取得の不具合の可能性があるので、生成物を書きません (DATA-001 AC-015)`;
+  }
+  return null;
+}

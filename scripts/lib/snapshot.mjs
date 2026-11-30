@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { listFoundationModels, listInferenceProfiles } from "./aws-cli.mjs";
-import { normalizeSnapshot } from "./normalize.mjs";
+import { checkSnapshotGuard, normalizeSnapshot } from "./normalize.mjs";
 
 // 生成物は 2 スペースインデント・末尾改行で書く。キー順は normalize が揃えている。
 export function serialize(value) {
@@ -123,13 +123,27 @@ export function writeOutputs({ dataDir, models, profiles, fetchLog }) {
   writeFileSync(join(dataDir, "fetch-log.json"), serialize(fetchLog));
 }
 
+// 安全弁 (AC-015) を通ったときだけ書き出す。働いたら理由を log に出し、生成物には触らない。
+// --dry-run でも安全弁の判定は行う (呼び出し側が終了コードを決められるように)。
+function guardAndWrite({ dataDir, output, fetchedLog, dryRun, log }) {
+  const guard = checkSnapshotGuard({
+    previousModels: readJsonIfExists(join(dataDir, "models.json")),
+    models: output.models,
+    fetchedLog,
+  });
+  if (guard) log(`\n安全弁: ${guard}\n`);
+  else if (!dryRun) writeOutputs({ dataDir, ...output });
+  return guard;
+}
+
 // CLI 本体が呼ぶ入口。generatedAt は呼び出し側が渡す (normalize を純粋に保つため)。
+// 戻り値の guard は安全弁が働いたときの理由 (働かなければ null)。fetchedLog はこの回に取得した分だけの fetch-log。
 export function runSnapshot({ runner, profile, accountKind, regions, date, dataDir, rawRoot, generatedAt, dryRun = false, log = () => {} }) {
   const rawDir = join(rawRoot, date);
   const collected = collectRegions({ runner, profile, regions, rawDir, log });
-  const { models, profiles, fetchLog } = normalizeSnapshot({ regions: collected, generatedAt, accountKind, modelPolicies: readModelPolicies(dataDir) });
-  if (!dryRun) writeOutputs({ dataDir, models, profiles, fetchLog });
-  return { models, profiles, fetchLog, rawDir };
+  const output = normalizeSnapshot({ regions: collected, generatedAt, accountKind, modelPolicies: readModelPolicies(dataDir) });
+  const guard = guardAndWrite({ dataDir, output, fetchedLog: output.fetchLog, dryRun, log });
+  return { ...output, fetchedLog: output.fetchLog, rawDir, guard };
 }
 
 // 終了時の要約。fetch-log.json の regions から status ごとの件数を数える。
@@ -147,14 +161,14 @@ export function runFromRaw({ accountKind, date, dataDir, rawRoot, generatedAt = 
   const rawDir = join(rawRoot, date);
   const collected = collectFromRaw({ rawDir, log });
   const previous = readGeneratedAt(join(dataDir, "fetch-log.json"));
-  const { models, profiles, fetchLog } = normalizeSnapshot({
+  const output = normalizeSnapshot({
     regions: collected,
     modelPolicies: readModelPolicies(dataDir),
     generatedAt: previous ?? generatedAt,
     accountKind,
   });
-  if (!dryRun) writeOutputs({ dataDir, models, profiles, fetchLog });
-  return { models, profiles, fetchLog, rawDir };
+  const guard = guardAndWrite({ dataDir, output, fetchedLog: output.fetchLog, dryRun, log });
+  return { ...output, fetchedLog: output.fetchLog, rawDir, guard };
 }
 
 // 既存の生成物から generatedAt だけを拾う。読めなければ null。
@@ -168,6 +182,9 @@ export function readGeneratedAt(path) {
 }
 
 function readModelPolicies(dataDir) {
-  const path = join(dataDir, "model-policies.json");
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
+  return readJsonIfExists(join(dataDir, "model-policies.json")) ?? {};
+}
+
+function readJsonIfExists(path) {
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
 }

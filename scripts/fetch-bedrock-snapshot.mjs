@@ -35,7 +35,7 @@ if (options.fromRaw) {
   process.stderr.write(`fetching ${options.regions.length} regions with profile ${options.profile}\n`);
 }
 
-const { fetchLog } = options.fromRaw
+const { fetchedLog, guard } = options.fromRaw
   ? runFromRaw({
       accountKind: options.accountKind,
       date: options.fromRaw,
@@ -59,8 +59,11 @@ const { fetchLog } = options.fromRaw
       log: (line) => process.stderr.write(line),
     });
 
-const counts = summarize(fetchLog);
+// 要約はこの回に取得したリージョンだけを数える。
+const counts = summarize(fetchedLog);
 const summary = Object.entries(counts)
   .map(([status, count]) => `${status}=${count}`)
   .join(" ");
 process.stderr.write(`${options.dryRun ? "dry-run: " : ""}${summary || "no regions"}\n`);
+// 安全弁が働いたら生成物は書いていない。終了コード 1 で知らせる (AC-015)。
+if (guard) process.exitCode = 1;

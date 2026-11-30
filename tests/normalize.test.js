@@ -11,6 +11,7 @@ import {
   mergeProfilePages,
   classifyFetchError,
   CAUSES,
+  checkSnapshotGuard,
 } from "../scripts/lib/normalize.mjs";
 
 // fixture は spike 出力 (data/raw/2026-09-14-spike/) を 5 モデル・4 プロファイルに
@@ -414,4 +415,25 @@ it('uses a sourced official launch date override instead of a prelaunch API time
     modelPolicies:{models:{'moonshotai.kimi-k3':{release:{date:'2026-09-18',sourceUrl:'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3.html'}}}},
   });
   expect(result.models['moonshotai.kimi-k3'].releasedAt).toBe('2026-09-18T00:00:00.000Z');
+});
+
+describe("AC-015 安全弁 (checkSnapshotGuard)", () => {
+  const withModels = (count) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`m${i}`, {}]));
+  const fetchedLog = (...statuses) => ({ regions: Object.fromEntries(statuses.map((status, i) => [`r${i}`, { status }])) });
+
+  it("status: ok のリージョンが 1 件も無ければ止める (partial と denied だけでも止める)", () => {
+    expect(checkSnapshotGuard({ previousModels: null, models: {}, fetchedLog: fetchedLog("denied", "denied") })).toMatch(/1 件もありません/);
+    expect(checkSnapshotGuard({ previousModels: null, models: withModels(3), fetchedLog: fetchedLog("partial", "denied") })).toMatch(/1 件もありません/);
+    expect(checkSnapshotGuard({ previousModels: null, models: {}, fetchedLog: fetchedLog() })).toMatch(/1 件もありません/);
+    expect(checkSnapshotGuard({ previousModels: null, models: withModels(3), fetchedLog: fetchedLog("ok", "denied") })).toBeNull();
+  });
+
+  it("モデル数が前回の半分未満なら止め、半分以上なら通す。前回が無ければ比べない", () => {
+    const ok = fetchedLog("ok");
+    expect(checkSnapshotGuard({ previousModels: withModels(100), models: withModels(49), fetchedLog: ok })).toMatch(/100 から 49/);
+    expect(checkSnapshotGuard({ previousModels: withModels(100), models: withModels(50), fetchedLog: ok })).toBeNull();
+    expect(checkSnapshotGuard({ previousModels: withModels(100), models: withModels(130), fetchedLog: ok })).toBeNull();
+    expect(checkSnapshotGuard({ previousModels: null, models: withModels(1), fetchedLog: ok })).toBeNull();
+    expect(checkSnapshotGuard({ previousModels: {}, models: withModels(1), fetchedLog: ok })).toBeNull();
+  });
 });

@@ -273,6 +273,87 @@ describe("AC-010 失敗しても止まらない", () => {
   });
 });
 
+// SSO のトークンが切れたときの aws CLI の振る舞い。全呼び出しが status 255 で落ちる。
+const expiredRunner = () =>
+  fakeRunner(() => ({ status: 255, stdout: "", stderr: "Error when retrieving token from sso: Token has expired and refresh failed\n" }));
+
+const snapshotFiles = ["models.json", "profiles.json", "fetch-log.json"];
+const readSnapshotFiles = (dataDir) => snapshotFiles.map((name) => readFileSync(join(dataDir, name), "utf8"));
+
+describe("AC-015 安全弁", () => {
+  const common = { profile: "sandbox", accountKind: "sandbox", date: "2026-09-14" };
+
+  it("全リージョンが失敗したら (SSO のトークン切れ) 既存の生成物を 1 バイトも変えず、理由を返す", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    runSnapshot({ ...common, runner: tokyoOkUsEastDenied(), regions: ["ap-northeast-1", "us-east-1"], dataDir, rawRoot, generatedAt: "2026-09-14T08:10:00Z" });
+    const before = readSnapshotFiles(dataDir);
+
+    const lines = [];
+    const result = runSnapshot({
+      ...common,
+      runner: expiredRunner(),
+      regions: ["ap-northeast-1", "us-east-1"],
+      dataDir,
+      rawRoot,
+      generatedAt: "2026-09-15T00:00:00Z",
+      log: (line) => lines.push(line),
+    });
+
+    expect(result.guard).toMatch(/status: "ok" のリージョンが 1 件もありません/);
+    expect(readSnapshotFiles(dataDir)).toEqual(before);
+    expect(lines.join("")).toContain("安全弁");
+    // 理由にも生成物にも API のエラー原文を入れない (D-008)
+    expect(result.guard).not.toContain("Token has expired");
+  });
+
+  it("生成物がまだ無い初回でも、全リージョンが失敗したら書かない", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    const result = runSnapshot({ ...common, runner: expiredRunner(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z" });
+    expect(result.guard).not.toBeNull();
+    for (const name of snapshotFiles) expect(existsSync(join(dataDir, name))).toBe(false);
+  });
+
+  it("モデル数が前回の半分未満になったら書かない。半分ちょうどなら書く", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    runSnapshot({ ...common, runner: tokyoOkUsEastDenied(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-14T08:10:00Z" });
+    const before = readSnapshotFiles(dataDir);
+    // fixture は 5 モデル。2 モデルだけ返す runner (半分未満) と、前回を 4 モデルに差し替えての 2 モデル (半分ちょうど)
+    const fm = JSON.parse(FM_TOKYO_RAW);
+    const twoModels = JSON.stringify({ ...fm, modelSummaries: fm.modelSummaries.slice(0, 2) });
+    const shrunk = () =>
+      fakeRunner((args) => ({ status: 0, stdout: args[1] === "list-foundation-models" ? twoModels : IP_TOKYO_RAW, stderr: "" }));
+
+    const tripped = runSnapshot({ ...common, runner: shrunk(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z" });
+    expect(tripped.guard).toMatch(/5 から 2/);
+    expect(readSnapshotFiles(dataDir)).toEqual(before);
+
+    const previous = JSON.parse(before[0]);
+    const fourModels = Object.fromEntries(Object.entries(previous).slice(0, 4));
+    writeFileSync(join(dataDir, "models.json"), serialize(fourModels));
+    const passed = runSnapshot({ ...common, runner: shrunk(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z" });
+    expect(passed.guard).toBeNull();
+    expect(Object.keys(JSON.parse(readFileSync(join(dataDir, "models.json"), "utf8")))).toHaveLength(2);
+  });
+
+  it("--from-raw でも安全弁が働く (全リージョン失敗の生データからは書き直さない)", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    runSnapshot({ ...common, runner: tokyoOkUsEastDenied(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-14T08:10:00Z" });
+    const before = readSnapshotFiles(dataDir);
+    // 別の日付に、全リージョン失敗の生データだけを作る (dry-run なので data/*.json には触らない)
+    runSnapshot({ ...common, date: "2026-09-15", runner: expiredRunner(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z", dryRun: true });
+
+    const result = runFromRaw({ accountKind: "sandbox", date: "2026-09-15", dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z" });
+    expect(result.guard).not.toBeNull();
+    expect(readSnapshotFiles(dataDir)).toEqual(before);
+  });
+
+  it("--dry-run でも安全弁の判定は返す", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    const result = runSnapshot({ ...common, runner: expiredRunner(), regions: ["ap-northeast-1"], dataDir, rawRoot, generatedAt: "2026-09-15T00:00:00Z", dryRun: true });
+    expect(result.guard).not.toBeNull();
+  });
+});
+
 describe("--from-raw 生データからの再正規化 (D-008)", () => {
   it("--from-raw を渡すと --profile は要らず、日付が --date の代わりになる", () => {
     const parsed = parseArgs(["--from-raw", "2026-09-14", "--account-kind", "sandbox"], {
