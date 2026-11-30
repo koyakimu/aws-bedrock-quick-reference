@@ -16,7 +16,7 @@ Amazon Bedrock の **モデル × 起点リージョン × 推論が実際に行
 - 「日本国内のみ」「APAC 内のみ」といった **推論先の限定** で絞り込み
 - 提供元・モダリティ・名前の部分一致・「この起点から呼べるものだけ」の絞り込み
 - 行を展開すると、そのモデルの **全リージョン横断の提供状況** と推論プロファイルの起点 → 推論先を表示
-- **「提供なし」と「データなし」を区別して表示**（取得できなかったリージョンは理由の原文付き）
+- **「提供なし」と「データなし」を区別して表示**（取得できなかったリージョンは「未取得」とだけ表示し、API のエラー原文は載せない）
 - 公式 docs のモデルカードにある **機能の対応可否**（Guardrails / Prompt caching / Structured outputs / Tool calling など）を
   `bedrock-runtime` / `bedrock-mantle` 別に表の列と詳細パネルで表示。既定は全機能の列で、表に出す列は選べる
 - 日本語 / 英語の切り替え、ライト / ダークテーマ
@@ -27,9 +27,10 @@ Amazon Bedrock の **モデル × 起点リージョン × 推論が実際に行
 画面に出ているのは取得日時が明示された**スナップショット**で、リアルタイムの API 結果では
 ありません。取得日時はヘッダに表示されます。
 
-現在のスナップショット（2026-09-14）は sandbox アカウントで取得したため、
-**取得できたのは `ap-northeast-1` の 1 リージョンだけ**で、残り 32 リージョンは
-「データなし」として記録されています（`docs/apd/decisions.md` の D-005）。
+対象は `data/region-notes.json` の 33 リージョンです。取得に使うアカウントで呼べないリージョン
+（Organizations の SCP で拒否されるもの、有効化していない opt-in リージョン）は取得できず、
+「データなし」として記録されます（`docs/apd/decisions.md` の D-003 / D-005）。
+どのリージョンが取得できたかは `data/fetch-log.json` にあります。
 
 ## ローカル開発
 
@@ -72,9 +73,9 @@ GitHub Actions（`.github/workflows/refresh-features.yml`）が週 1 回（月�
 
 ## ドキュメント
 
-- 仕様: `docs/apd/spec-*.md`（DATA-001 / TABLE-001 / FILTER-001 / DETAIL-001 / I18N-001 / SHARE-001 / DEPLOY-001）
+- 仕様: `docs/apd/spec-*.md`（DATA-001 / TABLE-001 / FILTER-001 / DETAIL-001 / I18N-001 / SHARE-001 / DEPLOY-001 / PRICE-001 / FEATURE-001 / MANTLE-001 / REGIONS-001 / FLOW-001）
 - プロダクト設計: `docs/apd/design.md`
-- 判断の記録: `docs/apd/decisions.md`（D-001〜D-016）
+- 判断の記録: `docs/apd/decisions.md`
 - 成果物プレビュー: `docs/apd/previews/`
 - 技術設計: `docs/superpowers/specs/2026-09-14-bedrock-quick-reference-design.md`
 
@@ -101,7 +102,8 @@ Geoはプロファイルの推論先、In-Regionは起点内の経路、Global�
 地図の説明・出典には、推論入出力の移動とログ記録先を区別して記載しています。
 
 一覧の価格欄には比較用の入力／出力単価を1組だけ表示します。Globalが使えるモデルはGlobal、
-それ以外はIn-Region／Geoの価格を優先します。他の料金は詳細に表示します。起点リージョンに
+それ以外はIn-Region／Geoの価格を優先します。推論先を限定しているときはGlobalを使えないので、
+In-Region／Geoの価格を表示します。他の料金は詳細に表示します。起点リージョンに
 価格がない場合は、価格が収録されているリージョン（コード順で先頭）の参考価格と
 リージョンを表示します。並べ替えは表示中のトークン単価が対象です。価格自体が未収録の場合は
 「価格未収録」と表示し、詳細パネルには起点リージョンの価格だけを表示します。
