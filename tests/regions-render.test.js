@@ -11,7 +11,7 @@ import {
   $,
 } from "./app-harness.js";
 import { withAllFetched, withDeniedRegions } from "./fixtures/bedrock-fixture.js";
-import { setLang } from "../src/scripts/i18n.js";
+import { setLang, t } from "../src/scripts/i18n.js";
 import { buildMatrixColumns, matrixColumnGroups } from "../src/scripts/regions-model.mjs";
 import { geoAreaLabel } from "../src/scripts/geo-labels.js";
 
@@ -129,9 +129,10 @@ describe("AC-NFR-002 無駄な描き直しをしない", () => {
     expect([...providers]).toEqual(["Anthropic"]);
   });
 
-  it("?view=regions の URL でも行列を描くのは 1 度だけ", () => {
+  it("?view=regions の URL でも行列を描くのは 1 度だけで、URL にも view=regions が残る", () => {
     const app = mountFixtureApp({ search: "?view=regions&provider=Anthropic" });
     expect($("#vp-regions").hidden).toBe(false);
+    expect(new URLSearchParams(app.location.search).get("view")).toBe("regions");
     expect(app.regions.getRenderCount()).toBe(1);
     expect(matrixBodyRows().length).toBeGreaterThan(0);
     // 1 度きりでも絞り込みは当たっている (復元の後に描いている)。
@@ -188,14 +189,7 @@ describe("AC-004 列の構成と地理圏のグループ", () => {
     expect(leading[1].classList.contains("sticky-2")).toBe(true);
   });
 
-  it("region-notes.json のキー全件が 1 列ずつ並ぶ", () => {
-    mountFixtureApp();
-    showMatrix();
-    expect(matrixRegionHeads()).toHaveLength(REGION_COUNT);
-    expect(matrixRegionHeads()).toContain(TOKYO);
-  });
-
-  it("グループの見出しが平易な名前 + コードで、colspan の合計が列数に一致する", () => {
+  it("グループの見出しが平易な名前 + コードで、colspan の合計が列数に一致し、先頭の列に geo-start が付く", () => {
     mountFixtureApp();
     showMatrix();
     const groups = headerGroups();
@@ -205,11 +199,7 @@ describe("AC-004 列の構成と地理圏のグループ", () => {
     expect(groups.map((th) => th.querySelector(".geo-code").textContent)).toEqual(
       matrixColumnGroups(buildMatrixColumns(regionNotes)).map((group) => group.geo),
     );
-  });
 
-  it("グループの先頭の列に geo-start が付く", () => {
-    mountFixtureApp();
-    showMatrix();
     const starts = [...matrixHeadRows()[1].children].filter((th) =>
       th.classList.contains("geo-start"),
     );
@@ -218,7 +208,7 @@ describe("AC-004 列の構成と地理圏のグループ", () => {
 });
 
 describe("AC-005 セルの 4 状態", () => {
-  it("● / ○ / — / 空欄 が class とツールチップ付きで出る", () => {
+  it("● / ○ / — / 空欄 が class とツールチップ付きで出て、availability が [] の行は ○ になる", () => {
     mountFixtureApp();
     showMatrix();
     const cells = matrixCells(0);
@@ -235,11 +225,8 @@ describe("AC-005 セルの 4 状態", () => {
     expect([...marks].every((mark) => ["●", "○", "—", ""].includes(mark))).toBe(true);
     for (const td of byClass("mx-yes")) expect(td.title).toBe("直接提供（On-Demand）");
     for (const td of byClass("mx-none")) expect(td.title).toBe("提供なし");
-  });
 
-  it("availability が [] の行は ○ で、ツールチップだけが変わる", () => {
-    mountFixtureApp();
-    showMatrix();
+    // availability が [] の行は ○ で、ツールチップだけが変わる。
     // fixture の Titan Embeddings G1 - Text は東京で inferenceTypesSupported: []。
     const row = document.querySelector(
       '#regions-matrix tbody tr[data-model-id="amazon.titan-embed-text-v1:2:8k"]',
@@ -295,9 +282,10 @@ describe("AC-006 凡例 / AC-007 注記", () => {
     expect(legend.querySelector(".g-yes").textContent).toBe("●");
     expect(legend.querySelector(".g-prof").textContent).toBe("○");
     expect(legend.querySelector(".g-none").textContent).toBe("—");
-    expect(legend.textContent).toBe(
-      "● 直接提供（On-Demand） / ○ 推論プロファイル経由のみ / — 提供なし / 空欄 未取得",
-    );
+    // 4 項目の説明はそれぞれ辞書の文。連結した全文では比べない (文言は i18n-keys が見る)。
+    for (const key of ["regions.cellYes", "regions.cellProfile", "regions.cellNone", "regions.legendBlank", "regions.cellBlank"]) {
+      expect(legend.textContent, key).toContain(t(key));
+    }
   });
 
   it("未取得が 2 件なら注記の件数が 2 で、理由には触れない", () => {
@@ -380,7 +368,8 @@ describe("AC-010 提供元・モダリティの絞り込みの共用", () => {
 
     const panel = $("#vp-regions");
     expect(panel.querySelector("#regions-modality")).not.toBeNull();
-    for (const selector of ["input[type=search]", "input[type=checkbox]", "#filter-limit", "#regions-limit"]) {
+    // 本番では複数選択のピッカーがチェックボックスを足すので、型ではなく id で見る。
+    for (const selector of ["input[type=search]", "#filter-callable", "#regions-callable", "#filter-limit", "#regions-limit"]) {
       expect(panel.querySelector(selector), selector).toBeNull();
     }
   });

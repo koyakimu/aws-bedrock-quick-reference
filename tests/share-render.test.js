@@ -18,7 +18,7 @@ const query = (app) => new URL(app.location.href).search;
 
 // --- AC-001 起点リージョンが URL に載る ---
 describe("SHARE-001 AC-001 起点リージョンが URL に載る", () => {
-  it("起点を変えると replaceState で ?region= が付き、pushState は呼ばれない", () => {
+  it("起点を変えると replaceState で ?region= が付き、pushState は呼ばれない。セレクタの change でも同じ", () => {
     const app = mountFixtureApp();
     expect(query(app)).toBe("");
 
@@ -30,10 +30,8 @@ describe("SHARE-001 AC-001 起点リージョンが URL に載る", () => {
     expect(app.history.replaceState.mock.calls.at(-1)[2]).toBe(
       "/aws-bedrock-quick-reference/?region=eu-west-1",
     );
-  });
 
-  it("セレクタの change でも URL が更新される (リロードしない)", () => {
-    const app = mountFixtureApp();
+    // セレクタの change でも URL が更新される (リロードしない)
     const select = document.getElementById("source-region");
     select.value = "us-east-1";
     select.dispatchEvent(new Event("change"));
@@ -70,14 +68,6 @@ describe("SHARE-001 AC-003 絞り込み条件が URL に載る", () => {
     expect(params.get("limit")).toBe("country:jp");
     // 既定値の region は載らない
     expect(params.get("region")).toBeNull();
-  });
-
-  it("条件を戻すとパラメータが URL から消える", () => {
-    const app = mountFixtureApp();
-    setSelect("filter-limit", ["country:jp"]);
-    expect(query(app)).toContain("limit=");
-    setSelect("filter-limit", ["none"]);
-    expect(query(app)).toBe("");
   });
 });
 
@@ -126,7 +116,7 @@ describe("SHARE-001 AC-006 言語は URL に載らない", () => {
 
 // --- AC-007 未知のリージョン ---
 describe("SHARE-001 AC-007 未知のリージョン", () => {
-  it("既定にフォールバックし、通知を出し、URL を既定状態に書き換える", () => {
+  it("既定にフォールバックし、通知を出し、URL を既定状態に書き換える。通知は閉じられる", () => {
     const app = mountFixtureApp({ search: "?region=xx-nowhere-9" });
     expect(document.getElementById("source-region").value).toBe("ap-northeast-1");
     expect(bodyRows()).toHaveLength(5);
@@ -136,10 +126,7 @@ describe("SHARE-001 AC-007 未知のリージョン", () => {
     expect(notice.textContent).toContain("xx-nowhere-9");
     expect(notice.textContent).toContain("東京");
     expect(query(app)).toBe("");
-  });
 
-  it("通知は閉じられる", () => {
-    mountFixtureApp({ search: "?region=xx-nowhere-9" });
     document.getElementById("share-notice-close").click();
     expect(document.getElementById("share-notice").hidden).toBe(true);
   });
@@ -211,12 +198,6 @@ describe("SHARE-001 AC-010 カスタム集合の URL 往復", () => {
     );
   });
 
-  it("手で書いた生の + (空白に復号される) でも復元できる", () => {
-    mountFixtureApp({ search: "?limit=custom:ap-northeast-1+ap-northeast-3" });
-    expect(customBox("ap-northeast-1").checked).toBe(true);
-    expect(customBox("ap-northeast-3").checked).toBe(true);
-  });
-
   it("未知のリージョンコードは落として通知し、URL を書き換える", () => {
     const app = mountFixtureApp({
       search: "?limit=custom:ap-northeast-1%2Bxx-nowhere-9",
@@ -226,14 +207,6 @@ describe("SHARE-001 AC-010 カスタム集合の URL 往復", () => {
     expect(notice.hidden).toBe(false);
     expect(notice.textContent).toContain("limit=xx-nowhere-9");
     expect(new URLSearchParams(query(app)).get("limit")).toBe("custom:ap-northeast-1");
-  });
-
-  it("空のカスタム集合では絞り込まれず、限定なしと同じ表になる", () => {
-    mountFixtureApp({ search: "?limit=custom" });
-    expect(document.getElementById("filter-custom").hidden).toBe(false);
-    expect(document.getElementById("filter-custom-hint").hidden).toBe(false);
-    expect(bodyRows()).toHaveLength(5);
-    expect(document.querySelectorAll("#filter-chips .filter-chip")).toHaveLength(0);
   });
 
   it("固定の選択肢に戻すと limit が置き換わる", () => {

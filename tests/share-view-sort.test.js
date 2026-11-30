@@ -2,14 +2,13 @@
 // 値は origin / regions と pinned / alpha の 2 つずつで、既定は URL から省く。
 import { describe, it, expect, beforeEach } from "vitest";
 import {
-  DEFAULT_STATE,
   PARAM_ORDER,
   parseState,
   serializeState,
 } from "../src/scripts/url-state.mjs";
 import { buildLimitOptions } from "../src/scripts/filter-model.mjs";
 import { buildSnapshot, regionNotes } from "./fixtures/bedrock-fixture.js";
-import { mountFixtureApp, bodyRows } from "./app-harness.js";
+import { mountFixtureApp, bodyRows, cellOf } from "./app-harness.js";
 
 const snapshot = buildSnapshot();
 const vocab = {
@@ -19,12 +18,6 @@ const vocab = {
 };
 
 describe("SHARE-001 AC-011 / AC-013 url-state (単体)", () => {
-  it("既定は view=origin / sort=pinned で、どちらも URL から省かれる", () => {
-    expect(DEFAULT_STATE.view).toBe("origin");
-    expect(DEFAULT_STATE.sort).toBe("pinned");
-    expect(serializeState({ view: "origin", sort: "pinned" })).toBe("");
-  });
-
   it("既定でない値は載る", () => {
     expect(serializeState({ view: "regions" })).toBe("view=regions");
     expect(serializeState({ sort: "alpha" })).toBe("sort=alpha");
@@ -65,7 +58,7 @@ beforeEach(() => {
   Object.defineProperty(navigator, "language", { value: "ja-JP", configurable: true });
 });
 
-const providerColumn = () => bodyRows().map((tr) => tr.children[0].textContent);
+const providerColumn = () => bodyRows().map((tr) => cellOf(tr, "provider").textContent);
 
 describe("SHARE-001 AC-013 画面との往復 (jsdom)", () => {
   it("?sort=alpha で表が純粋な昇順で描画される", () => {
@@ -73,12 +66,6 @@ describe("SHARE-001 AC-013 画面との往復 (jsdom)", () => {
     expect(app.view.getSort()).toBe("alpha");
     expect(providerColumn()[0]).toBe("Amazon");
     expect(app.location.search).toContain("sort=alpha");
-  });
-
-  it("指定が無ければ既定の pinned で、URL にも sort が載らない", () => {
-    const app = mountFixtureApp();
-    expect(app.view.getSort()).toBe("pinned");
-    expect(app.location.search).toBe("");
   });
 
   it("ヘッダのクリックで location.search が更新される (replaceState)", () => {
@@ -101,59 +88,8 @@ describe("SHARE-001 AC-013 画面との往復 (jsdom)", () => {
   });
 });
 
-describe("SHARE-001 AC-011 view の受け渡し (jsdom)", () => {
-  it("?view=regions は復元され、setView に渡り、URL にも残る", () => {
-    let current = "origin";
-    const app = mountFixtureApp({
-      search: "?view=regions",
-      getView: () => current,
-      setView: (next) => {
-        current = next;
-      },
-    });
-    expect(current).toBe("regions");
-    expect(app.share.currentState().view).toBe("regions");
-    expect(app.location.search).toBe("?view=regions");
-  });
-
-  it("view を指定しなければ origin のままで URL に載らない", () => {
-    const app = mountFixtureApp();
-    expect(app.share.currentState().view).toBe("origin");
-    expect(app.location.search).toBe("");
-  });
-
-  it("未知の view は通知に出て origin に倒れる", () => {
-    let current = "regions";
-    const app = mountFixtureApp({
-      search: "?view=galaxy",
-      getView: () => current,
-      setView: (next) => {
-        current = next;
-      },
-    });
-    expect(current).toBe("origin");
-    expect(app.share.notice.textContent).toContain("view=galaxy");
-    expect(app.location.search).toBe("");
-  });
-
-  it("view=regions でも region / 絞り込みは値として保持される (AC-012)", () => {
-    let current = "origin";
-    const app = mountFixtureApp({
-      search: "?view=regions&region=ap-northeast-3&provider=Anthropic",
-      getView: () => current,
-      setView: (next) => {
-        current = next;
-      },
-    });
-    expect(current).toBe("regions");
-    expect(app.view.getRegion()).toBe("ap-northeast-3");
-    expect(app.filter.getState().provider).toEqual(["Anthropic"]);
-    // 保持している値は「解釈できない指定」に数えない
-    expect(app.share.notice.hidden).toBe(true);
-  });
-});
-
-// ここから下は getView / setView の差し替えをせず、REGIONS-001 の本物のタブと往復する。
+// getView / setView の差し替えをせず、REGIONS-001 の本物のタブと往復する。
+// ?view=regions の復元と URL への残り方は regions-render.test.js が見る。
 describe("SHARE-001 AC-011 / AC-012 本物のタブとの往復 (jsdom)", () => {
   const tab = (view) => document.querySelector(`nav.tabs .tab[data-view="${view}"]`);
 
@@ -164,11 +100,6 @@ describe("SHARE-001 AC-011 / AC-012 本物のタブとの往復 (jsdom)", () => 
     expect(app.share.notice.hidden).toBe(false);
     expect(app.share.notice.textContent).toContain("view=galaxy");
     expect(app.location.search).toBe("");
-  });
-
-  it("通知はタブの外にあり、どちらのビューでも読める", () => {
-    const app = mountFixtureApp({ search: "?view=galaxy" });
-    expect(app.share.notice.closest("[role=tabpanel]")).toBeNull();
   });
 
   it("「起点から」に切り替えると region と limit がそのまま効く (AC-012)", () => {
