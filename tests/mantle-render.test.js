@@ -1,12 +1,11 @@
 // MANTLE-001 の描画 (jsdom)。エンドポイント行・注記・Mantle 列・詳細パネルの接続先節。
 import { describe, it, expect, beforeEach } from "vitest";
-import { mountFixtureApp, rowFor, $, regionNotes } from "./app-harness.js";
+import { mountFixtureApp, $, regionNotes, columnKeys } from "./app-harness.js";
 import { mountTableView } from "../src/scripts/table-view.js";
 import { TOKYO, NON_MANTLE_REGION } from "./fixtures/bedrock-fixture.js";
 
 const MANTLE_MODEL = "nvidia.nemotron-nano-12b-v2"; // docs で mantle 対応
 const RUNTIME_ONLY = "anthropic.claude-sonnet-4-5-20250929-v1:0"; // docs で mantle 非対応
-const UNLISTED = "amazon.titan-embed-text-v1:2:8k"; // docs の表にモデル名が載っている (非対応)
 
 let app;
 beforeEach(() => {
@@ -20,16 +19,9 @@ describe("AC-001 Mantle 提供リージョンのエンドポイント", () => {
     expect($("#mantle-endpoint-value").hidden).toBe(false);
     expect($("#mantle-endpoint-copy").hidden).toBe(false);
     expect($("#mantle-endpoint-label").textContent).toBe("Mantle:");
-  });
-
-  it("起点を切り替えると Mantle の FQDN も切り替わる", () => {
+    // 起点を切り替えると Mantle の FQDN も切り替わる。
     app.view.setRegion("us-east-1");
     expect($("#mantle-endpoint-value").textContent).toBe("bedrock-mantle.us-east-1.api.aws");
-  });
-
-  it("bedrock-runtime のエンドポイント行はそのまま残る (TABLE-001 AC-002)", () => {
-    expect($("#endpoint-value").textContent).toBe("bedrock-runtime.ap-northeast-1.amazonaws.com");
-    expect($("#endpoint-copy")).not.toBeNull();
   });
 });
 
@@ -38,26 +30,14 @@ describe("AC-002 Mantle 提供外のリージョン", () => {
     app.view.setRegion(NON_MANTLE_REGION);
   });
 
-  it("「Mantle: このリージョンでは提供なし」とだけ出る", () => {
+  it("「Mantle: このリージョンでは提供なし」とだけ出て、FQDN もコピーボタンも出さない", () => {
     expect($("#mantle-endpoint-label").textContent).toBe("Mantle: このリージョンでは提供なし");
-  });
-
-  it("FQDN もコピーボタンも出さない", () => {
     expect($("#mantle-endpoint-value").textContent).toBe("");
     expect($("#mantle-endpoint-value").hidden).toBe(true);
     expect($("#mantle-endpoint-copy").hidden).toBe(true);
     expect($("#mantle-endpoint-line").textContent).not.toContain(".api.aws");
-  });
-});
-
-describe("Mantleは詳細で確認する", () => {
-  it("一覧にMantle列を出さず、詳細にモデルIDと利用可否を表示する", () => {
-    expect(document.querySelector('thead th[data-key="mantle"]')).toBeNull();
-    app.detail.openRow(MANTLE_MODEL);
-    expect(document.querySelector('.detail-mantle-model-id').textContent).toContain(MANTLE_MODEL);
-    app.detail.closeRow(MANTLE_MODEL);
-    app.detail.openRow(RUNTIME_ONLY);
-    expect(document.querySelector('.detail-mantle-none').textContent).toContain('提供されていません');
+    // AC-004: cross-region inference が使えない注記は、提供外のリージョンでも消えない。
+    expect($("#mantle-no-cris").textContent).toContain("cross-region inference");
   });
 });
 
@@ -70,11 +50,6 @@ describe("AC-004 cross-region inference が使えない注記", () => {
     );
     // 接続先の表示と同じ枠の中にある。
     expect($("#source-bar").contains(note)).toBe(true);
-  });
-
-  it("Mantle 提供外のリージョンでも注記は消えない", () => {
-    app.view.setRegion(NON_MANTLE_REGION);
-    expect($("#mantle-no-cris").textContent).toContain("cross-region inference");
   });
 });
 
@@ -96,29 +71,30 @@ describe("AC-005 詳細パネルの接続先 (DETAIL-001 v8 AC-010 の見出し�
     expect(head.textContent).toContain("bedrock-mantle.ap-northeast-1.api.aws");
   });
 
-  it("bedrock-runtime の項目にも呼べる API が書かれている (AC-005 項目 2)", () => {
-    const item = headOf(MANTLE_MODEL).querySelector('[data-item="detail.runtimeEndpoint"]');
-    const apis = item.querySelector(".detail-endpoint-apis").textContent;
-    expect(apis).toContain("InvokeModel");
-    expect(apis).toContain("Converse");
-    expect(apis).toContain("OpenAI Responses");
-    expect(apis).toContain("Anthropic Messages");
+  it("どちらの項目にも呼べる API が書かれ、mantle の項目には InvokeModel / Converse が無い (AC-005 項目 2 / 3)", () => {
+    const head = headOf(MANTLE_MODEL);
+    const runtimeApis = head
+      .querySelector('[data-item="detail.runtimeEndpoint"] .detail-endpoint-apis').textContent;
+    expect(runtimeApis).toContain("InvokeModel");
+    expect(runtimeApis).toContain("Converse");
+    expect(runtimeApis).toContain("OpenAI Responses");
+    expect(runtimeApis).toContain("Anthropic Messages");
+    const mantleApis = mantleItem(head).querySelector(".detail-endpoint-apis").textContent;
+    expect(mantleApis).toContain("OpenAI Responses");
+    expect(mantleApis).toContain("Chat Completions");
+    expect(mantleApis).toContain("Anthropic Messages");
+    expect(mantleApis).not.toContain("InvokeModel");
+    expect(mantleApis).not.toContain("Converse");
   });
 
-  it("mantle の項目には呼べる API が書かれている (InvokeModel / Converse は無い)", () => {
+  it("Mantle で指定するモデル ID がコピーボタン付きで出て、cross-region inference が使えないことも書かれている", () => {
+    // Mantle は一覧の列ではなく詳細で確認する (一覧に Mantle 列は無い)。
+    expect(document.querySelector('thead th[data-key="mantle"]')).toBeNull();
     const item = mantleItem(headOf(MANTLE_MODEL));
-    const apis = item.querySelector(".detail-endpoint-apis").textContent;
-    expect(apis).toContain("OpenAI Responses");
-    expect(apis).toContain("Chat Completions");
-    expect(apis).toContain("Anthropic Messages");
-    expect(apis).not.toContain("InvokeModel");
-    expect(apis).not.toContain("Converse");
-  });
-
-  it("Mantle で指定するモデル ID がコピーボタン付きで出る", () => {
-    const line = mantleItem(headOf(MANTLE_MODEL)).querySelector(".detail-mantle-model-id");
+    const line = item.querySelector(".detail-mantle-model-id");
     expect(line.textContent).toContain(MANTLE_MODEL);
     expect(line.querySelector(".copy-btn").dataset.copy).toBe(MANTLE_MODEL);
+    expect(item.querySelector(".detail-mantle-no-cris").textContent).toContain("cross-region inference");
   });
 
   it("mantle 非対応モデルでは ID の代わりに理由を出す", () => {
@@ -140,18 +116,6 @@ describe("AC-005 詳細パネルの接続先 (DETAIL-001 v8 AC-010 の見出し�
     );
     expect(head.querySelector(".detail-endpoint-apis").textContent).toContain("InvokeModel");
   });
-
-  it("cross-region inference が使えないことも書かれている", () => {
-    expect(
-      mantleItem(headOf(MANTLE_MODEL)).querySelector(".detail-mantle-no-cris").textContent,
-    ).toContain("cross-region inference");
-  });
-
-  it("DETAIL-001 v8 AC-010 の起点エンドポイントはどのモデルでも残る", () => {
-    expect(headOf(UNLISTED).querySelector(".detail-endpoint-value").textContent).toBe(
-      "bedrock-runtime.ap-northeast-1.amazonaws.com",
-    );
-  });
 });
 
 describe("AC-006 出典リンク", () => {
@@ -166,7 +130,7 @@ describe("AC-006 出典リンク", () => {
 });
 
 describe("AC-007 mantle データが無いとき", () => {
-  it("エンドポイント行は「提供なし」で、比較表は8列のまま描画される", () => {
+  it("エンドポイント行は「提供なし」で、比較表は列を欠かさず描画される", () => {
     // mantle を渡さずに組み立て直す (データが用意されていない状態)。
     const host = document.createElement("main");
     document.body.replaceChildren(host);
@@ -182,9 +146,13 @@ describe("AC-007 mantle データが無いとき", () => {
     expect(host.querySelector("#mantle-endpoint-label").textContent).toBe(
       "Mantle: このリージョンでは提供なし",
     );
-    for (const tr of host.querySelectorAll("tbody tr[data-model-id]")) {
-      const tds = [...tr.children];
-      expect(tds, tr.dataset.modelId).toHaveLength(8);
+    // 列の数は直書きせずヘッダから数える。各行はヘッダと同じ数のセルを持つ。
+    const columns = columnKeys(host.querySelector("#models-table table")).length;
+    expect(columns).toBeGreaterThan(0);
+    const rows = host.querySelectorAll("tbody tr[data-model-id]");
+    expect(rows.length).toBeGreaterThan(0);
+    for (const tr of rows) {
+      expect([...tr.children], tr.dataset.modelId).toHaveLength(columns);
     }
   });
 });

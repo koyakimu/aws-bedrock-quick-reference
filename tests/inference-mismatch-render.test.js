@@ -1,12 +1,10 @@
 // docs のモデルカードと ListInferenceProfiles の、Geo / Global の推論 ID の食い違いの注釈 (jsdom)。
 import { describe, expect, it, beforeEach } from "vitest";
-import { mountFixtureApp, rowFor, cells } from "./app-harness.js";
+import { mountFixtureApp, rowFor, cellOf } from "./app-harness.js";
 import { panelId } from "../src/scripts/detail-view.js";
 import { setLang } from "../src/scripts/i18n.js";
 
 const CLAUDE = "anthropic.claude-sonnet-4-5-20250929-v1:0";
-const GEO = 4;
-const GLOBAL = 5;
 const panelOf = (modelId) => document.getElementById(panelId(modelId));
 
 // fixture の Claude は API (profiles) に Geo と Global のプロファイルがある。docs 側だけを変えて食い違いを作る。
@@ -17,10 +15,13 @@ beforeEach(() => setLang("ja"));
 describe("推論 ID の食い違いの注釈", () => {
   it("docs で Global が Not supported なら、一覧の Global のセルに「docs と相違」が付き、title に両方の ID が出る", () => {
     mountFixtureApp({ features: docsSays({ geo: [], global: [] }) });
-    const mark = cells(rowFor(CLAUDE))[GLOBAL].querySelector(".docs-mismatch");
+    const mark = cellOf(CLAUDE, "global").querySelector(".docs-mismatch");
     expect(mark.textContent).toBe("docs と相違");
     expect(mark.title).toContain("global.");
     expect(mark.title).toContain("Not supported");
+    // 英語表示でも出る。
+    setLang("en");
+    expect(cellOf(CLAUDE, "global").querySelector(".docs-mismatch").textContent).toBe("differs from docs");
   });
 
   it("詳細の Global のタブに、API と docs の ID と、モデルカードへのリンクが出る", () => {
@@ -32,16 +33,6 @@ describe("推論 ID の食い違いの注釈", () => {
     expect(note.querySelector("a").href).toBe("https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-4-5.html");
   });
 
-  it("一致していれば注釈は出ない", () => {
-    mountFixtureApp();
-    expect(document.querySelector(".docs-mismatch")).toBeNull();
-    rowFor(CLAUDE).querySelector(".detail-toggle").click();
-    expect(panelOf(CLAUDE).querySelector(".inference-mismatch")).toBeNull();
-  });
-
-  it("英語表示でも出る", () => {
-    mountFixtureApp({ features: docsSays({ geo: [], global: [] }) });
-    setLang("en");
-    expect(cells(rowFor(CLAUDE))[GLOBAL].querySelector(".docs-mismatch").textContent).toBe("differs from docs");
-  });
+  // 一致しているとき (と docs の表が分からないとき) に注釈を出さないことは、tests/inference-mismatch.test.js の
+  // inferenceMismatches が見る。
 });

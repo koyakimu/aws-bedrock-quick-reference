@@ -103,6 +103,39 @@ export const modelIds = () => bodyRows().map((tr) => tr.dataset.modelId);
 export const rowFor = (modelId) =>
   bodyRows().find((tr) => tr.dataset.modelId === modelId) ?? null;
 export const cells = (tr) => [...tr.children];
+
+// --- 列をキーで引く補助 ---
+// 表のセル (<td>) は data-key を持たないので、ヘッダの th[data-key] の並びから列の位置を決める。
+// 列番号 (cells(row)[6] など) で引くと、列を 1 つ足しただけで無関係なテストが落ちる。
+// 列グループの見出し (data-key を持たない th) は数えないので、ヘッダが 1 段でも 2 段でも同じ結果になる。
+// キー: provider / name / capability / inRegion / geo / global / priceInput / priceOutput / feature:<key>:<runtime|mantle>
+export function columnKeys(table = document.querySelector("#models-table table")) {
+  return [...table.querySelectorAll("thead th[data-key]")].map((th) => th.dataset.key);
+}
+
+/** 行 (tr かモデル ID) の、列 key のセル。列が無ければ、ある列を挙げて失敗する。 */
+export function cellOf(rowOrId, key) {
+  const tr = typeof rowOrId === "string" ? rowFor(rowOrId) : rowOrId;
+  if (!tr) throw new Error(`行がありません: ${rowOrId}`);
+  const keys = columnKeys(tr.closest("table"));
+  const index = keys.indexOf(key);
+  if (index < 0) throw new Error(`列 "${key}" がありません (ある列: ${keys.join(", ")})`);
+  return tr.children[index];
+}
+
+/** 列 key のヘッダセル。 */
+export const headerOf = (key, table = document.querySelector("#models-table table")) =>
+  [...table.querySelectorAll("thead th[data-key]")].find((th) => th.dataset.key === key) ?? null;
+
+/** 価格セルを部品ごとに読む。連結した文字列 ("Global$3.00") で比べないため。 */
+export function priceParts(cell) {
+  const text = (selector) => cell.querySelector(selector)?.textContent ?? null;
+  return {
+    label: text(".comparison-price-label"),
+    value: text(".price-value"),
+    notes: [...cell.querySelectorAll(".comparison-price-region")].map((node) => node.textContent),
+  };
+}
 export const $ = (selector) => document.querySelector(selector);
 
 export function setSelect(id, values) {

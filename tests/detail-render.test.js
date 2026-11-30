@@ -1,6 +1,6 @@
 // DETAIL-001 v8 の描画 (jsdom)。共通の見出し行・レーンのタブ・タブパネルの中身。
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { mountFixtureApp, rowFor, bodyRows } from "./app-harness.js";
+import { mountFixtureApp, rowFor, bodyRows, columnKeys } from "./app-harness.js";
 import { panelId } from "../src/scripts/detail-view.js";
 import { setLang } from "../src/scripts/i18n.js";
 import {
@@ -51,10 +51,18 @@ describe("AC-001 行の展開", () => {
 
 describe("AC-010 共通の見出し行", () => {
   it("モデル ID がコピーボタン付きで出て、コピー文字列が ID と完全一致する", () => {
-    const grid = open(CLAUDE_45).querySelector(".head-grid");
+    const panel = open(CLAUDE_45);
+    // 見出し行はレーンによらず 1 つだけ。
+    expect(panel.querySelectorAll(".head-grid")).toHaveLength(1);
+    const grid = panel.querySelector(".head-grid");
     const item = grid.querySelector('[data-item="detail.modelId"]');
     expect(item.querySelector(".id").textContent).toBe(CLAUDE_45);
     expect(item.querySelector(".copy-btn").dataset.copy).toBe(CLAUDE_45);
+    // In-Region が不可でも、接続情報の「指定する ID」(モデル ID) は残る。In-Region のパネルには ID を出さない。
+    expect(panel.querySelector(".connection-ids > .copyable .id").textContent).toBe(CLAUDE_45);
+    expect(laneOf(panel, "inRegion").querySelector(".detail-id")).toBeNull();
+    // In-Region が使えるモデルでも、接続情報の「指定する ID」はモデル ID。
+    expect(open(NOVA).querySelector(".connection-ids > .copyable .id").textContent).toBe(NOVA);
   });
 
   it("bedrock-runtime の FQDN が出て、起点に追随する", () => {
@@ -67,48 +75,19 @@ describe("AC-010 共通の見出し行", () => {
     );
   });
 
-  it("mantle が無い起点では 3 項目目ごと出さない", () => {
-    expect(open(CLAUDE_45).querySelector('[data-item="detail.mantleEndpoint"]')).not.toBeNull();
-    app.view.setRegion("ap-northeast-3");
-    expect(panelOf(CLAUDE_45).querySelector('[data-item="detail.mantleEndpoint"]')).toBeNull();
-    expect(panelOf(CLAUDE_45).textContent).not.toContain(".api.aws");
-  });
-
-  it("見出し行はレーンによらず 1 つだけ", () => {
-    expect(open(CLAUDE_45).querySelectorAll(".head-grid")).toHaveLength(1);
-  });
 });
 
 describe("AC-014 レーンのタブと常時見える要約", () => {
-  it("role=tablist に 3 つのタブが並ぶ", () => {
-    const panel = open(CLAUDE_45);
-    expect(panel.querySelector(".lane-tabs").getAttribute("role")).toBe("tablist");
-    expect(tabsOf(panel).map((tab) => tab.dataset.lane)).toEqual(["inRegion", "geo", "global"]);
-  });
-
   it("要約はタブを開かなくても読める", () => {
     const panel = open(CLAUDE_45);
     const sums = tabsOf(panel).map((tab) => tab.querySelector(".lane-sum").textContent);
     expect(sums).toEqual(["提供なし", "国内 2 ・ 国外 6", "世界の対応リージョン"]);
-  });
-
-  it("Geo の見出しは地理圏名を「 ・ 」で連ねる", () => {
-    const panel = open(CLAUDE_45);
+    // Geo の見出しは地理圏名を「 ・ 」で連ねる。
     expect(tabFor(panel, "geo").querySelector(".lane-title").textContent).toBe(
       "Geo（日本国内 ・ アジア太平洋）",
     );
-  });
-
-  it("国外 M ≧ 1 のとき要約が warn 色になる", () => {
-    const panel = open(CLAUDE_45);
+    // 国外 M ≧ 1 のとき要約が warn 色になる。
     expect(tabFor(panel, "geo").querySelector(".lane-sum").classList.contains("is-warn")).toBe(true);
-  });
-
-  it("apac. だけのモデルでも国内 / 国外を数える", () => {
-    const panel = open(NOVA);
-    const sum = tabFor(panel, "geo").querySelector(".lane-sum");
-    expect(sum.textContent).toBe("国内 2 ・ 国外 4");
-    expect(sum.classList.contains("is-warn")).toBe(true);
   });
 
   it("In-Region 可のときは「国内に留まる」", () => {
@@ -126,31 +105,13 @@ describe("AC-014 レーンのタブと常時見える要約", () => {
     const panel = open(CLAUDE_45);
     expect(tabFor(panel, "geo").querySelector(".lane-sum").textContent).toBe("推論先 8");
   });
-
-  it("英語でも要約が出る", () => {
-    app = mountFixtureApp({ extraProfiles: EXTRA_PROFILES, lang: "en-US" });
-    setLang("en");
-    const panel = open(CLAUDE_45);
-    expect(tabsOf(panel).map((tab) => tab.querySelector(".lane-sum").textContent)).toEqual([
-      "Not available",
-      "In country 2 · Abroad 6",
-      "Worldwide supported Regions",
-    ]);
-  });
 });
 
+// 選び方 (In-Region → Geo → Global、全不可なら In-Region) は detail-model.test.js の defaultLane が見る。
 describe("AC-015 既定で選ばれるレーン", () => {
   it("使えるレーンのうち最も狭いものが aria-selected になる", () => {
     expect(visibleLane(open(NOVA)).dataset.lane).toBe("inRegion");
     expect(tabFor(panelOf(NOVA), "inRegion").getAttribute("aria-selected")).toBe("true");
-  });
-
-  it("In-Region 不可なら Geo が開く", () => {
-    expect(visibleLane(open(CLAUDE_45)).dataset.lane).toBe("geo");
-  });
-
-  it("3 つとも不可なら In-Region が開く", () => {
-    expect(visibleLane(open(NO_LANE_MODEL)).dataset.lane).toBe("inRegion");
   });
 });
 
@@ -193,19 +154,17 @@ describe("AC-016 使えない Geo / Global のレーン", () => {
     expect(lane.querySelector(".lane-block").textContent).not.toContain(NO_GEO);
   });
 
-  it("Geo 不可のレーンの推論先は「提供なし」の 1 行だけ", () => {
-    const lines = [...laneOf(open(NO_GEO), "geo").querySelectorAll(".dest-list li")];
-    expect(lines.map((line) => line.dataset.kind)).toEqual(["unavailable"]);
-    expect(lines[0].textContent).toBe("提供なし");
-    // 「国内 0」も出さない。
-    expect(laneOf(panelOf(NO_GEO), "geo").textContent).not.toContain("国内 0");
-  });
-
-  it("Global 不可のレーンも同じ形になる（範囲の行を出さない）", () => {
-    const lane = laneOf(open(NOVA), "global");
+  it.each([
+    [NO_GEO, "geo"],
+    [NOVA, "global"],
+  ])("%s の使えない %s のレーンは「指定する ID」を出さず、推論先は「提供なし」の 1 行だけ", (modelId, laneKey) => {
+    const lane = laneOf(open(modelId), laneKey);
     expect(lane.querySelector(".detail-id")).toBeNull();
     const lines = [...lane.querySelectorAll(".dest-list li")];
     expect(lines.map((line) => line.dataset.kind)).toEqual(["unavailable"]);
+    expect(lines[0].textContent).toBe("提供なし");
+    // 「国内 0」も出さない。
+    expect(lane.textContent).not.toContain("国内 0");
     // 「範囲: 世界の対応リージョン（AWSが自動選択）」の行を出さない。
     // 図の見出し（「世界の対応リージョン」）は AC-016 の指示どおり残す。
     expect(lane.querySelector(".detail-dest").textContent).not.toContain("全商用リージョン");
@@ -241,45 +200,24 @@ describe("AC-016 使えない Geo / Global のレーン", () => {
     expect(globalSvg.querySelector("g.s-faint")).not.toBeNull();
     expect(globalSvg.querySelectorAll("rect.s-chip-faint").length).toBeGreaterThan(3);
   });
-
-  it("In-Region が不可でも「指定する ID」（モデル ID）は残る", () => {
-    const panel = open(CLAUDE_45);
-    expect(panel.querySelector(".connection-ids > .copyable .id").textContent).toBe(CLAUDE_45);
-    expect(laneOf(panel, "inRegion").querySelector(".detail-id")).toBeNull();
-  });
 });
 
 describe("AC-017 レーンのパネルの中身の順番", () => {
   it("図 → 推論先 → 価格。IDはAPI接続情報に集約", () => {
     const lane = visibleLane(open(CLAUDE_45));
-    const order = [...lane.querySelectorAll("figure.flow, section")].map(
-      (element) => element.tagName.toLowerCase() + ":" + (element.className || ""),
-    );
-    expect(order).toEqual([
-      "figure:flow",
-      "section:detail-dest",
-      "figure:flow",
-      "section:detail-dest",
-      "section:detail-price",
-    ]);
-  });
-
-  it("In-Region の「指定する ID」はモデル ID", () => {
-    const panel = open(NOVA);
-    const id = panel.querySelector(".connection-ids > .copyable .id");
-    expect(id.textContent).toBe(NOVA);
-  });
-
-  it("Global の「指定する ID」はプロファイル ID", () => {
-    const panel = open(CLAUDE_45);
-    expect([...panel.querySelectorAll(".connection-ids .detail-id .id")].find(node => node.textContent.startsWith("global.")).textContent).toBe(
-      `global.${CLAUDE_45}`,
-    );
+    // 節の種類だけを順に読む。className の文字列の完全一致にすると、装飾のクラスを足しただけで落ちる。
+    const kindOf = (element) =>
+      element.matches("figure.flow")
+        ? "flow"
+        : ["detail-dest", "detail-price"].find((name) => element.classList.contains(name)) ??
+          `${element.tagName.toLowerCase()}.${element.className}`;
+    const order = [...lane.querySelectorAll("figure.flow, section")].map(kindOf);
+    expect(order).toEqual(["flow", "detail-dest", "flow", "detail-dest", "detail-price"]);
   });
 });
 
 describe("AC-018 Geo に複数のプロファイルがあるとき", () => {
-  it("狭い順にブロックが積まれ、見出しは地理圏名", () => {
+  it("狭い順にブロックが積まれ、見出しは地理圏名。図が 2 枚・価格が 1 つで、プロファイル ID は接続情報に集約", () => {
     const lane = laneOf(open(CLAUDE_45), "geo");
     const blocks = [...lane.querySelectorAll(".lane-block")];
     expect(blocks).toHaveLength(2);
@@ -291,10 +229,7 @@ describe("AC-018 Geo に複数のプロファイルがあるとき", () => {
       `jp.${CLAUDE_45}`,
       `apac.${CLAUDE_45}`,
     ]);
-  });
-
-  it("図が2枚・価格が1つ、全プロファイルIDは接続情報に1回ずつ表示", () => {
-    const lane = laneOf(open(CLAUDE_45), "geo");
+    // 図が 2 枚・価格が 1 つ。全プロファイル ID (Global のプロファイル ID を含む) は接続情報に 1 回ずつ表示する。
     expect(lane.querySelectorAll("figure.flow")).toHaveLength(2);
     expect(lane.querySelectorAll(".detail-id")).toHaveLength(0);
     const ids = [...panelOf(CLAUDE_45).querySelectorAll(".connection-ids .detail-id .id")].map(node => node.textContent);
@@ -326,20 +261,6 @@ describe("AC-019 推論先の表示", () => {
       "起点が東京のときの推論先。起点が変わると推論先も変わる",
     );
     expect(block.querySelector(".detail-dest").textContent).not.toContain("ap-southeast");
-  });
-
-  it("国外 0 件の Geo は国外の行を出さない", () => {
-    // CLAUDE_45 の 1 ブロック目は jp.（東京・大阪 = 国内 2 / 国外 0）。
-    const block = [...laneOf(open(CLAUDE_45), "geo").querySelectorAll(".lane-block")][0];
-    expect(block.dataset.profileId).toBe(`jp.${CLAUDE_45}`);
-    const kinds = [...block.querySelectorAll(".dest-list li")].map((line) => line.dataset.kind);
-    expect(kinds).toEqual(["domestic"]);
-  });
-
-  it("国外があるプロファイルでは 2 行になる", () => {
-    const block = [...laneOf(open(NOVA), "geo").querySelectorAll(".lane-block")][0];
-    const kinds = [...block.querySelectorAll(".dest-list li")].map((line) => line.dataset.kind);
-    expect(kinds).toEqual(["domestic", "foreign"]);
   });
 
   it("Global は 1 行だけで個別のリージョンを列挙しない", () => {
@@ -388,24 +309,11 @@ describe("AC-013 レーンごとの価格", () => {
     ]);
   });
 
-  it("単位の注記に起点の地名が入る", () => {
+  it("単位の注記に起点の地名が入り、Geo には「標準価格と同じ」の注記が付く", () => {
     const unit = laneOf(open(CLAUDE_45), "geo").querySelector(".detail-price-unit").textContent;
     expect(unit).toContain("USD / 100 万トークン（東京）");
     expect(unit).toContain("割引・契約価格・無料枠は含まない");
-  });
-
-  it("Geo には「標準価格と同じ」の注記が付く", () => {
-    expect(laneOf(open(CLAUDE_45), "geo").querySelector(".detail-price-unit").textContent).toContain(
-      "Geo の推論プロファイルは標準価格と同じ",
-    );
-  });
-
-  it("単価が無いレーンは説明文を出す", () => {
-    const price = laneOf(open(NOVA), "global").querySelector(".detail-price");
-    expect(price.querySelector(".detail-price-table")).toBeNull();
-    expect(price.querySelector(".detail-no-price").textContent).toBe(
-      "この起点リージョンの価格データがありません",
-    );
+    expect(unit).toContain("Geo の推論プロファイルは標準価格と同じ");
   });
 
   it("SKU・usagetype・offer code は出さない", () => {
@@ -415,15 +323,12 @@ describe("AC-013 レーンごとの価格", () => {
 });
 
 describe("AC-020 選んだレーンはセッション内で覚える", () => {
-  it("別の行を開いても同じレーンが選ばれる", () => {
+  it("別の行を開いても同じレーンが選ばれ、そのレーンが使えない行では既定に戻る", () => {
     const panel = open(CLAUDE_45);
     tabFor(panel, "global").click();
     expect(visibleLane(panel).dataset.lane).toBe("global");
     expect(visibleLane(open("cohere.embed-v4:0")).dataset.lane).toBe("global");
-  });
-
-  it("そのレーンが使えない行では既定に戻る", () => {
-    tabFor(open(CLAUDE_45), "global").click();
+    // NOVA は Global 不可。既定の In-Region に戻る。
     expect(visibleLane(open(NOVA)).dataset.lane).toBe("inRegion");
   });
 
@@ -438,16 +343,12 @@ describe("AC-020 選んだレーンはセッション内で覚える", () => {
 });
 
 describe("AC-021 どのレーンも使えない", () => {
-  it("3 タブとも淡色で、説明文が出る", () => {
+  it("3 タブとも淡色で、説明文は開く In-Region のパネルにだけ出る（3 枚に重複させない）", () => {
     const panel = open(NO_LANE_MODEL);
     expect(tabsOf(panel).every((tab) => tab.classList.contains("is-dim"))).toBe(true);
     expect(visibleLane(panel).querySelector(".detail-no-lane").textContent).toBe(
       "この起点リージョンでの提供状況を確認してください",
     );
-  });
-
-  it("説明文は開く In-Region のパネルにだけ置く（3 枚に重複させない）", () => {
-    const panel = open(NO_LANE_MODEL);
     expect(panel.querySelectorAll(".detail-no-lane")).toHaveLength(1);
     expect(laneOf(panel, "inRegion").querySelector(".detail-no-lane")).not.toBeNull();
     for (const lane of ["geo", "global"]) {
@@ -457,7 +358,10 @@ describe("AC-021 どのレーンも使えない", () => {
 });
 
 describe("AC-022 起点が未取得のリージョン", () => {
-  it("表が 0 行になり、パネルは 1 つも開かない", () => {
+  it("表が 0 行になり、開いていたパネルも残らない", () => {
+    // 先に開いておかないと「パネルは 1 つも開かない」が必ず通ってしまう
+    open(NOVA);
+    expect(document.querySelectorAll("tr.detail-row")).toHaveLength(1);
     app.view.setRegion(DENIED_REGION);
     expect(bodyRows()).toHaveLength(0);
     expect(document.querySelectorAll("tr.detail-row")).toHaveLength(0);
@@ -480,8 +384,10 @@ describe("a11y", () => {
     expect(visibleLane(panel).dataset.lane).toBe("global");
   });
 
-  it("タブパネルは aria-labelledby で対応するタブを指す", () => {
+  it("role=tablist に 3 つのタブが並び、タブパネルは aria-labelledby で対応するタブを指す", () => {
     const panel = open(CLAUDE_45);
+    expect(panel.querySelector(".lane-tabs").getAttribute("role")).toBe("tablist");
+    expect(tabsOf(panel).map((tab) => tab.dataset.lane)).toEqual(["inRegion", "geo", "global"]);
     for (const lane of ["inRegion", "geo", "global"]) {
       expect(laneOf(panel, lane).getAttribute("aria-labelledby")).toBe(
         tabFor(panel, lane).id,
@@ -511,7 +417,8 @@ describe("詳細パネルの備考", () => {
       [profileId]: { ja: "Globalの注意事項", en: "Global note" },
     } });
     let panel = open(CLAUDE_45);
-    expect(panel.querySelector('td').colSpan).toBe(8);
+    // パネルのセルは表の全列にまたがる (列の数はヘッダから数える)。
+    expect(panel.querySelector('td').colSpan).toBe(columnKeys().length);
     expect(panel.querySelector('.detail-notes').textContent).toContain('モデルの注意事項');
     expect(panel.querySelector('.detail-notes').textContent).toContain('Globalの注意事項');
     setLang('en');

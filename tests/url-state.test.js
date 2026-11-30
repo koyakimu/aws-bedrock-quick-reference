@@ -1,3 +1,4 @@
+// @vitest-environment node
 // SHARE-001 の単体テスト。AC-003 / 006 / 007 / 008 (パース・シリアライズの純関数側)。
 import { describe, it, expect } from "vitest";
 import {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 // DETAIL-001 v8 の純関数側 (レーンの要約・既定のレーン・並び・推論先・価格)。
 import { describe, it, expect } from "vitest";
 import {
@@ -93,6 +94,16 @@ describe("AC-014 レーンの要約", () => {
   it("全不可のモデルでは 3 レーンとも available が false", () => {
     const summaries = summarize(NO_LANE_MODEL);
     expect(LANE_ORDER.map((lane) => summaries[lane].available)).toEqual([false, false, false]);
+  });
+
+  it("apac. だけで推論先に国内と国外が混在するモデルでも国内 / 国外を数える", () => {
+    // Nova Lite は東京起点で apac. のプロファイルだけを持つ (素の fixture)。国内 2 (東京・大阪)、国外 4。
+    const geo = summarize(NOVA)[LANE_GEO];
+    expect(geo.prefixes).toEqual(["apac"]);
+    expect(geo.countryKnown).toBe(true);
+    expect(geo.domesticCount).toBe(2);
+    expect(geo.foreignCount).toBe(4);
+    expect(geo.totalCount).toBe(6);
   });
 
   it("sources[R] が空配列でも Geo は「使える」(推論先 0 件)", () => {
@@ -204,6 +215,17 @@ describe("AC-019 推論先の行", () => {
     expect(note).toBe("global");
   });
 
+  it.each([LANE_GEO, LANE_GLOBAL])(
+    "使えない %s は「提供なし」の 1 行だけで、注記も推論先の件数も返さない (AC-016)",
+    (lane) => {
+      const result = lines(lane, {
+        available: false,
+        destinations: EXTRA_PROFILES[`apac.${CLAUDE_45}`].sources[TOKYO],
+      });
+      expect(result).toEqual({ lines: [{ kind: "unavailable" }], note: null });
+    },
+  );
+
   it("英語でも地名だけを返す", () => {
     const { lines: rows } = lines(LANE_GEO, {
       destinations: ["ap-northeast-1", "ap-northeast-2"],
@@ -281,5 +303,102 @@ describe("AC-010 / AC-022 パネル 1 枚ぶん", () => {
   it("anyLane で「どのレーンも使えない」が分かる", () => {
     expect(detailOf(CLAUDE_45).anyLane).toBe(true);
     expect(detailOf(NO_LANE_MODEL).anyLane).toBe(false);
+  });
+});
+
+// D-021: タブの可否は Runtime と Mantle をまとめる。見出し行の bedrock-mantle (MANTLE-001 AC-005) も同じ判定に従う。
+describe("D-021 buildDetail の features (usable / only / anyLane と見出し行の bedrock-mantle)", () => {
+  // 実データの mantle.json に依らないよう、東京だけを Mantle の提供リージョンにした最小の入力を作る。
+  const MANTLE = {
+    regions: [TOKYO],
+    models: { [CLAUDE_45]: { runtime: true, mantle: false }, [NO_LANE_MODEL]: { runtime: true, mantle: true } },
+  };
+  // モデルカードに bedrock-mantle の行があり、地域の表で lanes のリージョンにだけ載っている機能表。
+  const mantleIn = (modelId, lanes) => ({
+    byModel: {
+      [modelId]: {
+        card: "x.html",
+        runtime: {},
+        mantle: {},
+        endpoints: { "bedrock-runtime": {}, "bedrock-mantle": { modelId: `${modelId}-mantle` } },
+        regions: {
+          "bedrock-mantle": { inRegion: lanes.inRegion ?? [], geo: lanes.geo ?? [], global: lanes.global ?? [] },
+        },
+      },
+    },
+  });
+  const detailOf = (modelId, { features = {}, mantle = MANTLE } = {}) =>
+    buildDetail(modelId, { models: snapshot.models, profiles, regionNotes, prices, mantle, features, region: TOKYO });
+  const verdicts = (detail) =>
+    LANE_ORDER.map((lane) => [detail.summaries[lane].available, detail.summaries[lane].usable, detail.summaries[lane].only]);
+
+  it("Mantle だけで使えるレーンは usable で only が mantle、Runtime だけのレーンは only が runtime", () => {
+    const detail = detailOf(CLAUDE_45, { features: mantleIn(CLAUDE_45, { inRegion: [TOKYO] }) });
+    // available は Runtime の判定のまま (In-Region 不可)。
+    expect(verdicts(detail)).toEqual([
+      [false, true, "mantle"],
+      [true, true, "runtime"],
+      [true, true, "runtime"],
+    ]);
+    expect(detail.defaultLane).toBe(LANE_IN_REGION);
+    expect(detail.anyLane).toBe(true);
+    expect(detail.mantleModelId).toBe(`${CLAUDE_45}-mantle`);
+  });
+
+  it("Mantle が記載なし (判定材料なし) なら only を付けない", () => {
+    const detail = detailOf(CLAUDE_45, { features: {}, mantle: null });
+    expect(verdicts(detail)).toEqual([
+      [false, false, null],
+      [true, true, null],
+      [true, true, null],
+    ]);
+  });
+
+  it("Runtime ではどのレーンも使えなくても、Mantle で使えるなら anyLane は true", () => {
+    expect(detailOf(NO_LANE_MODEL, { features: mantleIn(NO_LANE_MODEL, { inRegion: [TOKYO] }) }).anyLane).toBe(true);
+    // Mantle でも起点が載っていなければ、どのレーンも使えない (AC-021)。
+    expect(detailOf(NO_LANE_MODEL, { features: mantleIn(NO_LANE_MODEL, { inRegion: ["us-east-1"] }) }).anyLane).toBe(false);
+  });
+
+  it("見出し行: Mantle で使えるレーンがあれば available で、モデルカードの Mantle のモデル ID を持つ", () => {
+    expect(detailOf(CLAUDE_45, { features: mantleIn(CLAUDE_45, { geo: [TOKYO] }) }).mantle).toEqual({
+      modelSupported: true,
+      regionSupported: true,
+      available: true,
+      mantleModelId: `${CLAUDE_45}-mantle`,
+    });
+  });
+
+  it("見出し行: モデルカードに bedrock-mantle の行が無ければ「提供されていない」(modelSupported が false)", () => {
+    const features = { byModel: { [CLAUDE_45]: { card: "x.html", runtime: {}, mantle: {}, endpoints: { "bedrock-runtime": {} } } } };
+    // mantle.json がモデルを Mantle 対応としていても、モデルカードを優先する。
+    const mantle = { ...MANTLE, models: { [CLAUDE_45]: { runtime: true, mantle: true } } };
+    expect(detailOf(CLAUDE_45, { features, mantle }).mantle).toMatchObject({
+      modelSupported: false,
+      available: false,
+    });
+  });
+
+  it("見出し行: カードに bedrock-mantle の行はあるがどのレーンも不可なら、対応モデルだが available は false", () => {
+    // mantle.json の記載 (mantle: false) にかかわらず、モデルカードの行の有無で modelSupported が決まる。
+    expect(detailOf(CLAUDE_45, { features: mantleIn(CLAUDE_45, {}) }).mantle).toEqual({
+      modelSupported: true,
+      regionSupported: true,
+      available: false,
+      mantleModelId: `${CLAUDE_45}-mantle`,
+    });
+  });
+
+  it("見出し行: モデルカードが無ければ mantle.json の記載に従い、そこにも無ければ null", () => {
+    const mantle = { ...MANTLE, models: { [NO_LANE_MODEL]: { runtime: true, mantle: true, mantleModelId: "titan-on-mantle" } } };
+    expect(detailOf(NO_LANE_MODEL, { mantle }).mantle).toEqual({
+      modelSupported: true,
+      regionSupported: true,
+      available: true,
+      mantleModelId: "titan-on-mantle",
+    });
+    expect(detailOf(CLAUDE_45, { mantle: MANTLE }).mantle).toMatchObject({ modelSupported: false, available: false });
+    // どのレーンにも判定材料が無い (mantle.json にも載っていない) ときは項目の判定を持たない。
+    expect(detailOf(NVIDIA, { mantle: MANTLE }).mantle).toBeNull();
   });
 });

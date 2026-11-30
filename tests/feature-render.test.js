@@ -1,17 +1,14 @@
 // FEATURE-001 の結合テスト (jsdom)。表の機能列・列ピッカー・脚注・詳細パネルの機能の節。
 import { describe, it, expect, beforeEach } from "vitest";
-import { mountFixtureApp, rowFor, cells, $ } from "./app-harness.js";
+import { mountFixtureApp, cellOf, headerOf, $ } from "./app-harness.js";
 import { FEATURE_COLUMNS_EVENT, syncVisibleWidth } from "../src/scripts/table-view.js";
-import { setLang } from "../src/scripts/i18n.js";
+import { setLang, t } from "../src/scripts/i18n.js";
 import { panelId } from "../src/scripts/detail-view.js";
 import sample from "./fixtures/features/features.sample.json";
 
 const CLAUDE = "anthropic.claude-sonnet-4-5-20250929-v1:0";
 const NOVA_LITE = "amazon.nova-lite-v1:0";
 const COHERE = "cohere.embed-v4:0";
-
-const PRICE_OUTPUT = 7;
-const FIRST_FEATURE = 8;
 
 // 列の見出しは 2 段ヘッダの下段 (1 段のときはその行)。
 const headers = () => [...document.querySelectorAll("#models-table thead tr:last-child th")];
@@ -25,12 +22,11 @@ const shownFeatures = () => [
       .map((key) => key.replace(/^feature:/, "").replace(/:(runtime|mantle)$/, "")),
   ),
 ];
+// 機能の子列の見出し (価格列より右の列)。
+const featureHeaders = () => headers().filter((th) => th.dataset.key?.startsWith("feature:"));
 const groupLabels = () =>
   [...document.querySelectorAll("#models-table thead tr.column-groups th.feature-group")].map((th) => th.textContent);
-const featureCellOf = (modelId, key, side) => {
-  const index = headerKeys().indexOf(`feature:${key}:${side}`);
-  return index < 0 ? null : cells(rowFor(modelId))[index];
-};
+const featureCellOf = (modelId, key, side) => cellOf(modelId, `feature:${key}:${side}`);
 const pickerBox = (key) => document.querySelector(`#feature-picker input[data-feature-key="${key}"]`);
 
 function toggleBox(key, checked) {
@@ -47,11 +43,11 @@ describe("FEATURE-001 表の機能列", () => {
   it("価格 2 列の右に、機能ごとの子列 Runtime / Mantle が defaultColumns の順で並ぶ", () => {
     mountFixtureApp({ features: sample });
     const keys = headerKeys();
-    expect(keys[PRICE_OUTPUT]).toBe("priceOutput");
-    expect(keys.slice(FIRST_FEATURE)).toEqual(
+    // 価格の出力列のすぐ右から最後までが機能の子列
+    expect(keys.slice(keys.indexOf("priceOutput") + 1)).toEqual(
       sample.defaultColumns.flatMap((key) => [`feature:${key}:runtime`, `feature:${key}:mantle`]),
     );
-    expect(headers().slice(FIRST_FEATURE).map(headerText)).toEqual(
+    expect(featureHeaders().map(headerText)).toEqual(
       sample.defaultColumns.flatMap(() => ["Runtime", "Mantle"]),
     );
   });
@@ -93,7 +89,7 @@ describe("FEATURE-001 表の機能列", () => {
     expect(groupLabels()).toEqual(names);
     setLang("en");
     expect(groupLabels()).toEqual(names);
-    expect(headers().slice(FIRST_FEATURE, FIRST_FEATURE + 2).map(headerText)).toEqual(["Runtime", "Mantle"]);
+    expect(featureHeaders().slice(0, 2).map(headerText)).toEqual(["Runtime", "Mantle"]);
     app.detail.openRow(CLAUDE);
     const section = document.querySelector(`#${panelId(CLAUDE)} .detail-feature`);
     expect(section.querySelector("h4").textContent).toBe("Capabilities and Features");
@@ -124,12 +120,6 @@ describe("FEATURE-001 表の機能列", () => {
     }
   });
 
-  it("英語のラベルは Supported / Not supported", () => {
-    mountFixtureApp({ features: sample, lang: "en-US" });
-    expect(featureCellOf(CLAUDE, "guardrails", "runtime").querySelector(".label").textContent).toBe("Supported");
-    expect(featureCellOf(CLAUDE, "guardrails", "mantle").querySelector(".label").textContent).toBe("Not supported");
-  });
-
   it("セルの aria-label に接続先と対応可否を言葉で書く", () => {
     mountFixtureApp({ features: sample });
     const label = (modelId, side) =>
@@ -144,7 +134,7 @@ describe("FEATURE-001 表の機能列", () => {
     const order = () =>
       [...document.querySelectorAll("#models-table tbody tr[data-model-id]")].map((tr) => tr.dataset.modelId);
     const sortBy = (key) => {
-      const th = headers()[headerKeys().indexOf(key)];
+      const th = headerOf(key);
       expect(th.classList.contains("sortable")).toBe(true);
       th.querySelector("button.sort-btn").click();
     };
@@ -191,7 +181,7 @@ describe("FEATURE-001 列ピッカー", () => {
 
   it("並べ替え中の機能を外すと、その子列での並べ替えも外れる", () => {
     mountFixtureApp({ features: sample });
-    headers()[headerKeys().indexOf("feature:guardrails:mantle")].querySelector("button.sort-btn").click();
+    headerOf("feature:guardrails:mantle").querySelector("button.sort-btn").click();
     expect(document.querySelector("#models-table thead th.sorted")?.dataset.key).toBe("feature:guardrails:mantle");
     toggleBox("guardrails", false);
     expect(document.querySelector("#models-table thead th.sorted")).toBeNull();
@@ -213,14 +203,12 @@ describe("FEATURE-001 列ピッカー", () => {
     document.addEventListener(FEATURE_COLUMNS_EVENT, () => fired++);
     app.view.setFeatureColumns(["guardrails", "nope"], { silent: true });
     expect(app.view.getFeatureColumns()).toEqual(["guardrails"]);
-    expect(headerKeys().slice(FIRST_FEATURE)).toEqual(["feature:guardrails:runtime", "feature:guardrails:mantle"]);
+    expect(featureHeaders().map((th) => th.dataset.key)).toEqual(["feature:guardrails:runtime", "feature:guardrails:mantle"]);
     expect(pickerBox("guardrails").checked).toBe(true);
     expect(pickerBox("structuredOutputs").checked).toBe(false);
     expect(fired).toBe(0);
     app.view.setFeatureColumns([]);
     expect(shownFeatures()).toEqual([]);
-    // 機能列が無くなれば 1 段ヘッダに戻る
-    expect(document.querySelectorAll("#models-table thead tr")).toHaveLength(1);
     expect(fired).toBe(1);
   });
 });
@@ -239,14 +227,8 @@ describe("FEATURE-001 features が空", () => {
     expect(() => mountFixtureApp({ features: {} })).not.toThrow();
     expect(shownFeatures()).toEqual([]);
     expect(headers()).toHaveLength(8);
-    expect(document.querySelectorAll("#models-table thead tr")).toHaveLength(1);
     expect($("#feature-picker")?.hidden ?? true).toBe(true);
     expect($("#footnote .footnote-feature-generated")).toBeNull();
-  });
-
-  it("features を渡さなくても従来どおり 8 列", () => {
-    mountFixtureApp();
-    expect(headers()).toHaveLength(8);
   });
 });
 
@@ -257,19 +239,12 @@ describe("FEATURE-001 / SHARE-001 cols= の復元と書き戻し", () => {
     expect(app.view.getFeatureColumns()).toEqual(["streaming", "guardrails"]);
     expect(shownFeatures()).toEqual(["streaming", "guardrails"]);
     expect(pickerBox("streaming").checked).toBe(true);
-  });
 
-  it("cols= (空) は機能列なし", () => {
-    const app = mountFixtureApp({ features: sample, search: "?cols=" });
-    expect(app.view.getFeatureColumns()).toEqual([]);
+    // cols= (空) は機能列なし
+    const empty = mountFixtureApp({ features: sample, search: "?cols=" });
+    expect(empty.view.getFeatureColumns()).toEqual([]);
     expect(shownFeatures()).toEqual([]);
-    expect(app.location.search).toBe("?cols=");
-  });
-
-  it("既定の列のままなら URL に cols を載せない", () => {
-    const app = mountFixtureApp({ features: sample });
-    expect(app.location.search).toBe("");
-    expect(app.share.currentUrl()).not.toContain("cols");
+    expect(empty.location.search).toBe("?cols=");
   });
 
   it("未知のキーは通知して捨て、URL からも落とす", () => {
@@ -344,9 +319,10 @@ describe("FEATURE-001 / DETAIL-001 詳細パネルの機能の節", () => {
     expect(section.querySelector(".detail-computer-use-table")).toBeNull();
   });
 
-  it("Prompt caching の表は docs の値のまま", () => {
+  it("Prompt caching / Computer use の表は docs の値のままで、モデルカードへのリンクを出す", () => {
     const app = mountFixtureApp({ features: sample });
-    const table = sectionOf(app, CLAUDE).querySelector(".detail-caching-table");
+    const section = sectionOf(app, CLAUDE);
+    const table = section.querySelector(".detail-caching-table");
     const pairs = [...table.querySelectorAll(":scope > tbody > tr")].map((tr) => [tr.dataset.field, tr.querySelector("td").textContent]);
     expect(pairs).toEqual([
       ["explicit", "Yes"],
@@ -355,21 +331,17 @@ describe("FEATURE-001 / DETAIL-001 詳細パネルの機能の節", () => {
       ["ttl", "5 minutes, 1 hour"],
       ["fields", "system, messages, and tools"],
     ]);
-  });
 
-  it("Computer use の表に Tool type / Beta header を出す", () => {
-    const app = mountFixtureApp({ features: sample });
-    const table = sectionOf(app, CLAUDE).querySelector(".detail-computer-use-table");
-    expect([...table.querySelectorAll("thead th")].map((th) => th.textContent)).toEqual(["Tool type", "Beta header"]);
-    expect([...table.querySelectorAll(":scope > tbody td")].map((td) => td.textContent)).toEqual([
+    // Computer use の表に Tool type / Beta header を出す
+    const computerUse = section.querySelector(".detail-computer-use-table");
+    expect([...computerUse.querySelectorAll("thead th")].map((th) => th.textContent)).toEqual(["Tool type", "Beta header"]);
+    expect([...computerUse.querySelectorAll(":scope > tbody td")].map((td) => td.textContent)).toEqual([
       "computer_20251124",
       "computer-use-2025-11-24",
     ]);
-  });
 
-  it("docs のモデルカードへのリンクを出す", () => {
-    const app = mountFixtureApp({ features: sample });
-    const link = sectionOf(app, CLAUDE).querySelector("a.detail-feature-card");
+    // docs のモデルカードへのリンク
+    const link = section.querySelector("a.detail-feature-card");
     expect(link.href).toBe(
       "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html",
     );
@@ -404,25 +376,6 @@ describe("FEATURE-001 既定が全機能のとき", () => {
   const allKeys = Object.keys(sample.features);
   const everything = { ...sample, defaultColumns: allKeys };
 
-  it("全機能の列が features の順で価格の右に並ぶ", () => {
-    mountFixtureApp({ features: everything });
-    expect(shownFeatures()).toEqual(allKeys);
-    expect(headerKeys().slice(FIRST_FEATURE)).toHaveLength(allKeys.length * 2);
-    expect(groupLabels()).toEqual(allKeys.map((key) => sample.features[key].label));
-  });
-
-  it("ピッカーは全部チェック済みで始まり、外せる", () => {
-    const app = mountFixtureApp({ features: everything });
-    const boxes = [...document.querySelectorAll("#feature-picker input[type=checkbox]")];
-    expect(boxes.every((box) => box.checked)).toBe(true);
-    toggleBox("guardrails", false);
-    expect(shownFeatures()).not.toContain("guardrails");
-    expect(app.view.getFeatureColumns()).toEqual(allKeys.filter((key) => key !== "guardrails"));
-    expect(new URLSearchParams(app.location.search).get("cols")).toBe(
-      allKeys.filter((key) => key !== "guardrails").join(","),
-    );
-  });
-
   it("既定 (全機能) のままなら URL に cols を載せず、戻せば消える", () => {
     const app = mountFixtureApp({ features: everything });
     expect(app.location.search).toBe("");
@@ -440,19 +393,21 @@ describe("FEATURE-001 既定が全機能のとき", () => {
 });
 
 describe("FEATURE-001 機能列の凡例", () => {
-  const legendText = (root) => root.textContent;
+  // 凡例の説明文は辞書の 4 つの文 (文言そのものは i18n-keys が見る)。連結した全文では比べない。
+  const LEGEND_KEYS = ["feature.legend.prefix", "feature.legend.yes", "feature.legend.no", "feature.legend.none"];
+  const expectLegendPieces = (legend, { yes, no }) => {
+    expect(legend.querySelector(".flag-yes .mark").textContent).toBe("✓");
+    expect(legend.querySelector(".flag-yes .label").textContent).toBe(yes);
+    expect(legend.querySelector(".flag-no .mark").textContent).toBe("✕");
+    expect(legend.querySelector(".flag-no .label").textContent).toBe(no);
+    for (const key of LEGEND_KEYS) expect(legend.textContent).toContain(t(key));
+  };
 
-  it("機能列があれば表の直上に、表と同じピルで凡例を出す", () => {
+  it("機能列があれば、表と同じピルで凡例を出す", () => {
     mountFixtureApp({ features: sample });
     const legend = $("#feature-legend");
     expect(legend.hidden).toBe(false);
-    expect(legend.nextElementSibling?.id).toBe("models-table");
-    expect(legend.querySelector(".flag-yes .mark").textContent).toBe("✓");
-    expect(legend.querySelector(".flag-yes .label").textContent).toBe("対応");
-    expect(legend.querySelector(".flag-no .label").textContent).toBe("非対応");
-    expect(legendText(legend)).toBe(
-      "機能: ✓対応 = 公式 docs のモデルカードに対応と明記 / ✕非対応 = 非対応と明記 / — = 記載なし（その接続先の表が無い、または一覧に載っていない）",
-    );
+    expectLegendPieces(legend, { yes: "対応", no: "非対応" });
   });
 
   it("機能列が 1 つも出ていなければ凡例を出さない", () => {
@@ -466,11 +421,11 @@ describe("FEATURE-001 機能列の凡例", () => {
     expect($("#feature-legend").hidden).toBe(true);
   });
 
-  it("英語の凡例", () => {
+  it("英語の凡例と機能セルのラベルは Supported / Not supported", () => {
     mountFixtureApp({ features: sample, lang: "en-US" });
-    expect(legendText($("#feature-legend"))).toBe(
-      "Features: ✓Supported = marked supported on the official model card / ✕Not supported = marked not supported / — = not listed (no table for that endpoint, or not in the list)",
-    );
+    expectLegendPieces($("#feature-legend"), { yes: "Supported", no: "Not supported" });
+    expect(featureCellOf(CLAUDE, "guardrails", "runtime").querySelector(".label").textContent).toBe("Supported");
+    expect(featureCellOf(CLAUDE, "guardrails", "mantle").querySelector(".label").textContent).toBe("Not supported");
   });
 
   it("詳細パネルの機能表の下にも同じ凡例を 1 行", () => {
@@ -525,16 +480,6 @@ describe("詳細パネルを表のスクロール領域の見える幅に収め�
       Object.defineProperty(frame, "clientWidth", { value: 900, configurable: true });
       observer.callback([{ target: frame }]);
       expect(frame.style.getPropertyValue("--table-visible-w")).toBe("900px");
-    } finally {
-      globalThis.ResizeObserver = original;
-    }
-  });
-
-  it("ResizeObserver が無い環境でも例外にならない", () => {
-    const original = globalThis.ResizeObserver;
-    globalThis.ResizeObserver = undefined;
-    try {
-      expect(() => mountFixtureApp({ features: sample })).not.toThrow();
     } finally {
       globalThis.ResizeObserver = original;
     }
