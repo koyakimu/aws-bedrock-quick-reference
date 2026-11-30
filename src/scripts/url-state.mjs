@@ -46,6 +46,11 @@ const CALLABLE_ON = "1";
 // モダリティの正当値は filter-model.mjs が正。
 const MODALITY_VALUES = MODALITIES;
 
+// URL に同じ値が重ねて書かれていても 1 つにまとめる (チップが重複し、重複のまま URL に書き戻るのを防ぐ)。
+function unique(values) {
+  return [...new Set(values)];
+}
+
 function splitList(value) {
   return String(value)
     .split(",")
@@ -92,7 +97,7 @@ export function parseState(
 
   const provider = params.get("provider");
   if (provider != null) {
-    const wanted = splitList(provider);
+    const wanted = unique(splitList(provider));
     state.provider = wanted.filter((entry) => providers.includes(entry));
     for (const entry of wanted) {
       if (!providers.includes(entry)) ignored.push({ param: "provider", value: entry });
@@ -101,7 +106,7 @@ export function parseState(
 
   const modality = params.get("modality");
   if (modality != null) {
-    const wanted = splitList(modality).map((entry) => entry.toUpperCase());
+    const wanted = unique(splitList(modality).map((entry) => entry.toUpperCase()));
     state.modality = wanted.filter((entry) => MODALITY_VALUES.includes(entry));
     for (const entry of wanted) {
       if (!MODALITY_VALUES.includes(entry)) ignored.push({ param: "modality", value: entry });
@@ -138,7 +143,7 @@ export function parseState(
   // FEATURE-001: 機能列。features.json に無いキーは落として報告する (AC-008 と同じ)。
   const cols = params.get("cols");
   if (cols != null) {
-    const wanted = splitList(cols);
+    const wanted = unique(splitList(cols));
     state.cols = wanted.filter((entry) => featureKeys.includes(entry));
     for (const entry of wanted) {
       if (!featureKeys.includes(entry)) ignored.push({ param: "cols", value: entry });

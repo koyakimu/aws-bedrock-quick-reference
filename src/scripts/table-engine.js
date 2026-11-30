@@ -275,7 +275,18 @@ export function createTable({
     currentState = nextState;
     const shown = visibleColumns(currentColumns, nextState.hiddenGroups);
     const sortColumn = shown.find((column) => column.key === nextState.sortKey) || null;
+    // ヘッダを作り直すと、並べ替えを押したボタンごと消えてキーボードのフォーカスが body に落ちる。
+    // 押していた列を覚えておき、作り直した同じ列のボタンへ戻す。
+    const focusedKey = thead.contains(document.activeElement)
+      ? document.activeElement.closest("th")?.dataset.key
+      : null;
     thead.replaceChildren(...buildHead(shown, nextState, i18n, headerGroups, groupRowClass));
+    if (focusedKey != null) {
+      [...thead.querySelectorAll("th")]
+        .find((th) => th.dataset.key === focusedKey)
+        ?.querySelector("button")
+        ?.focus();
+    }
     tbody.replaceChildren(
       buildBody(shown, sortRows(nextRows, sortColumn, nextState.sortDir), nextState, { rowAttrs }),
     );

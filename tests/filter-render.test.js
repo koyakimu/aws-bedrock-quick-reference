@@ -34,6 +34,19 @@ describe("FILTER-001 AC-001 提供元の選択肢は実データ由来", () => {
   });
 });
 
+describe("FILTER-001 AC-001 選択中の提供元は起点を切り替えても選択肢に残る", () => {
+  it("切り替え先に行が無い提供元も、選ばれたまま選択肢に残る", () => {
+    mountFixtureApp();
+    setSelect("filter-provider", ["Anthropic"]);
+    // us-east-1 は fixture では未取得で、行が 1 つも無い
+    setSelect("source-region", ["us-east-1"]);
+    expect(bodyRows()).toHaveLength(0);
+    const selected = [...document.getElementById("filter-provider").selectedOptions].map((o) => o.value);
+    expect(selected).toEqual(["Anthropic"]);
+    expect($(".filter-chips").textContent).toContain("Anthropic");
+  });
+});
+
 describe("FILTER-001 AC-002 モダリティの選択肢は 5 種", () => {
   it("TEXT / IMAGE / SPEECH / VIDEO / EMBEDDING", () => {
     mountFixtureApp();
@@ -88,6 +101,27 @@ describe("FILTER-001 AC-005 推論先の限定 (国) の画面表示", () => {
     // jp. プロファイルは収まる
     const claudeGeo = cells(rowFor(CLAUDE))[4];
     expect(claudeGeo.querySelector(".geo-entry").classList.contains("out-of-limit")).toBe(false);
+  });
+
+  it("限定外の Geo プロファイルは地名を並べず、title に残す (AC-021)", () => {
+    mountFixtureApp();
+    const entryOf = (modelId) => cells(rowFor(modelId))[4].querySelector(".geo-entry");
+    // 限定なしでは地名が並ぶ
+    const names = [...entryOf(NOVA).querySelectorAll(".geo-place")].map((node) => node.textContent);
+    expect(names.length).toBeGreaterThan(2);
+    expect(entryOf(NOVA).title).toBe("");
+
+    setSelect("filter-limit", ["country:jp"]);
+    const outside = entryOf(NOVA);
+    expect(outside.querySelector(".geo-area")).toBeTruthy();
+    expect(outside.querySelector(".geo-places")).toBeNull();
+    expect(outside.querySelector(".geo-outside-count")).toBeNull();
+    for (const name of names) expect(outside.title).toContain(name);
+    // 限定内の jp. プロファイルは今までどおり地名を並べる
+    expect(entryOf(CLAUDE).querySelectorAll(".geo-place").length).toBeGreaterThan(0);
+
+    setSelect("filter-limit", ["none"]);
+    expect(entryOf(NOVA).querySelectorAll(".geo-place")).toHaveLength(names.length);
   });
 
   it("セレクタは見出しの無い 1 リストで、末尾がカスタム (AC-018)", () => {

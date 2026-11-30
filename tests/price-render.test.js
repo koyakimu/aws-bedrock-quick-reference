@@ -1,6 +1,6 @@
 // PRICE-001 の結合テスト (jsdom)。AC-007 / AC-008 / AC-009 / AC-010 / AC-011。
 import { describe, it, expect, beforeEach } from "vitest";
-import { mountFixtureApp, rowFor, cells, buildPrices } from "./app-harness.js";
+import { mountFixtureApp, rowFor, cells, buildPrices, setSelect } from "./app-harness.js";
 import { panelId } from "../src/scripts/detail-view.js";
 import { formatPrice } from "../src/scripts/bedrock-view-model.mjs";
 import { buildMantlePriceRows, buildPriceRows } from "../src/scripts/detail-model.mjs";
@@ -75,6 +75,27 @@ describe("AC-007 入力 / 出力 の価格列", () => {
   });
 });
 
+describe("並べ替えてもキーボードのフォーカスが列見出しに残る", () => {
+  it("押した列の並べ替えボタンにフォーカスが戻る", () => {
+    mountFixtureApp();
+    const button = () => [...document.querySelectorAll("thead th")][PRICE_INPUT].querySelector("button.sort-btn");
+    const before = button();
+    before.focus();
+    before.click();
+    // ヘッダは作り直されるので、同じノードではなく同じ列の新しいボタンに戻る
+    expect(document.activeElement).toBe(button());
+    expect(document.activeElement.closest("th").dataset.key).toBe("priceInput");
+  });
+
+  it("フォーカスが表の外にあるときは動かさない", () => {
+    mountFixtureApp();
+    const search = document.getElementById("filter-q");
+    search.focus();
+    [...document.querySelectorAll("thead th")][PRICE_INPUT].querySelector("button.sort-btn").click();
+    expect(document.activeElement).toBe(search);
+  });
+});
+
 // --- AC-008 Global セルの単価 ---
 describe("Global の単価も入力・出力の価格欄に表示する", () => {
   it("Globalが使えるモデルはGlobalの1組だけを表示する", () => {
@@ -96,6 +117,21 @@ describe("Global の単価も入力・出力の価格欄に表示する", () => 
     expect(input.textContent).toBe("In-Region / Geo$0.072");
     expect(input.querySelectorAll(".price-value")).toHaveLength(1);
     expect(input.querySelector(".price-sort-badge")).toBeNull();
+  });
+
+  it("推論先の限定があるときは Global の単価を使わない (AC-013)", () => {
+    const standard = buildPrices().byModel[CLAUDE][TOKYO].standard;
+    mountFixtureApp();
+    const text = (index) => cells(rowFor(CLAUDE))[index].textContent;
+    expect(text(PRICE_INPUT)).toBe("Global$3.00");
+
+    setSelect("filter-limit", ["country:jp"]);
+    expect(text(PRICE_INPUT)).toBe(`In-Region / Geo$${formatPrice(standard.input)}`);
+    expect(text(PRICE_OUTPUT)).toBe(`In-Region / Geo$${formatPrice(standard.output)}`);
+
+    setSelect("filter-limit", ["none"]);
+    expect(text(PRICE_INPUT)).toBe("Global$3.00");
+    expect(text(PRICE_OUTPUT)).toBe("Global$15.00");
   });
 
   it("Global 価格が無いモデルの Global セルには単価を出さない", () => {

@@ -1,6 +1,6 @@
 // 取得の段取りとファイル書き出し。ここが唯一の I/O 層で、
 // 判断ロジックは normalize.mjs、aws の起動は aws-cli.mjs に分けてある。
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { listFoundationModels, listInferenceProfiles } from "./aws-cli.mjs";
 import { normalizeSnapshot } from "./normalize.mjs";
@@ -17,6 +17,11 @@ export function collectRegions({ runner, profile, regions, rawDir, log = () => {
   const collected = {};
 
   for (const region of regions) {
+    // 同じ日付で取り直すと前回の .json / .err が残り、--from-raw が新旧を混ぜて読んでしまう。
+    // このリージョンの前回分を消してから書く。
+    for (const name of readdirSync(rawDir)) {
+      if (rawFileRegion(name) === region) rmSync(join(rawDir, name));
+    }
     const entry = {};
     const fm = listFoundationModels(runner, { profile, region });
     if (fm.ok) {
@@ -61,23 +66,29 @@ export function collectFromRaw({ rawDir, log = () => {} }) {
   const names = readdirSync(rawDir);
   const regions = new Set();
   for (const name of names) {
-    const match = /^(?:fm|ip)-(.+?)(?:\.\d+)?\.(?:json|err)$/.exec(name);
-    if (match) regions.add(match[1]);
+    const region = rawFileRegion(name);
+    if (region) regions.add(region);
   }
 
   const collected = {};
   for (const region of [...regions].sort()) {
     const read = (name) => readFileSync(join(rawDir, name), "utf8");
     const has = (name) => names.includes(name);
+    const mtime = (name) => statSync(join(rawDir, name)).mtimeMs;
+    // 修正前の取得で新旧の .json と .err が同居しているディレクトリでは、fm も ip も新しい方を採る
+    // (片方だけ .err 優先だと、成功した取り直しが partial に化ける)。
+    const failed = (kind) =>
+      has(`${kind}-${region}.err`) &&
+      !(has(`${kind}-${region}.json`) && mtime(`${kind}-${region}.json`) > mtime(`${kind}-${region}.err`));
     const entry = {};
 
-    if (has(`fm-${region}.json`)) {
-      entry.fm = JSON.parse(read(`fm-${region}.json`));
-    } else if (has(`fm-${region}.err`)) {
+    if (failed("fm")) {
       entry.fmError = read(`fm-${region}.err`);
+    } else if (has(`fm-${region}.json`)) {
+      entry.fm = JSON.parse(read(`fm-${region}.json`));
     }
 
-    if (has(`ip-${region}.err`)) {
+    if (failed("ip")) {
       entry.ipError = read(`ip-${region}.err`);
     } else {
       // ページ順を 1, 2, 3 ... に揃える。ip-<region>.json が 1 ページ目。
@@ -94,6 +105,11 @@ export function collectFromRaw({ rawDir, log = () => {} }) {
     collected[region] = entry;
   }
   return collected;
+}
+
+// 生データのファイル名からリージョンを取り出す。対象外の名前は null。
+function rawFileRegion(name) {
+  return /^(?:fm|ip)-(.+?)(?:\.\d+)?\.(?:json|err)$/.exec(name)?.[1] ?? null;
 }
 
 function pageIndex(name) {

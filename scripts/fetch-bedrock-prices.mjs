@@ -8,9 +8,9 @@
 //
 // --regions を省くと data/fetch-log.json の status: "ok" のリージョン全件。
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { PRICE_OFFERS, applyMarketplacePrices, buildPrefixIndex, checkPriceGuard, normalizePrices, priceFileUrl } from "./lib/prices.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -141,11 +141,16 @@ async function main(argv) {
   const mapPath = join(dataDir, "price-model-map.json");
   const map = existsSync(mapPath) ? readJson(mapPath) : {};
 
+  // --from-raw は取り直していないので、既存の取得日時を引き継ぐ (スナップショットと同じ扱い)。
+  // generatedAt は「価格の取得日」として脚注に出る。
+  const previousPrices = existsSync(join(dataDir, "prices.json")) ? readJson(join(dataDir, "prices.json")) : null;
+  const generatedAt = (options.fromRaw && previousPrices?.generatedAt) || new Date().toISOString();
+
   const { prices, unmappedList } = normalizePrices({
     files,
     models,
     map,
-    generatedAt: new Date().toISOString(),
+    generatedAt,
   });
 
   // Price List に bedrock-runtime の単価が無いモデルだけ、Marketplace の offer の単価で埋める (D-018)。
@@ -167,8 +172,7 @@ async function main(argv) {
   writeFileSync(join(rawDir, "prices-unmapped.json"), serialize(unmappedList));
 
   // 安全弁: 価格のあるモデルが前回の半分未満なら書き出さずに失敗する。
-  const previousPath = join(dataDir, "prices.json");
-  const guard = checkPriceGuard(existsSync(previousPath) ? readJson(previousPath) : null, prices);
+  const guard = checkPriceGuard(previousPrices, prices);
   if (guard) {
     log(`\n${guard}\n`);
     process.exitCode = 1;
@@ -183,7 +187,9 @@ async function main(argv) {
   log(`out of scope SKUs: ${prices.outOfScope} / ignored: ${prices.ignored}\n`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// 直接実行されたときだけ走らせる。パスに空白や非 ASCII があっても、symlink 経由でも一致するように
+// URL に直して比べる (文字列連結だと一致せず、何もせず終了コード 0 で終わる)。
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   main(process.argv.slice(2)).catch((error) => {
     process.stderr.write(`${error.message}\n\n${USAGE}\n`);
     process.exitCode = 1;

@@ -67,3 +67,28 @@ describe("例 2: Runtime ではどの区分も使えず、Mantle の In-Region �
     expect(open(NO_LANE_MODEL).querySelector(".detail-no-lane")).toBeTruthy();
   });
 });
+
+// 見出し行の項目 3 (MANTLE-001 v3 AC-005) は、タブと同じ判定・同じ ID を出す。
+describe("見出し行の bedrock-mantle の項目はタブの判定と一致する", () => {
+  const headLine = (panel) => panel.querySelector(".detail-mantle-model-id");
+
+  it("Mantle で使えるレーンがあれば、モデルカードの Mantle のモデル ID を出す", () => {
+    mountFixtureApp({ features: mantleIn(CLAUDE_45, { inRegion: [TOKYO] }) });
+    const line = headLine(open(CLAUDE_45));
+    expect(line.querySelector(".copyable, [data-copy], button")).toBeTruthy();
+    expect(line.textContent).toContain(`${CLAUDE_45}-mantle`);
+  });
+
+  it("どのレーンも Mantle 不可なら、mantle.json の記載にかかわらず ID を出さない", () => {
+    mountFixtureApp({ features: mantleIn(CLAUDE_45, {}) });
+    const line = headLine(open(CLAUDE_45));
+    expect(line.textContent).not.toContain(CLAUDE_45);
+    expect(line.textContent).toBe("Mantle: このリージョンでは提供なし");
+  });
+
+  it("モデルカードに bedrock-mantle の行が無ければ「提供されていません」と出す", () => {
+    const features = { byModel: { [CLAUDE_45]: { card: "x.html", runtime: {}, mantle: {}, endpoints: { "bedrock-runtime": {} } } } };
+    mountFixtureApp({ features });
+    expect(headLine(open(CLAUDE_45)).textContent).toBe("このモデルは bedrock-mantle では提供されていません");
+  });
+});

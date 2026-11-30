@@ -8,9 +8,9 @@
 //
 // 書き出した後に node scripts/fetch-bedrock-prices.mjs --from-raw <日付> を走らせると prices.json に反映される。
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { defaultRunner, listAgreementOffers } from "./lib/aws-cli.mjs";
 import { normalizeMarketplaceOffers } from "./lib/marketplace-prices.mjs";
 
@@ -104,7 +104,9 @@ function main(argv) {
   log(`models with an offer price: ${Object.keys(byModel).length} / unmatched image dimensions: ${unmatchedImages.length}\n`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// 直接実行されたときだけ走らせる。パスに空白や非 ASCII があっても、symlink 経由でも一致するように
+// URL に直して比べる (文字列連結だと一致せず、何もせず終了コード 0 で終わる)。
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     main(process.argv.slice(2));
   } catch (error) {

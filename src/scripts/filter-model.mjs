@@ -366,7 +366,15 @@ export function annotateRow(row, { region, limitRegions = null } = {}) {
   const any = active
     ? inRegion || Object.values(geo).some(Boolean)
     : true;
-  return { ...row, limit: { active, inRegion, geo, global, any } };
+  const annotated = { ...row, limit: { active, inRegion, geo, global, any } };
+  // 限定があると Global は使えないので、価格列と価格の並べ替えは Global を除いた単価にする
+  // (PRICE-001 AC-020)。Global の単価を出したままだと、限定内で払う額より安く見える。
+  if (active && Array.isArray(row.limitedComparisonPrices)) {
+    annotated.comparisonPrices = row.limitedComparisonPrices;
+    annotated.priceInput = row.limitedComparisonPrices[0]?.input ?? null;
+    annotated.priceOutput = row.limitedComparisonPrices[0]?.output ?? null;
+  }
+  return annotated;
 }
 
 /**

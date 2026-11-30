@@ -6,9 +6,9 @@
 //   node scripts/fetch-bedrock-features.mjs [--date YYYY-MM-DD] [--dry-run]
 //   node scripts/fetch-bedrock-features.mjs --from-raw YYYY-MM-DD
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { TOC_URL, cardMarkdownUrl, listModelCards, normalizeFeatures } from "./lib/features.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -209,7 +209,9 @@ async function main(argv) {
   if (result.guardTripped) process.exitCode = 1;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// 直接実行されたときだけ走らせる。パスに空白や非 ASCII があっても、symlink 経由でも一致するように
+// URL に直して比べる (文字列連結だと一致せず、何もせず終了コード 0 で終わる)。
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   main(process.argv.slice(2)).catch((error) => {
     process.stderr.write(`${error.message}\n\n${USAGE}\n`);
     process.exitCode = 1;
