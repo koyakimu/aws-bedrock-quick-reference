@@ -231,15 +231,14 @@ function mantleModelIdOf({ features, mantle, modelId }) {
  * 見出し行の項目 3 (MANTLE-001 AC-005) の判定。タブ・表・絞り込みと同じ接続先ごとの判定
  * (endpointAvailability、D-021) から決める。mantle.json だけで決めると、モデルカードの地域の表を
  * 見るタブと食い違う (タブはどれも Mantle 不可なのに見出しが ID を出す、またはその逆)。
- * どのレーンにも判定材料が無いときだけ mantle.json の判定 (無ければ null) に戻す。
+ * どのレーンにも判定材料が無いときは null (判定材料なし)。mantle.json にモデルがあれば
+ * endpointAvailability が In-Region に必ず true / false を入れるので、そのときはここに来ない。
  */
 function mantleHeader({ endpoints, features, mantle, modelId, region }) {
+  const verdicts = LANE_ORDER.map((lane) => endpoints[lane].mantle);
+  if (verdicts.every((verdict) => verdict == null)) return null;
   const fallback = judgeMantle(mantle, modelId, region);
   const mantleModelId = mantleModelIdOf({ features, mantle, modelId });
-  const verdicts = LANE_ORDER.map((lane) => endpoints[lane].mantle);
-  if (verdicts.every((verdict) => verdict == null)) {
-    return fallback ? { ...fallback, mantleModelId } : null;
-  }
   const available = verdicts.some((verdict) => verdict === true);
   // 「このモデルは Mantle で提供されていない」と言えるのは、モデルカードに bedrock-mantle の行が無いとき。
   // モデルカードが無いモデルは mantle.json の記載に従う。
