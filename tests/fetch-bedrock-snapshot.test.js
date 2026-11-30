@@ -2,7 +2,7 @@
 // fixture や package.json をファイルパスで読むので node 環境で走らせる
 // (jsdom 環境だと import.meta.url が file: スキームにならない)。
 import { describe, it, expect } from "vitest";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs, regionsFromNotes, USAGE } from "../scripts/lib/cli-args.mjs";
@@ -345,6 +345,55 @@ describe("--from-raw 生データからの再正規化 (D-008)", () => {
     });
     expect(result.fetchLog.generatedAt).toBe("2099-01-01T00:00:00Z");
     expect(result.fetchLog.accountKind).toBe("prod");
+  });
+
+  it("同じ日付で取り直すと前回の .err を消し、--from-raw が新旧を混ぜない", () => {
+    const { dataDir, rawRoot } = makeDirs();
+    const common = { profile: "sandbox", accountKind: "sandbox", regions: ["us-east-1"], date: "2026-09-14", dataDir, rawRoot };
+    // 1 回目は us-east-1 が失敗、2 回目は成功する
+    runSnapshot({ ...common, runner: tokyoOkUsEastDenied(), generatedAt: "2026-09-14T08:10:00Z" });
+    const ok = fakeRunner((args) => ({
+      status: 0,
+      stdout: args[1] === "list-foundation-models" ? FM_TOKYO_RAW : IP_TOKYO_RAW,
+      stderr: "",
+    }));
+    const fetched = runSnapshot({ ...common, runner: ok, generatedAt: "2026-09-14T12:00:00Z" });
+    expect(fetched.fetchLog.regions["us-east-1"].status).toBe("ok");
+
+    const rawDir = join(rawRoot, "2026-09-14");
+    expect(existsSync(join(rawDir, "fm-us-east-1.err"))).toBe(false);
+    expect(existsSync(join(rawDir, "ip-us-east-1.err"))).toBe(false);
+    const reNormalized = runFromRaw({ ...common, generatedAt: "2099-01-01T00:00:00Z", dryRun: true });
+    expect(reNormalized.fetchLog.regions).toEqual(fetched.fetchLog.regions);
+    expect(reNormalized.profiles).toEqual(fetched.profiles);
+  });
+
+  it("新旧の .json と .err が同居する古い生データでは、fm も ip も新しい方を採る", () => {
+    const { rawRoot } = makeDirs();
+    const rawDir = join(rawRoot, "2026-09-14");
+    mkdirSync(rawDir, { recursive: true });
+    const write = (name, body, seconds) => {
+      writeFileSync(join(rawDir, name), body);
+      utimesSync(join(rawDir, name), seconds, seconds);
+    };
+    // 東京: 失敗 (古い) の後に成功 (新しい)
+    write("fm-ap-northeast-1.err", FM_DENY, 1000);
+    write("ip-ap-northeast-1.err", IP_DENY, 1000);
+    write("fm-ap-northeast-1.json", FM_TOKYO_RAW, 2000);
+    write("ip-ap-northeast-1.json", IP_TOKYO_RAW, 2000);
+    // us-east-1: 成功 (古い) の後に失敗 (新しい)
+    write("fm-us-east-1.json", FM_TOKYO_RAW, 1000);
+    write("ip-us-east-1.json", IP_TOKYO_RAW, 1000);
+    write("fm-us-east-1.err", FM_DENY, 2000);
+    write("ip-us-east-1.err", IP_DENY, 2000);
+
+    const collected = collectFromRaw({ rawDir });
+    expect(collected["ap-northeast-1"].fm).toBeDefined();
+    expect(collected["ap-northeast-1"].ip).toHaveLength(1);
+    expect(collected["ap-northeast-1"].error).toBeUndefined();
+    expect(collected["us-east-1"].fm).toBeUndefined();
+    expect(collected["us-east-1"].ip).toBeUndefined();
+    expect(collected["us-east-1"].error).toBe(FM_DENY);
   });
 
   it("複数ページの ip も番号順に読み直す", () => {
