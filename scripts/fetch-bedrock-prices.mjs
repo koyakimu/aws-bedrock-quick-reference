@@ -19,7 +19,8 @@ const dataDir = join(root, "data");
 const rawRoot = join(dataDir, "raw");
 
 export const USAGE = `usage: node scripts/fetch-bedrock-prices.mjs [--regions a,b,...] [--date YYYY-MM-DD] [--dry-run]
-       node scripts/fetch-bedrock-prices.mjs --from-raw YYYY-MM-DD`;
+       node scripts/fetch-bedrock-prices.mjs --from-raw YYYY-MM-DD [--dry-run]
+  --from-raw は --regions / --date と同時に指定できない`;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -57,6 +58,8 @@ export function parsePriceArgs(argv, { defaultRegions = [], today = null } = {})
     throw new Error("--from-raw は YYYY-MM-DD で指定してください");
   if (options.fromRaw && options.regions)
     throw new Error("--from-raw と --regions は同時に指定できません");
+  if (options.fromRaw && options.date)
+    throw new Error("--from-raw と --date は同時に指定できません");
   if (options.regions && options.regions.length === 0) throw new Error("--regions が空です");
 
   return {
