@@ -291,10 +291,6 @@ export function canonicalLimitValue(options, value) {
   return limitOption(options, value)?.value ?? null;
 }
 
-export function isValidLimit(options, value) {
-  return isCustomLimit(value) || limitOption(options, value) != null;
-}
-
 /** 限定集合 L。制限なし / 空のカスタム集合 / 未知の値は null (= 限定しない)。 */
 export function limitRegionSet(options, value) {
   // カスタムは集合を値そのものが持つ (AC-012)。空集合は限定しない (AC-015)。

@@ -401,9 +401,10 @@ describe("buildViewModel", () => {
   const { models, profiles, fetchLog } = buildSnapshot();
   const base = { models, profiles, fetchLog, regionNotes };
 
-  it("東京では 5 行を provider → modelId 順で返す", () => {
+  // 並びは表が orderRows で決める (TABLE-001 AC-014) ので、ここでは集合だけを見る。
+  it("東京では 5 行を返す", () => {
     const view = buildViewModel({ ...base, region: TOKYO });
-    expect(view.rows.map((row) => row.modelId)).toEqual([
+    expect(view.rows.map((row) => row.modelId).sort()).toEqual([
       "amazon.nova-lite-v1:0",
       "amazon.titan-embed-text-v1:2:8k",
       "anthropic.claude-sonnet-4-5-20250929-v1:0",

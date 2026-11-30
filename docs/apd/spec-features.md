@@ -1,7 +1,7 @@
 ---
 spec_id: "FEATURE-001"
 context: "features"
-version: 1
+version: 2
 issue_ref: null
 title: "公式 docs のモデルカードにある機能表の取り込みと、表・詳細パネルでの表示"
 decision_refs:
@@ -201,7 +201,7 @@ docs は頻繁に変わるので、手で転記せず **週 1 回取り直して
 | AC-007 | unit (vitest, node) | 同内容の `previous` を渡すと `generatedAt` が据え置かれ、内容が違えば新しい値になることを検証 |
 | AC-017 | unit (vitest, node) | `tests/features.test.js` の describe「Explicit Prompt Caching を Prompt caching の表から補う」で、見出しの接続先を `endpoints` に持つこと、見出しにある接続先だけ補い implicit は補わないこと、見出しに接続先が無ければ補わないこと、機能一覧の値を優先し食い違いを上書きせず summary に conflict で出すことを検証 |
 | AC-008 | unit (vitest, node) | `previous.cardsWithFeatures = 100` に対し新しい値 40 で `guardTripped` が true になることを検証 |
-| AC-009 | unit + integration (vitest, jsdom) | `defaultFeatureColumns` / `featureSortValue` を検証。描画側で既定の全機能列が価格の右に `features` の順で並び、機能ごとに子列 Runtime / Mantle があること、親見出しが ja / en とも docs の英語名であること、子列ごとの並べ替えを検証（`tests/feature-model.test.js` / `tests/feature-render.test.js`） |
+| AC-009 | unit + integration (vitest, jsdom) | `defaultFeatureColumns` / `featureStateRank`（子列の並べ替えの値）を検証。描画側で既定の全機能列が価格の右に `features` の順で並び、機能ごとに子列 Runtime / Mantle があること、親見出しが ja / en とも docs の英語名であること、子列ごとの並べ替えを検証（`tests/feature-model.test.js` / `tests/feature-render.test.js`） |
 | AC-010 | integration (jsdom, vitest) | ピッカーで列を足す・外す・既定に戻すと表の列が追随することを検証 |
 | AC-018 | integration (jsdom, vitest) | 機能列が 1 つ以上のとき表の直上に 3 項目の凡例が表と同じピルで出ること、機能列 0 で出ないこと、詳細パネルの機能表の下に同じ凡例が出ることを検証 |
 | AC-011 | unit + integration (vitest, jsdom) | `featureCell` の 3 状態と、描画された子列ごとのピル / 「—」（片側だけ記載なし・両方記載なしで両子列「—」）を検証 |
@@ -254,4 +254,5 @@ docs は頻繁に変わるので、手で転記せず **週 1 回取り直して
 
 ## 変更履歴
 
+- **version 2** (2026-11-30): Test Strategy の AC-009 を、使われていなかった `featureSortValue`（2 子列をまとめた並べ替えの値）から、表が実際に使う子列ごとの `featureStateRank` に改めた。挙動は変えない（issue #29）
 - **version 1** (2026-10-06): 初版。設計 `docs/superpowers/specs/2026-10-06-model-features-design.md`

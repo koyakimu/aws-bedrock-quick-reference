@@ -7,7 +7,7 @@ import {
   defaultFeatureColumns,
   featureCell,
   featureOptions,
-  featureSortValue,
+  featureStateRank,
 } from "../src/scripts/feature-model.mjs";
 import sample from "./fixtures/features/features.sample.json";
 
@@ -54,15 +54,12 @@ describe("featureCell は 3 状態を区別する", () => {
   });
 });
 
-describe("featureSortValue", () => {
-  it("runtime を優先し、同順なら mantle (yes > no > none)", () => {
-    const v = (runtime, mantle) => featureSortValue({ runtime, mantle });
-    expect(v("yes", "none")).toBeGreaterThan(v("no", "yes"));
-    expect(v("no", "none")).toBeGreaterThan(v("none", "yes"));
-    expect(v("yes", "yes")).toBeGreaterThan(v("yes", "no"));
-    expect(v("yes", "no")).toBeGreaterThan(v("yes", "none"));
-    expect(v("none", "none")).toBe(0);
-    expect(v("yes", "yes")).toBe(8);
+describe("featureStateRank", () => {
+  it("子列の並べ替えの値は yes > no > none で、未知の値は none と同じ", () => {
+    expect(featureStateRank("yes")).toBeGreaterThan(featureStateRank("no"));
+    expect(featureStateRank("no")).toBeGreaterThan(featureStateRank("none"));
+    expect(featureStateRank("none")).toBe(0);
+    expect(featureStateRank(undefined)).toBe(0);
   });
 });
 

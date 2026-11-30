@@ -24,7 +24,6 @@ import {
   buildLimitOptions,
   geoGroupRegions,
   isCallable,
-  isValidLimit,
   limitOption,
   limitRegionSet,
   providerOptions,
@@ -422,9 +421,9 @@ describe("FILTER-001 条件チップ", () => {
   it("limit の正当値は選択肢の値と、畳まれた値の別名", () => {
     expect(options[0].value).toBe(NO_LIMIT);
     expect(options.at(-1).value).toBe(CUSTOM_LIMIT);
-    expect(isValidLimit(options, "country:atlantis")).toBe(false);
-    expect(isValidLimit(options, "country:jp")).toBe(true);
-    expect(isValidLimit(options, "geo:apac")).toBe(true);
+    expect(canonicalLimitValue(options, "country:atlantis")).toBeNull();
+    expect(canonicalLimitValue(options, "country:jp")).toBe("country:jp");
+    expect(canonicalLimitValue(options, "geo:apac")).toBe("geo:apac");
   });
 });
 
@@ -484,7 +483,6 @@ describe("FILTER-001 AC-019 畳まれた値の URL は同じ集合を当てる",
   it("geo:jp は country:jp に解決し、限定集合も同じ", () => {
     expect(canonicalLimitValue(options, "geo:jp")).toBe("country:jp");
     expect([...setFor("geo:jp")].sort()).toEqual([...setFor("country:jp")].sort());
-    expect(isValidLimit(options, "geo:jp")).toBe(true);
   });
 
   it("選択肢にも別名にも無い値は null", () => {
@@ -501,8 +499,7 @@ describe("FILTER-001 AC-012 カスタムの限定集合", () => {
     expect(custom.value).toBe(CUSTOM_LIMIT);
     expect(custom.kind).toBe("custom");
     expect(custom.labelKey).toBe("filter.limitCustom");
-    expect(isValidLimit(options, CUSTOM_LIMIT)).toBe(true);
-    expect(isValidLimit(options, "custom:ap-northeast-1")).toBe(true);
+    expect(canonicalLimitValue(options, CUSTOM_LIMIT)).toBe(CUSTOM_LIMIT);
   });
 
   it("選んだリージョンから L を作り、satisfiesLimit は固定リストと同じ判定をする", () => {

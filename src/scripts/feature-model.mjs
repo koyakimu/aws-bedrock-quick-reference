@@ -5,7 +5,7 @@ import { judgeMantle } from "./mantle-model.mjs";
 
 export const DOCS_BASE = "https://docs.aws.amazon.com/bedrock/latest/userguide/";
 // モデルカードが分からないモデルの行き先 (D-018)。
-export const PRICING_PAGE_URL = "https://aws.amazon.com/bedrock/pricing/";
+const PRICING_PAGE_URL = "https://aws.amazon.com/bedrock/pricing/";
 
 /**
  * docs のモデルカード (Programmatic Access の表) と ListInferenceProfiles の、Geo / Global の推論 ID の食い違い。
@@ -129,11 +129,6 @@ export function featureCell(features, modelId, key) {
 /** 子列 (Runtime / Mantle の片側) の並べ替えの値。yes=2 > no=1 > none=0。 */
 export function featureStateRank(state) {
   return RANK[state] ?? 0;
-}
-
-/** 並べ替えの値。runtime を優先し、同順なら mantle。 */
-export function featureSortValue(cell) {
-  return (RANK[cell?.runtime] ?? 0) * 3 + (RANK[cell?.mantle] ?? 0);
 }
 
 /** 詳細パネルの機能表。features の順で、runtime / mantle のどちらかが記載ありの行だけ。 */

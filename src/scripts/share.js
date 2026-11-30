@@ -162,14 +162,9 @@ export function mountShare({
     view.setFeatureColumns?.(state.cols ?? view.getDefaultFeatureColumns?.() ?? [], { silent: true });
 
     if (filter) {
-      // 起点を当てた後の母集団で判定し直す。providers が渡されていれば起点に依らない。
-      const afterRegion = providers ?? providerOptions(view.getModel()?.rows ?? []);
-      const kept = state.provider.filter((entry) => afterRegion.includes(entry));
-      for (const entry of state.provider) {
-        if (!kept.includes(entry)) ignored.push({ param: "provider", value: entry });
-      }
+      // provider は parseState が正当値 (起点に依らない全モデルの providerName) で検査済み。
       filter.setStateSilently({
-        provider: kept,
+        provider: state.provider,
         modality: state.modality,
         q: state.q,
         callable: state.callable,

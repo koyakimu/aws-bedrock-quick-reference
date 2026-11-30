@@ -12,7 +12,8 @@ it('shows Kimi K3 as Global-only in Tokyo with sourced prices and release date',
   expect(row.inRegion).toBe(false);
   expect(row.geo).toHaveLength(0);
   expect(row.global.profileId).toBe('global.moonshotai.kimi-k3');
-  expect(row.mantle.available).toBe(false);
+  // 画面 (In-Region のセルの下段) が使う接続先ごとの判定: 東京の In-Region は Mantle でも使えない
+  expect(row.endpoints.inRegion.mantle).toBe(false);
   // 日時の値は取り直しや補正で変わるので固定しない。日時として読めることだけ確かめる
   expect(Number.isFinite(Date.parse(models[modelId].releasedAt))).toBe(true);
   // 価格表では Kimi K3 の SKU は bedrock-mantle 用しか無いので、単価は mantle の下に入る

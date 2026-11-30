@@ -2,7 +2,7 @@
 // DOM も i18n も知らない。入力は data/*.json をそのまま渡す形にしてある。
 
 import { endpointAvailability, inferenceMismatches, modelDocsUrl } from "./feature-model.mjs";
-import { isMantleRegion, judgeMantle, mantleEndpointOf } from "./mantle-model.mjs";
+import { isMantleRegion, mantleEndpointOf } from "./mantle-model.mjs";
 
 // Global の接頭辞 (D-003)。これ以外の接頭辞はすべて地理圏 (Geo) として扱う (D-012)。
 // 接頭辞の閉じた一覧はコードにもデータにも持たない (DATA-001 AC-013)。
@@ -279,7 +279,6 @@ function modelsVisibleFrom(models, region) {
 export function buildRow({ modelId, model, profiles, region, overrides, mantle = null, prices, features = {} }) {
   const geo = judgeGeo(profiles, modelId, region);
   const globalProfile = judgeGlobal(profiles, modelId, region);
-  const price = priceFor(prices, modelId, region);
   const comparison = comparisonPrices(prices, modelId, region, Boolean(globalProfile));
   // 推論先の限定が付くと Global は使えないので、Global を除いた比較価格も持っておく (PRICE-001 AC-020)。
   const limitedComparison = globalProfile ? comparisonPrices(prices, modelId, region, false) : comparison;
@@ -287,8 +286,6 @@ export function buildRow({ modelId, model, profiles, region, overrides, mantle =
   return {
     // In-Region / Geo / Global を bedrock-runtime / bedrock-mantle ごとに (表のセルの下段に出す)。
     endpoints: endpointAvailability({ features, mantle, modelId, region, row: { inRegion, geo, global: globalProfile } }),
-    // MANTLE-001 AC-003。判定材料が無ければ null (画面では「—」)。
-    mantle: judgeMantle(mantle, modelId, region),
     modelId,
     // 起点リージョン。Geo セルが「起点の国の外か」を判断するのに使う (AC-004)。
     sourceRegion: region,
@@ -303,8 +300,7 @@ export function buildRow({ modelId, model, profiles, region, overrides, mantle =
     inRegion,
     geo,
     global: globalProfile,
-    // 一覧は先頭に表示する比較価格で並べ替える。詳細は起点の価格を使う。
-    price,
+    // 一覧は先頭に表示する比較価格で並べ替える (詳細パネルは prices から起点の価格を引き直す)。
     comparisonPrices: comparison,
     limitedComparisonPrices: limitedComparison,
     // D-018: 価格未収録のときに案内する docs (モデルカード、無ければ料金ページ)。
@@ -342,21 +338,12 @@ export function buildViewModel({
   region,
 }) {
   const fetch = regionStatus(fetchLog, region);
-  const rows =
-    isFetchedStatus(fetch.status)
-      ? modelsVisibleFrom(models, region)
-          .map(([modelId, model]) =>
-            buildRow({ modelId, model, profiles, region, overrides, mantle, prices, features }),
-          )
-          // 一覧は プロバイダ → モデル名 の昇順 (TABLE-001 v2 AC-006)。
-          // 同名のモデルが複数あるときだけモデル ID で決着させる。
-          .sort(
-            (a, b) =>
-              a.provider.localeCompare(b.provider) ||
-              a.name.localeCompare(b.name) ||
-              a.modelId.localeCompare(b.modelId),
-          )
-      : [];
+  // 行の並びはここでは決めない。表は描画のたびに orderRows で並べる (TABLE-001 AC-014)。
+  const rows = isFetchedStatus(fetch.status)
+    ? modelsVisibleFrom(models, region).map(([modelId, model]) =>
+        buildRow({ modelId, model, profiles, region, overrides, mantle, prices, features }),
+      )
+    : [];
 
   return {
     region,
