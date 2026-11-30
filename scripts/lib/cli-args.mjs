@@ -55,6 +55,7 @@ export function parseArgs(argv, { defaultRegions = [], today = null } = {}) {
   if (options.regions && options.regions.length === 0) throw new Error("--regions が空です");
 
   // --regions を省いたら region-notes.json のキー全件が対象 (AC-008)。
+  // --regions を渡したら、取得した分を既存の生成物に重ねる (merge。AC-016)。
   return {
     profile: options.profile,
     accountKind: options.accountKind,
@@ -62,6 +63,7 @@ export function parseArgs(argv, { defaultRegions = [], today = null } = {}) {
     date: options.fromRaw ?? options.date ?? today,
     dryRun: options.dryRun,
     fromRaw: options.fromRaw,
+    merge: options.regions != null,
   };
 }
 

@@ -191,6 +191,64 @@ export function normalizeSnapshot({ regions = {}, generatedAt = null, accountKin
   };
 }
 
+// --regions で一部のリージョンだけ取り直した結果を、既存の生成物に重ねる (AC-016)。
+// previous / next はどちらも normalizeSnapshot の戻り値と同じ形。fetchedRegions はこの回に取得したリージョン。
+//
+// - fetch-log.json: 取得したリージョンの行だけを差し替え、それ以外 (denied の行を含む) はそのまま残す (D-003)
+// - models.json / profiles.json: 取得したリージョンの availability / sources をいったん外し、この回の結果を入れる。
+//   取得したリージョンから消えたモデルはそのリージョンだけを失い、どのリージョンにも残らなければ行ごと消える
+// - モデル・プロファイルの属性 (name など) はこの回に現れたものは新しい値、現れなかったものは前回の値
+// - releasedAt は取得したリージョンの中での最も早い値と前回の値の早い方。ただし model-policies.json の
+//   release があればその日付を使う (normalizeSnapshot と同じ優先順)
+// - generatedAt は「生成物に含まれるリージョンのうち最も古い取得の時刻」。取得していないリージョンが
+//   1 つでも残れば前回の値を引き継ぎ、全リージョンを取り直したときだけこの回の値にする
+export function mergeSnapshot({ previous, next, fetchedRegions, modelPolicies = {} }) {
+  const fetched = new Set(fetchedRegions);
+  const keepOthers = (byRegion) =>
+    Object.fromEntries(Object.entries(byRegion ?? {}).filter(([region]) => !fetched.has(region)));
+
+  const models = {};
+  for (const [modelId, entry] of Object.entries(previous?.models ?? {})) {
+    models[modelId] = { ...entry, availability: keepOthers(entry.availability) };
+  }
+  for (const [modelId, entry] of Object.entries(next?.models ?? {})) {
+    const before = models[modelId];
+    const override = modelPolicies.models?.[modelId]?.release?.date;
+    const dates = [before?.releasedAt, entry.releasedAt].filter(Boolean).sort();
+    models[modelId] = {
+      ...entry,
+      releasedAt: override ? entry.releasedAt : (dates[0] ?? null),
+      availability: { ...(before?.availability ?? {}), ...entry.availability },
+    };
+  }
+  for (const [modelId, entry] of Object.entries(models)) {
+    if (Object.keys(entry.availability).length === 0) delete models[modelId];
+    else entry.availability = sortedObject(entry.availability);
+  }
+
+  const profiles = {};
+  for (const [profileId, entry] of Object.entries(previous?.profiles ?? {})) {
+    profiles[profileId] = { ...entry, sources: keepOthers(entry.sources) };
+  }
+  for (const [profileId, entry] of Object.entries(next?.profiles ?? {})) {
+    profiles[profileId] = { ...entry, sources: { ...(profiles[profileId]?.sources ?? {}), ...entry.sources } };
+  }
+  for (const [profileId, entry] of Object.entries(profiles)) {
+    if (Object.keys(entry.sources).length === 0) delete profiles[profileId];
+    else entry.sources = sortedObject(entry.sources);
+  }
+
+  const regions = sortedObject({ ...keepOthers(previous?.fetchLog?.regions), ...(next?.fetchLog?.regions ?? {}) });
+  const allFetched = Object.keys(regions).every((region) => fetched.has(region));
+  const generatedAt = allFetched ? next?.fetchLog?.generatedAt ?? null : previous?.fetchLog?.generatedAt ?? next?.fetchLog?.generatedAt ?? null;
+
+  return {
+    models: sortedObject(models),
+    profiles: sortedObject(profiles),
+    fetchLog: { generatedAt, accountKind: next?.fetchLog?.accountKind ?? null, regions },
+  };
+}
+
 // 安全弁 (AC-015): 書き出してはいけない結果なら理由の文字列を、書いてよければ null を返す。
 // SSO のトークン切れなどで全リージョンが失敗したときや、取得の不具合でモデルが激減したときに、
 // 欠けた生成物を公開しないため。PRICE-001 の checkPriceGuard と同じ形にしてある。

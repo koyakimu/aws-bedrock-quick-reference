@@ -12,6 +12,7 @@ import {
   classifyFetchError,
   CAUSES,
   checkSnapshotGuard,
+  mergeSnapshot,
 } from "../scripts/lib/normalize.mjs";
 
 // fixture は spike 出力 (data/raw/2026-09-14-spike/) を 5 モデル・4 プロファイルに
@@ -415,6 +416,58 @@ it('uses a sourced official launch date override instead of a prelaunch API time
     modelPolicies:{models:{'moonshotai.kimi-k3':{release:{date:'2026-09-18',sourceUrl:'https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3.html'}}}},
   });
   expect(result.models['moonshotai.kimi-k3'].releasedAt).toBe('2026-09-18T00:00:00.000Z');
+});
+
+describe("AC-016 部分取得のマージ (mergeSnapshot)", () => {
+  const summary = (modelId, { name = "M", start = null } = {}) => ({
+    modelId,
+    modelName: name,
+    inferenceTypesSupported: ["ON_DEMAND"],
+    modelLifecycle: { status: "ACTIVE", startOfLifeTime: start },
+  });
+  const snap = (regions, generatedAt, modelPolicies = {}) =>
+    normalizeSnapshot({ regions, generatedAt, accountKind: "sandbox", modelPolicies });
+
+  it("取り直したリージョンの分だけ差し替え、属性は新しい値にする。入力は書き換えない", () => {
+    const previous = snap(
+      {
+        "r-a": { fm: { modelSummaries: [summary("x", { name: "Old" }), summary("only-a")] }, ip: [] },
+        "r-b": { fm: { modelSummaries: [summary("x", { name: "Old" })] }, ip: [] },
+        "r-c": { error: "AccessDeniedException ... service control policy" },
+      },
+      "2026-09-14T00:00:00Z",
+    );
+    const frozen = JSON.stringify(previous);
+    const next = snap({ "r-a": { fm: { modelSummaries: [summary("x", { name: "New" })] }, ip: [] } }, "2026-09-15T00:00:00Z");
+
+    const merged = mergeSnapshot({ previous, next, fetchedRegions: ["r-a"] });
+    expect(Object.keys(merged.models)).toEqual(["x"]);
+    expect(merged.models.x.name).toBe("New");
+    expect(Object.keys(merged.models.x.availability)).toEqual(["r-a", "r-b"]);
+    expect(merged.fetchLog.regions["r-c"]).toEqual({ status: "denied", cause: "scp-deny" });
+    expect(merged.fetchLog.generatedAt).toBe("2026-09-14T00:00:00Z");
+    expect(JSON.stringify(previous)).toBe(frozen);
+    // キー順は normalizeSnapshot の出力と同じ (差分を最小にするため)
+    expect(Object.keys(merged.models.x)).toEqual(Object.keys(previous.models.x));
+  });
+
+  it("releasedAt は前回と今回の早い方。model-policies.json の release があればその日付", () => {
+    const previous = snap({ "r-b": { fm: { modelSummaries: [summary("x", { start: "2026-08-01T00:00:00Z" })] } } }, "t0");
+    const next = snap({ "r-a": { fm: { modelSummaries: [summary("x", { start: "2026-09-01T00:00:00Z" })] } } }, "t1");
+    expect(mergeSnapshot({ previous, next, fetchedRegions: ["r-a"] }).models.x.releasedAt).toBe("2026-08-01T00:00:00.000Z");
+
+    const policies = { models: { x: { release: { date: "2026-09-18" } } } };
+    const withPolicy = snap({ "r-a": { fm: { modelSummaries: [summary("x", { start: "2026-09-01T00:00:00Z" })] } } }, "t1", policies);
+    expect(mergeSnapshot({ previous, next: withPolicy, fetchedRegions: ["r-a"], modelPolicies: policies }).models.x.releasedAt).toBe(
+      "2026-09-18T00:00:00.000Z",
+    );
+  });
+
+  it("前回が空でも取得した分がそのまま入る", () => {
+    const next = snap({ "r-a": { fm: { modelSummaries: [summary("x")] } } }, "t1");
+    const merged = mergeSnapshot({ previous: { models: {}, profiles: {}, fetchLog: {} }, next, fetchedRegions: ["r-a"] });
+    expect(merged).toEqual(next);
+  });
 });
 
 describe("AC-015 安全弁 (checkSnapshotGuard)", () => {
