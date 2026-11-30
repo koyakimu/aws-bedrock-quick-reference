@@ -253,6 +253,45 @@ describe("FILTER-001 AC-006 推論先の限定 (地理圏)", () => {
   });
 });
 
+// --- PRICE-001 AC-013 限定があるときの比較価格 ---
+describe("PRICE-001 AC-013 限定があるときは Global の単価を使わない", () => {
+  const globalPrice = { kind: "global", input: 3, output: 15 };
+  const standardPrice = { kind: "standard", input: 3.3, output: 16.5 };
+  const row = {
+    inRegion: true,
+    geo: [],
+    global: { profileId: "global.x", prefix: "global" },
+    comparisonPrices: [globalPrice],
+    limitedComparisonPrices: [standardPrice],
+    priceInput: 3,
+    priceOutput: 15,
+  };
+
+  it("限定ありでは Global を除いた単価に差し替える (表示と並べ替えの両方)", () => {
+    const annotated = annotateRow(row, { region: TOKYO, limitRegions: setFor("country:jp") });
+    expect(annotated.comparisonPrices).toEqual([standardPrice]);
+    expect(annotated.priceInput).toBe(3.3);
+    expect(annotated.priceOutput).toBe(16.5);
+    // 元の行は書き換えない
+    expect(row.comparisonPrices).toEqual([globalPrice]);
+  });
+
+  it("限定なしでは差し替えない", () => {
+    const annotated = annotateRow(row, { region: TOKYO });
+    expect(annotated.comparisonPrices).toEqual([globalPrice]);
+    expect(annotated.priceInput).toBe(3);
+  });
+
+  it("Global を除くと単価が無い行は値なしになる", () => {
+    const annotated = annotateRow(
+      { ...row, limitedComparisonPrices: [] },
+      { region: TOKYO, limitRegions: setFor("country:jp") },
+    );
+    expect(annotated.comparisonPrices).toEqual([]);
+    expect(annotated.priceInput).toBeNull();
+  });
+});
+
 // --- AC-007 In-Region と限定集合 ---
 describe("FILTER-001 AC-007 In-Region と限定集合の関係", () => {
   it("R ∈ L なら In-Region は常に満たす", () => {

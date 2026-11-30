@@ -90,6 +90,27 @@ describe("FILTER-001 AC-005 推論先の限定 (国) の画面表示", () => {
     expect(claudeGeo.querySelector(".geo-entry").classList.contains("out-of-limit")).toBe(false);
   });
 
+  it("限定外の Geo プロファイルは地名を並べず、title に残す (AC-021)", () => {
+    mountFixtureApp();
+    const entryOf = (modelId) => cells(rowFor(modelId))[4].querySelector(".geo-entry");
+    // 限定なしでは地名が並ぶ
+    const names = [...entryOf(NOVA).querySelectorAll(".geo-place")].map((node) => node.textContent);
+    expect(names.length).toBeGreaterThan(2);
+    expect(entryOf(NOVA).title).toBe("");
+
+    setSelect("filter-limit", ["country:jp"]);
+    const outside = entryOf(NOVA);
+    expect(outside.querySelector(".geo-area")).toBeTruthy();
+    expect(outside.querySelector(".geo-places")).toBeNull();
+    expect(outside.querySelector(".geo-outside-count")).toBeNull();
+    for (const name of names) expect(outside.title).toContain(name);
+    // 限定内の jp. プロファイルは今までどおり地名を並べる
+    expect(entryOf(CLAUDE).querySelectorAll(".geo-place").length).toBeGreaterThan(0);
+
+    setSelect("filter-limit", ["none"]);
+    expect(entryOf(NOVA).querySelectorAll(".geo-place")).toHaveLength(names.length);
+  });
+
   it("セレクタは見出しの無い 1 リストで、末尾がカスタム (AC-018)", () => {
     const app = mountFixtureApp();
     const select = document.getElementById("filter-limit");

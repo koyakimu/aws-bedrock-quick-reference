@@ -99,7 +99,7 @@ window.addEventListener('load', () => {
       priceSortHelp.className = 'price-sort-help';
       guide.append(priceSortHelp);
     }
-    write(priceSortHelp, words('Globalが使えるモデルはGlobal価格、それ以外はIn-Region / Geo価格。表示中のトークン単価で並べ替え、対象単価のない行は末尾。その他の料金は詳細へ。', 'Global prices where available; otherwise In-Region / Geo. Sort by the displayed token price; rows without one go last. Other rates are in details.'));
+    write(priceSortHelp, words('Globalが使えるモデルはGlobal価格、それ以外はIn-Region / Geo価格。推論先を限定しているときはIn-Region / Geo価格。表示中のトークン単価で並べ替え、対象単価のない行は末尾。その他の料金は詳細へ。', 'Global prices where available; otherwise In-Region / Geo. With a destination limit, In-Region / Geo prices. Sort by the displayed token price; rows without one go last. Other rates are in details.'));
     write(guideNote, words('Global：世界の対応リージョン。推論先は増えうる ↗','Global: worldwide supported regions; destinations may expand ↗'));
     guide.hidden = $('#vp-origin .table-frame').hidden;
     for(const select of document.querySelectorAll('select[multiple]')) enhanceSelect(select);

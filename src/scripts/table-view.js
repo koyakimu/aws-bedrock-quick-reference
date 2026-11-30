@@ -205,16 +205,21 @@ function geoCell(row, notes) {
     line.dataset.prefix = entry.prefix;
     // AC-004: プロファイル ID ではなく接頭辞から導いた地理圏の平易な名前を出す。
     line.appendChild(el("span", "geo-area", geoAreaLabel(entry.prefix)));
-    if (limitActive(row) && row.limit.geo?.[entry.profileId] !== true) {
-      line.classList.add("out-of-limit");
-      line.appendChild(limitBadge());
-    }
     // AC-004: 推論先はリージョンコードではなく地名を「 ・ 」で連ねる。
     const places = geoPlaces(entry.destinations, {
       region: row.sourceRegion,
       regionNotes: notes,
       lang,
     });
+    if (limitActive(row) && row.limit.geo?.[entry.profileId] !== true) {
+      // 限定外のプロファイルは地名を並べず 1 行に畳む (FILTER-001 AC-021)。
+      // 限定に収まらない地名が並ぶと、絞り込めていないように見えるため。地名は title に残す。
+      line.classList.add("out-of-limit");
+      line.appendChild(limitBadge());
+      line.title = places.map((place) => place.name).join(separator);
+      wrap.appendChild(line);
+      continue;
+    }
     const list = el("span", "geo-places");
     places.forEach((place, index) => {
       if (index > 0) list.appendChild(el("span", "geo-sep", separator));

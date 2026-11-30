@@ -253,6 +253,8 @@ export function buildRow({ modelId, model, profiles, region, overrides, mantle =
   const globalProfile = judgeGlobal(profiles, modelId, region);
   const price = priceFor(prices, modelId, region);
   const comparison = comparisonPrices(prices, modelId, region, Boolean(globalProfile));
+  // 推論先の限定が付くと Global は使えないので、Global を除いた比較価格も持っておく (PRICE-001 AC-020)。
+  const limitedComparison = globalProfile ? comparisonPrices(prices, modelId, region, false) : comparison;
   const inRegion = judgeInRegion({ [modelId]: model }, modelId, region);
   return {
     // In-Region / Geo / Global を bedrock-runtime / bedrock-mantle ごとに (表のセルの下段に出す)。
@@ -276,6 +278,7 @@ export function buildRow({ modelId, model, profiles, region, overrides, mantle =
     // 一覧は先頭に表示する比較価格で並べ替える。詳細は起点の価格を使う。
     price,
     comparisonPrices: comparison,
+    limitedComparisonPrices: limitedComparison,
     // D-018: 価格未収録のときに案内する docs (モデルカード、無ければ料金ページ)。
     docsUrl: modelDocsUrl(features, modelId),
     // docs のモデルカードと ListInferenceProfiles の Geo / Global の推論 ID の食い違い (無ければ null)。

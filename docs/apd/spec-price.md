@@ -1,7 +1,7 @@
 ---
 spec_id: "PRICE-001"
 context: "price"
-version: 4
+version: 5
 issue_ref: null
 title: "公開価格表の取り込みと、同じ行で見える価格の目安"
 decision_refs:
@@ -124,6 +124,11 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 - **When**: 表・Global セル・詳細パネルを見る
 - **Then**: SKU・`usagetype`・offer code といった価格表側の識別子は**画面に一切出さない**。出るのは単価と単位と種別だけ（TABLE-001 AC-007 / D-008 と同じ方針。識別子はメンテナ向けの情報で `data/raw/` にのみ残る）
 
+### AC-013 (推論先の限定が付いているときは Global の単価を使わない)
+- **Given**: Global が使えて Global の単価と In-Region / Geo の単価の両方を持つモデルの行がある
+- **When**: 推論先の限定（FILTER-001）を「制限なし」以外に設定する
+- **Then**: 入力単価・出力単価の列は In-Region / Geo の単価を出し、ラベルも「In-Region / Geo」になる。価格列の並べ替えもこの単価で行う。限定を外すと Global の単価に戻る。Global は限定を満たさない（FILTER-001 AC-008）ので、Global の単価を出したままだと限定内で払う額より安く見えるため。詳細パネルの価格は変えない
+
 ### AC-NFR-001 (認証なしで取得できる)
 - **Given**: AWS の認証情報（SSO のセッション、環境変数、`~/.aws`）が一切無い環境
 - **When**: `node scripts/fetch-bedrock-prices.mjs` を実行する
@@ -176,6 +181,7 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 | AC-010 | unit + integration (vitest, jsdom) | `buildPriceRows` の並びと 0 件、描画された 3 列の小表の中身（ja / en）、単位の注記を検証 |
 | AC-011 | unit + integration (vitest, jsdom) | 空の `prices` で列が「—」+ `dim` になること、詳細が「価格データなし」になること、行数が変わらないこと、`normalizePrices({files:{}})` が例外にならないことを検証 |
 | AC-012 | integration (jsdom, vitest) | `byModel` の JSON に `mantle` が現れないこと（正規化側）と、描画された表に SKU / usagetype が出ないこと |
+| AC-013 | unit (vitest) + integration (jsdom, vitest) | `annotateRow` が限定ありのとき `comparisonPrices` / `priceInput` / `priceOutput` を Global を除いた単価に差し替え、限定なしでは差し替えないことを検証。画面で限定を選ぶと価格列のラベルと単価が In-Region / Geo になり、外すと Global に戻ることを検証 |
 | AC-NFR-001 | 手動実行 | 17 リージョンの実取得を 1 度行い、`aws` を呼ばずに `data/prices.json` が生成されることを確認。`tests/no-runtime-deps.test.js` が `dependencies` の空を担保する |
 | AC-NFR-002 | 手動確認 | `npm run build` の出力サイズを確認（2026-09-14 時点 324 kB） |
 
@@ -239,6 +245,7 @@ Design の「価格の目安が同じ行で分かる」に対応する。
 ## 変更履歴
 
 - **version 1** (2026-09-14): 初版
+- **version 5** (2026-11-30): 推論先の限定が付いているときは、価格列と価格の並べ替えに Global の単価を使わず In-Region / Geo の単価を使う（AC-013）。理由: 東京起点で「日本国内」に限定しても Claude Haiku 4.5 が Global の $1.00 / $5.00 のまま表示され、限定内で使える単価（$1.10 / $5.50）より安く見えた
 - **version 4** (2026-10-08): Global のバッチ・キャッシュ (`globalBatch` / `globalCacheRead` / `globalCacheWrite`) を取り込み、詳細の Global のタブに出す (D-019)
 - **version 3** (2026-10-08): Price List に bedrock-runtime の単価が無いモデルだけ AWS Marketplace の offer の rateCard で補い、出典を出す。価格未収録のモデルに docs のリンクを出す (D-018)
 - **version 2** (2026-10-08): 手書きの補完 (`price-supplements.json`) を廃止し、Price List の書き方の揺れを取り込み側で吸収する。bedrock-runtime と bedrock-mantle の単価を分けて持つ (D-017)
