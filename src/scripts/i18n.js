@@ -82,9 +82,11 @@ export function t(key, params) {
 }
 
 // data-i18n / data-i18n-title / data-i18n-aria-label を張り替える。
+// data-i18n の置換子 {name} には、同じ要素の data-<name> の値を入れる (例: #build-meta の {build} / {fetched})。
+// <title data-i18n="app.title"> もここで張り替わるので、ページのタイトルも辞書が決める。
 export function applyTranslations(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.textContent = t(el.getAttribute("data-i18n"));
+    el.textContent = t(el.getAttribute("data-i18n"), { ...el.dataset });
   });
   root.querySelectorAll("[data-i18n-title]").forEach((el) => {
     el.title = t(el.getAttribute("data-i18n-title"));

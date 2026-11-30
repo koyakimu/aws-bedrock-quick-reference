@@ -7,6 +7,7 @@ import overrides from "../../data/overrides.json";
 import mantle from "../../data/mantle.json";
 import prices from "../../data/prices.json";
 import features from "../../data/features.json";
+import policies from "../../data/model-policies.json";
 
 import { initI18n, setupLangToggle } from "./i18n.js";
 import { initTheme, setupThemeToggle } from "./theme.js";
@@ -18,7 +19,6 @@ import "../styles/header.css";
 import "../styles/table.css";
 import "../styles/filter.css";
 import "../styles/detail.css";
-import "../styles/flow.css";
 import "../styles/regions.css";
 
 function boot() {
@@ -30,7 +30,7 @@ function boot() {
   const host = document.getElementById("main");
   if (!host) return;
 
-  mountApp({ host, models, profiles, fetchLog, regionNotes, overrides, mantle, prices, features });
+  mountApp({ host, models, profiles, fetchLog, regionNotes, overrides, mantle, prices, features, policies });
 }
 
 if (document.readyState === "loading") {

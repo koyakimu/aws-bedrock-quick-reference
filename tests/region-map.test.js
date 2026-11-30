@@ -1,48 +1,103 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { decorateRegionMaps } from '../src/scripts/region-map.js';
+// FLOW-001 v2 の地図の組み立て (region-map.js) を直接呼ぶ検査。拡大縮小・範囲の切り詰め・座標の網羅。
+// 画面一式を通した描画は tests/flow-render.test.js が見る。
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { REGION_COORDINATES, buildRegionMap, fitRegionMaps } from "../src/scripts/region-map.js";
+import { dictionaries, setLang } from "../src/scripts/i18n.js";
+import { TOKYO, regionNotes } from "./fixtures/bedrock-fixture.js";
 
-function mount({model='anthropic.claude-haiku-4-5-20251001-v1:0',lane='geo',off=false}={}) {
-  document.documentElement.lang='ja';
-  document.body.innerHTML=`<select id="source-region"><option value="ap-northeast-1" selected>Tokyo</option></select><table><tbody><tr data-model-id="${model}"><td><div class="lane-panel" data-lane="${lane}"><div class="lane-block" data-profile-id="jp.${model}"><figure class="flow" data-lane="${lane}"><div class="flow-scroll"><svg>${off?'<g class="s-off"></g>':''}</svg></div></figure></div></div></td></tr></tbody></table>`;
-  decorateRegionMaps();
-}
-beforeEach(()=>{
-  // jsdom has no SVG layout; browser checks verify real map bounds and clipping.
-  vi.spyOn(SVGElement.prototype,'getBBox').mockImplementation(()=>({x:200,y:160,width:420,height:220}));
+const ja = dictionaries.ja.flow;
+const build = (lane, ctx = {}) =>
+  buildRegionMap(lane, {
+    region: TOKYO,
+    modelId: "test.model",
+    available: true,
+    destinations: ["ap-northeast-1", "ap-northeast-3", "ap-southeast-2"],
+    prefix: lane === "geo" ? "apac" : null,
+    regionNotes,
+    policies: {},
+    ...ctx,
+  });
+
+// jsdom には SVG のレイアウトが無い。実際の範囲と切り抜きはブラウザで目視確認する。
+const hadBBox = "getBBox" in SVGElement.prototype;
+beforeEach(() => {
+  setLang("ja", { persist: false });
+  document.body.innerHTML = "";
+  if (!hadBBox) SVGElement.prototype.getBBox = () => ({ x: 0, y: 0, width: 0, height: 0 });
 });
-// Define the absent layout API before installing per-test spies.
-SVGElement.prototype.getBBox ??= ()=>({x:0,y:0,width:0,height:0});
+afterEach(() => {
+  vi.restoreAllMocks();
+  if (!hadBBox) delete SVGElement.prototype.getBBox;
+});
 
-describe('production map presentation',()=>{
-  it('shows the origin self-loop alongside other Geo candidates and keeps selection interactive',()=>{
-    mount();
-    expect(document.querySelectorAll('.map-local-route')).toHaveLength(1);
-    expect(document.querySelectorAll('.map-routes .map-route')).toHaveLength(1);
-    document.querySelector('[data-region="ap-northeast-1"]').click();
-    expect(document.querySelector('.map-local-route').classList.contains('is-selected')).toBe(true);
-    expect(document.querySelector('.flow-scroll')).toBeNull();
-    expect(document.querySelector('.map-retention-exception')).toBeNull();
-    decorateRegionMaps();
-    expect(document.querySelectorAll('.region-map')).toHaveLength(1);
+describe("拡大縮小 (AC-NFR-001)", () => {
+  it("拡大で viewBox が狭まり、「全体」で元に戻る。1 倍では縮小のボタンが押せない", () => {
+    const figure = build("geo");
+    const svg = figure.querySelector("svg.inference-map");
+    const [zoomOut, fit, zoomIn] = figure.querySelectorAll(".map-zoom button");
+    expect(zoomIn.getAttribute("aria-label")).toBe(ja.zoomInLabel);
+    expect(fit.textContent).toBe(ja.zoomFit);
+    const before = svg.getAttribute("viewBox");
+    expect(zoomOut.disabled).toBe(true);
+    zoomIn.click();
+    const zoomed = svg.getAttribute("viewBox").split(" ").map(Number);
+    expect(zoomed[2]).toBeLessThan(Number(before.split(" ")[2]));
+    expect(zoomOut.disabled).toBe(false);
+    fit.click();
+    expect(svg.getAttribute("viewBox")).toBe(before);
   });
-  it('does not draw a map for unavailable inference',()=>{
-    mount({off:true});
-    expect(document.querySelector('.map-unavailable')).not.toBeNull();
-    expect(document.querySelector('figure svg')).toBeNull();
+});
+
+describe("範囲の切り詰め", () => {
+  it("DOM に入れた後の fitRegionMaps で、線と地点の外接矩形に合わせて高さを詰める", () => {
+    const figure = build("geo");
+    const svg = figure.querySelector("svg.inference-map");
+    // DOM に入る前は測れないので、全体の高さ (520) のまま。
+    expect(svg.getAttribute("viewBox").split(" ").map(Number)[3]).toBe(520);
+    document.body.append(figure);
+    vi.spyOn(SVGElement.prototype, "getBBox").mockImplementation(() => ({ x: 200, y: 160, width: 420, height: 120 }));
+    fitRegionMaps(document);
+    const height = svg.getAttribute("viewBox").split(" ").map(Number)[3];
+    expect(height).toBeLessThan(520);
+    expect(height).toBeGreaterThanOrEqual(330);
   });
-  it('shows sourced retention only for a matching model',()=>{
-    mount({model:'anthropic.claude-fable-5',lane:'global'});
-    expect(document.querySelector('.map-retention-exception').textContent).toContain('最大30日間');
-    expect(document.querySelectorAll('.map-global-route')).toHaveLength(11);
-    expect(document.querySelector('.map-local-route')).toBeNull();
+
+  it("DOM に無い図は切り詰めない", () => {
+    const figure = build("geo");
+    const spy = vi.spyOn(SVGElement.prototype, "getBBox");
+    const wrapper = document.createElement("div");
+    wrapper.append(figure);
+    fitRegionMaps(wrapper);
+    expect(spy).not.toHaveBeenCalled();
   });
-  it('keeps origin-centered zoom reversible',()=>{
-    mount();
-    const svg=document.querySelector('.inference-map');
-    const before=svg.getAttribute('viewBox');
-    document.querySelector('[aria-label="地図を拡大"]').click();
-    expect(svg.getAttribute('viewBox')).not.toBe(before);
-    document.querySelector('[aria-label="推論先全体を表示"]').click();
-    expect(svg.getAttribute('viewBox')).toBe(before);
+});
+
+describe("座標", () => {
+  it("region-notes.json の全リージョンが代表点の座標を持つ (どの起点でも地図を描ける)", () => {
+    const codes = Object.keys(regionNotes).filter((code) => code !== "_source");
+    expect(codes.length).toBeGreaterThan(0);
+    expect(codes.filter((code) => !REGION_COORDINATES[code])).toEqual([]);
+  });
+
+  it("座標を持たない起点でも例外にならず、地図を省いてキャプションと出典は残す", () => {
+    const notes = { ...regionNotes, "xx-test-1": { ja: "テスト", en: "Test", country: "JP" } };
+    const figure = build("inRegion", { region: "xx-test-1", regionNotes: notes });
+    expect(figure.querySelector("svg")).toBeNull();
+    expect(figure.querySelector("figcaption .flow-sources")).not.toBeNull();
+  });
+});
+
+describe("使えないレーン (AC-003)", () => {
+  it("Geo / Global の「提供なし」は他の推論方式を確認できる旨を出し、キャプションは辞書の文", () => {
+    for (const lane of ["geo", "global"]) {
+      const figure = build(lane, { available: false });
+      expect(figure.querySelector(".map-unavailable span").textContent, lane).toBe(ja.unavailableBody);
+      expect(figure.querySelector(".map-unavailable").getAttribute("aria-label"), lane).toBe(
+        ja.ariaUnavailable.replaceAll("{place}", regionNotes[TOKYO].ja),
+      );
+      expect(figure.querySelector(".flow-caption").textContent, lane).toBe(
+        ja.captionUnavailable.replaceAll("{place}", regionNotes[TOKYO].ja),
+      );
+    }
   });
 });

@@ -7,7 +7,6 @@ export const decorateOverview = (() => {
   return () => {
     const en=document.documentElement.lang==='en';
     const t=(ja,english)=>en?english:ja;
-    document.title='AWS Bedrock Reference';
     if(!context){
       context=document.createElement('section');context.className='region-overview';
       const origin=document.createElement('div');origin.className='origin-context';

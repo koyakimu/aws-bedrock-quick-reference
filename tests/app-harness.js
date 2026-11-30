@@ -51,6 +51,8 @@ export function mountFixtureApp({
   fetchLog,
   // FEATURE-001 の機能表。省くと {} (機能列なし) で組み立てる。
   features,
+  // FLOW-001 AC-006 のモデル別の保存。省くと {} (注記なし) で組み立てる。
+  policies,
 } = {}) {
   Object.defineProperty(navigator, "language", { value: lang, configurable: true });
   document.body.innerHTML = '<main id="main"></main>';
@@ -75,6 +77,7 @@ export function mountFixtureApp({
     mantle,
     prices: prices ?? buildPrices(),
     features: features ?? {},
+    policies: policies ?? {},
     location: loc,
     history: hist,
     getView,

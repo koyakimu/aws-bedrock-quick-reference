@@ -166,39 +166,28 @@ describe("AC-016 使えない Geo / Global のレーン", () => {
     // 「国内 0」も出さない。
     expect(lane.textContent).not.toContain("国内 0");
     // 「範囲: 世界の対応リージョン（AWSが自動選択）」の行を出さない。
-    // 図の見出し（「世界の対応リージョン」）は AC-016 の指示どおり残す。
     expect(lane.querySelector(".detail-dest").textContent).not.toContain("全商用リージョン");
   });
 
-  it("使えない Geo / Global の図は内側が淡色で、推論先のチップを描かない", () => {
+  it("使えない Geo / Global の図は「提供なし」の状態で、地図も推論先のチップも描かない", () => {
     for (const [modelId, lane] of [
       [NO_GEO, "geo"],
       [NOVA, "global"],
     ]) {
-      const svg = laneOf(open(modelId), lane).querySelector("svg");
-      const off = svg.querySelector("g.s-off");
-      expect(off, `${modelId}/${lane}`).not.toBeNull();
-      // 起点と記録のノードが淡色の中に入っている (g が空でないことの確認)。
-      expect(off.querySelector('[data-node="origin"]'), `${modelId}/${lane}`).not.toBeNull();
-      expect(off.querySelector('[data-node="record"]'), `${modelId}/${lane}`).not.toBeNull();
-      expect(
-        svg.querySelectorAll("rect.s-chip-warn, rect.s-chip-accent, rect.s-chip-faint"),
-        `${modelId}/${lane}`,
-      ).toHaveLength(0);
+      const figure = laneOf(open(modelId), lane).querySelector("figure.flow");
+      expect(figure.querySelector(".map-unavailable"), `${modelId}/${lane}`).not.toBeNull();
+      expect(figure.querySelector(".region-map, svg, .map-region-chip"), `${modelId}/${lane}`).toBeNull();
     }
   });
 
-  it("使える Geo / Global の図は淡色にしない", () => {
-    // CLAUDE_45 は Geo も Global も可。.s-off は「呼べない」だけを表す。
+  it("使える Geo / Global の図は地図で、「提供なし」の状態にしない", () => {
+    // CLAUDE_45 は Geo も Global も可。
     const panel = open(CLAUDE_45);
     for (const lane of ["geo", "global"]) {
-      const svg = laneOf(panel, lane).querySelector("svg");
-      expect(svg.querySelector("g.s-off"), lane).toBeNull();
+      const figure = laneOf(panel, lane).querySelector("figure.flow");
+      expect(figure.querySelector(".region-map svg.inference-map"), lane).not.toBeNull();
+      expect(figure.querySelector(".map-unavailable"), lane).toBeNull();
     }
-    // Global の起点のチップは常に淡いが、それは .s-faint で .s-off ではない。
-    const globalSvg = laneOf(panel, "global").querySelector("svg");
-    expect(globalSvg.querySelector("g.s-faint")).not.toBeNull();
-    expect(globalSvg.querySelectorAll("rect.s-chip-faint").length).toBeGreaterThan(3);
   });
 });
 

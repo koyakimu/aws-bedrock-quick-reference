@@ -1,6 +1,6 @@
 /* 行の展開と詳細パネル (DETAIL-001 v8)。
    パネルは 共通の見出し行 → レーンのタブ → タブごとの 図 / ID / 推論先 / 価格 の 3 段。
-   図そのものの見た目は flow.css が持つ。 */
+   図 (地図) の見た目は region-map.css が持つ。 */
 .detail-toggle {
   font: inherit;
   line-height: 1;
@@ -295,3 +295,21 @@ tr.expanded > td {
 /* Mantle だけのタブには流れ図が無い。流れ図用のグリッド (reference-layout.css) の固定位置を外し、ID と推論先を並べる */
 .detail-panel .lane-block.lane-block-mantle { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .detail-panel .lane-block.lane-block-mantle > section { grid-row: auto; grid-column: auto; }
+
+/* FLOW-001 AC-NFR-002: reduced motion ではレーンのタブパネルのフェードを走らせない。 */
+.detail-panel [role="tabpanel"] {
+  animation: flow-fade 140ms ease-out;
+}
+@keyframes flow-fade {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-panel [role="tabpanel"] {
+    animation: none;
+  }
+}

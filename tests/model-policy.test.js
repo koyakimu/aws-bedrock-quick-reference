@@ -27,16 +27,15 @@ describe('model-specific abuse retention', () => {
     expect(retentionNotice('global.anthropic.claude-fable-5', policies)).toBeNull();
     expect(retentionNotice('anthropic.claude-fable-5-future', policies)).toBeNull();
   });
-  it('shows all traffic and the customer exemption for Fable', () => {
-    const result = retentionNotice('anthropic.claude-fable-5', policies);
-    expect(result.text).toContain('すべての入力・出力');
-    expect(result.text).toContain('推論先リージョン');
-    expect(result.text).toContain('2026-12-31');
-  });
-  it('distinguishes flagged traffic and regional placement in English', () => {
-    const result = retentionNotice('openai.gpt-5.6-sol', policies, {language:'en', lane:'inRegion'});
-    expect(result.text).toContain('classifier-flagged');
-    expect(result.text).toContain('the source Region');
-    expect(result.text).toContain('request full ZDR');
+  it('returns the structured policy so the map can word it from the dictionary (FLOW-001 AC-006 / AC-009)', () => {
+    const [id, entry] = Object.entries(policies.models).find(([, value]) => value.abuseDetectionRetention);
+    const policy = entry.abuseDetectionRetention;
+    expect(retentionNotice(id, policies)).toEqual({
+      traffic: policy.traffic,
+      maxDays: policy.maxDays,
+      exception: policy.exception,
+      sourceUrl: policy.sourceUrl,
+      verifiedAt: policy.verifiedAt,
+    });
   });
 });
