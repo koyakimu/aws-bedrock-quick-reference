@@ -1,10 +1,7 @@
 // 推論先を起点の国の内 / 外に切り分ける純関数 (FLOW-001 AC-004 / DETAIL-001 AC-014・AC-019)。
 // DOM も i18n も知らない。表示名は region-notes.json から引く。
 
-function placeName(regionNotes, code, lang) {
-  const name = regionNotes?.[code]?.[lang];
-  return typeof name === "string" && name.length > 0 ? name : code;
-}
+import { regionDisplayName } from "./bedrock-view-model.mjs";
 
 /**
  * 推論先を起点の国の内 / 外に切り分ける (AC-004)。
@@ -17,7 +14,7 @@ export function splitDestinations(destinations, { origin, regionNotes, lang = "j
   const places = [...new Set(destinations ?? [])]
     .map((code) => ({
       code,
-      name: placeName(regionNotes, code, lang),
+      name: regionDisplayName(regionNotes, code, lang),
       country: regionNotes?.[code]?.country ?? null,
       isOrigin: code === origin,
     }))
