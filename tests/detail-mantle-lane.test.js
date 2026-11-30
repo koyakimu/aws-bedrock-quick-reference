@@ -18,13 +18,15 @@ const mantleIn = (modelId, lanes) => ({ byModel: { [modelId]: { card: "x.html", 
 beforeEach(() => setLang("ja"));
 
 describe("例 1: Runtime の Geo / Global は使え、In-Region は Mantle だけ", () => {
-  it("In-Region のタブは淡色にせず「Mantle のみ」と出し、既定で選ばれる", () => {
+  it("In-Region のタブは淡色にせず「Mantle のみ」と出し、既定で選ばれる。Runtime だけの Geo / Global には「Runtime のみ」", () => {
     mountFixtureApp({ features: mantleIn(CLAUDE_45, { inRegion: [TOKYO] }) });
     const panel = open(CLAUDE_45);
     const tab = tabFor(panel, "inRegion");
     expect(tab.classList.contains("is-dim")).toBe(false);
     expect(tab.querySelector(".lane-sum").textContent).toBe("Mantle のみ ・ 国内に留まる");
     expect(tab.getAttribute("aria-selected")).toBe("true");
+    expect(tabFor(panel, "geo").querySelector(".lane-sum").textContent).toContain("Runtime のみ");
+    expect(tabFor(panel, "global").querySelector(".lane-sum").textContent).toContain("Runtime のみ");
   });
 
   it("In-Region のパネルは Mantle の注記・呼び出し ID・推論先を出し、Runtime の「提供なし」を出さない", () => {
@@ -37,19 +39,7 @@ describe("例 1: Runtime の Geo / Global は使え、In-Region は Mantle だ�
     expect(lane.querySelector("figure.flow")).toBeNull();
   });
 
-  it("Runtime だけで使える Geo / Global のタブには「Runtime のみ」を添える", () => {
-    mountFixtureApp({ features: mantleIn(CLAUDE_45, { inRegion: [TOKYO] }) });
-    const panel = open(CLAUDE_45);
-    expect(tabFor(panel, "geo").querySelector(".lane-sum").textContent).toContain("Runtime のみ");
-    expect(tabFor(panel, "global").querySelector(".lane-sum").textContent).toContain("Runtime のみ");
-  });
-
-  it("Mantle が記載なしなら今までどおり (「提供なし」の淡色タブ、添え書きなし)", () => {
-    mountFixtureApp();
-    const panel = open(CLAUDE_45);
-    expect(tabFor(panel, "inRegion").classList.contains("is-dim")).toBe(true);
-    expect(tabFor(panel, "geo").querySelector(".lane-sum").textContent).not.toContain("Runtime のみ");
-  });
+  // Mantle が記載なしのとき「Runtime のみ」を添えないことは、tests/endpoint-availability.test.js の laneVerdict が見る。
 });
 
 describe("例 2: Runtime ではどの区分も使えず、Mantle の In-Region だけで使える", () => {
@@ -62,10 +52,8 @@ describe("例 2: Runtime ではどの区分も使えず、Mantle の In-Region �
     expect(tabFor(panel, "global").classList.contains("is-dim")).toBe(true);
   });
 
-  it("Mantle でも使えなければ今までどおり「提供状況を確認してください」", () => {
-    mountFixtureApp({ features: mantleIn(NO_LANE_MODEL, { inRegion: ["us-east-1"] }) });
-    expect(open(NO_LANE_MODEL).querySelector(".detail-no-lane")).toBeTruthy();
-  });
+  // Mantle でも使えなければ「提供状況を確認してください」のままになることは、laneVerdict と
+  // detail-model.test.js の anyLane が見る (説明文の描画は detail-render.test.js の AC-021)。
 });
 
 // 見出し行の項目 3 (MANTLE-001 v3 AC-005) は、タブと同じ判定・同じ ID を出す。
