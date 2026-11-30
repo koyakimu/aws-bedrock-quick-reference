@@ -47,16 +47,10 @@ const columnTexts = (index) =>
   [...document.querySelectorAll("tbody tr")].map((tr) => tr.querySelectorAll("td")[index].textContent);
 
 describe("compareValues", () => {
-  it("数値は数として比べる", () => {
+  it("数値は数として、文字列は localeCompare で、flag は false < true で比べる", () => {
     expect(compareValues("number", 1, 8)).toBeLessThan(0);
     expect(compareValues("number", 4, 4)).toBe(0);
-  });
-
-  it("文字列は localeCompare", () => {
     expect(compareValues("text", "alpha", "beta")).toBeLessThan(0);
-  });
-
-  it("flag は false < true", () => {
     expect(compareValues("flag", true, false)).toBeGreaterThan(0);
   });
 });
@@ -116,13 +110,9 @@ describe("visibleColumns", () => {
 });
 
 describe("createTable", () => {
-  it("列ごとにヘッダを描き、ラベルは i18n を通す", () => {
+  it("列ごとにヘッダを描き (ラベルは i18n を通す)、行を渡された順に描く", () => {
     mount();
     expect(headerTexts()).toEqual(["col.name", "col.count", "col.flagged", "col.misc"]);
-  });
-
-  it("行を渡された順に描く", () => {
-    mount();
     expect(columnTexts(0)).toEqual(["beta", "alpha", "gamma"]);
   });
 
@@ -133,14 +123,10 @@ describe("createTable", () => {
     expect(th.classList.contains("sticky-name")).toBe(true);
   });
 
-  it("flag と空値の既定表示", () => {
+  it("flag と空値の既定表示で、EMPTY を描いたセルは dim", () => {
     mount();
     expect(columnTexts(2)).toEqual([EMPTY, "✓", "✓"]);
     expect(columnTexts(1)).toEqual(["8", EMPTY, "4"]);
-  });
-
-  it("EMPTY を描いたセルは dim", () => {
-    mount();
     const cells = [...document.querySelectorAll("tbody tr")].map((tr) => tr.children[2]);
     expect(cells.map((td) => td.classList.contains("dim"))).toEqual([true, false, false]);
   });
@@ -291,7 +277,7 @@ describe("createTable の 2 段ヘッダと列グループ", () => {
     return table;
   }
 
-  it("ヘッダが 2 行になり、覆われない列は rowspan=2 になる", () => {
+  it("ヘッダが 2 行になり、覆われない列は rowspan=2、colspan の合計が 2 行目の列数に一致する", () => {
     mountMatrix();
     const rows = document.querySelectorAll("thead tr");
     expect(rows).toHaveLength(2);
@@ -303,10 +289,7 @@ describe("createTable の 2 段ヘッダと列グループ", () => {
     ]);
     expect([...rows[0].children].slice(0, 2).every((th) => th.rowSpan === 2)).toBe(true);
     expect(rows[1].children).toHaveLength(3);
-  });
-
-  it("colspan の合計が 2 行目の列数に一致する", () => {
-    mountMatrix();
+    // colspan の合計が 2 行目の列数に一致する
     const groups = [...document.querySelectorAll('thead th[scope="colgroup"]')];
     expect(groups.map((th) => th.colSpan)).toEqual([2, 1]);
     expect(groups.reduce((sum, th) => sum + th.colSpan, 0)).toBe(
@@ -322,22 +305,18 @@ describe("createTable の 2 段ヘッダと列グループ", () => {
     ).toEqual([2]);
   });
 
-  it("stickyName で固定列の class を位置で名乗らせられる", () => {
-    mountMatrix();
+  it("stickyName で固定列の class を位置で名乗らせ、セルごとの class と title を列が決め、枠と table に class を足せる", () => {
+    const table = mountMatrix();
     expect(document.querySelectorAll("thead th")[0].classList.contains("sticky-1")).toBe(true);
     expect(document.querySelectorAll("tbody td")[0].classList.contains("sticky-1")).toBe(true);
-  });
 
-  it("セルごとの class と title を列が決められる", () => {
-    mountMatrix();
+    // セルごとの class と title
     const td = document.querySelectorAll("tbody td")[2];
     expect(td.classList.contains("cell")).toBe(true);
     expect(td.classList.contains("on")).toBe(true);
     expect(td.title).toBe("有");
-  });
 
-  it("枠と table に class を足せる", () => {
-    const table = mountMatrix();
+    // 枠と table の class
     expect(table.el.classList.contains("table-frame")).toBe(true);
     expect(table.el.classList.contains("matrix-scroll")).toBe(true);
     expect(document.querySelector("table").className).toBe("grid matrix");

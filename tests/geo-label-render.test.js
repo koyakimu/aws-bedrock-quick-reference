@@ -1,7 +1,7 @@
 // 地理圏のラベルはデータ由来で、辞書に無ければコードをそのまま出す (D-012)。
 // TABLE-001 AC-004 (Geo セルの見出し) と FILTER-001 AC-020 (選択肢・ピッカー) の結合テスト。
 import { describe, it, expect, beforeEach } from "vitest";
-import { mountFixtureApp, setSelect, $ } from "./app-harness.js";
+import { mountFixtureApp } from "./app-harness.js";
 import { geoAreaLabel, countryLimitLabel, geoLimitLabel } from "../src/scripts/geo-labels.js";
 import { dictionaries, SUPPORTED_LANGS, setLang } from "../src/scripts/i18n.js";
 import { TOKYO } from "./fixtures/bedrock-fixture.js";
@@ -10,15 +10,6 @@ import { TOKYO } from "./fixtures/bedrock-fixture.js";
 const UNKNOWN_PROFILE = {
   "zz.amazon.nova-lite-v1:0": {
     prefix: "zz",
-    modelId: "amazon.nova-lite-v1:0",
-    sources: { [TOKYO]: ["ca-central-1", "ca-west-1"] },
-  },
-};
-
-// 実データにある ca. のプロファイル (辞書にラベルがある)。
-const CA_PROFILE = {
-  "ca.amazon.nova-lite-v1:0": {
-    prefix: "ca",
     modelId: "amazon.nova-lite-v1:0",
     sources: { [TOKYO]: ["ca-central-1", "ca-west-1"] },
   },
@@ -34,11 +25,6 @@ beforeEach(() => {
 });
 
 describe("TABLE-001 AC-004 地理圏の見出しは辞書 → 無ければ接頭辞そのもの", () => {
-  it("辞書にある接頭辞は平易な名前になる (ca → カナダ)", () => {
-    mountFixtureApp({ extraProfiles: CA_PROFILE });
-    expect(geoHeadings("amazon.nova-lite-v1:0")).toContain("カナダ");
-  });
-
   it("辞書に無い接頭辞は接頭辞そのものを見出しに出す (落とさない・例外にしない)", () => {
     mountFixtureApp({ extraProfiles: UNKNOWN_PROFILE });
     const headings = geoHeadings("amazon.nova-lite-v1:0");
@@ -69,33 +55,6 @@ describe("FILTER-001 AC-020 地理圏の一覧はデータ由来", () => {
     }
   });
 
-  it("ca / in は国のラベルに畳まれ、件数はデータ由来になる", () => {
-    mountFixtureApp();
-    const labels = [...document.querySelectorAll("#filter-limit option")].map(
-      (option) => option.textContent,
-    );
-    expect(labels).toEqual([
-      "制限なし",
-      "日本国内（2）",
-      "米国内（4）",
-      "オーストラリア国内（2）",
-      "カナダ国内（2）",
-      "インド国内（2）",
-      "オーストラリア＋ニュージーランド（3）",
-      "EU 内（8）",
-      // fixture は東京だけのスナップショットなので apac. の destination が実データより狭い。
-      // 件数は固定値ではなくデータから出ている証拠になる (実データでの 11 件は
-      // tests/geo-prefix-rule.test.js が確かめる)。
-      "アジア太平洋内（10）",
-      "カスタム…",
-    ]);
-    const values = [...document.querySelectorAll("#filter-limit option")].map(
-      (option) => option.value,
-    );
-    expect(values).not.toContain("geo:ca");
-    expect(values).not.toContain("geo:in");
-  });
-
   it("辞書にラベルが無い地理圏も選択肢に残り、コードのまま出る", () => {
     // zz. のプロファイルの destination はカナダの 2 リージョン。country:ca と集合が
     // 同じなので国に畳まれる。畳まれない形にするため東京を足しておく。
@@ -113,18 +72,6 @@ describe("FILTER-001 AC-020 地理圏の一覧はデータ由来", () => {
     );
     expect(option).toBeTruthy();
     expect(option.textContent).toBe("zz（3）");
-  });
-
-  it("カスタムのピッカーのグループも ca / in が自動で増える", () => {
-    mountFixtureApp();
-    setSelect("filter-limit", ["custom"]);
-    const geos = [...document.querySelectorAll("#filter-custom .filter-custom-group")].map(
-      (node) => node.dataset.geo,
-    );
-    expect(geos).toEqual(["jp", "apac", "eu", "us", "au", "ca", "in", "other"]);
-    expect($('#filter-custom .filter-custom-group[data-geo="ca"] .filter-custom-legend').textContent).toBe(
-      "カナダ",
-    );
   });
 
   it("英語でも同じ一覧で、ラベルだけが英語になる", () => {

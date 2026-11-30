@@ -6,7 +6,7 @@ import {
   DEFAULT_SORT,
   SORT_VALUES,
 } from "../src/scripts/bedrock-view-model.mjs";
-import { mountFixtureApp, bodyRows, modelIds, $ } from "./app-harness.js";
+import { mountFixtureApp, bodyRows, modelIds, $, cellOf, columnKeys } from "./app-harness.js";
 import { setLang } from "../src/scripts/i18n.js";
 
 const row = (provider, name, modelId = `${provider}.${name}`) => ({ provider, name, modelId });
@@ -23,7 +23,7 @@ describe("TABLE-001 AC-014 orderRows (単体)", () => {
     row("Anthropic", "Claude Haiku 4.5"),
   ];
 
-  it("既定は pinned で、Anthropic → OpenAI → 残りを昇順", () => {
+  it("既定は pinned で、Anthropic → OpenAI → 残りを昇順 (引数を省いたときも)", () => {
     expect(DEFAULT_SORT).toBe("pinned");
     expect([...SORT_VALUES]).toEqual(["pinned", "alpha", "newest"]);
     expect(providers(orderRows(rows, { sort: "pinned" }))).toEqual([
@@ -34,6 +34,9 @@ describe("TABLE-001 AC-014 orderRows (単体)", () => {
       "Amazon",
       "Cohere",
     ]);
+    // 引数を省くと pinned で ja の照合順
+    expect(providers(orderRows(rows))).toEqual(providers(orderRows(rows, { sort: "pinned" })));
+    expect(orderRows(undefined)).toEqual([]);
   });
 
   it("alpha は全プロバイダを昇順にし、固定しない", () => {
@@ -95,15 +98,10 @@ describe("TABLE-001 AC-014 orderRows (単体)", () => {
     const sameProvider = [row("A", "あい"), row("A", "アア"), row("A", "b")];
     expect(names(orderRows(sameProvider, { sort: "alpha", lang: "ja" }))[0]).toBe("b");
   });
-
-  it("引数を省くと pinned で ja の照合順", () => {
-    expect(providers(orderRows(rows))).toEqual(providers(orderRows(rows, { sort: "pinned" })));
-    expect(orderRows(undefined)).toEqual([]);
-  });
 });
 
 // --- 画面 (jsdom) ---
-const providerColumn = () => bodyRows().map((tr) => tr.children[0].textContent);
+const providerColumn = () => bodyRows().map((tr) => cellOf(tr, "provider").textContent);
 const providerHeader = () => document.querySelector('thead th[data-key="provider"]');
 
 beforeEach(() => {
@@ -111,15 +109,12 @@ beforeEach(() => {
 });
 
 describe("TABLE-001 AC-014 画面の並べ替え", () => {
-  it("既定は pinned で Anthropic が先頭、aria-sort が pinned を示す", () => {
+  it("既定は pinned で Anthropic が先頭、プロバイダ列のヘッダのクリックで pinned ⇄ alpha が切り替わり aria-sort も変わる", () => {
     const app = mountFixtureApp();
     expect(app.view.getSort()).toBe("pinned");
     expect(providerColumn()[0]).toBe("Anthropic");
     expect(providerHeader().getAttribute("aria-sort")).toBe("other");
-  });
 
-  it("プロバイダ列のヘッダのクリックで pinned ⇄ alpha が切り替わり aria-sort も変わる", () => {
-    const app = mountFixtureApp();
     providerHeader().click();
     expect(app.view.getSort()).toBe("alpha");
     expect(providerColumn()[0]).toBe("Amazon");
@@ -168,41 +163,39 @@ describe("TABLE-001 AC-014 画面の並べ替え", () => {
 });
 
 describe("TABLE-001 AC-015 固定したプロバイダを脚注で明かす", () => {
-  it("pinned のとき 2 社の名前を含む 1 文が出る", () => {
-    mountFixtureApp();
+  it("pinned のとき 2 社の名前を含む 1 文が出て (英語でも)、alpha では出さない", () => {
+    const app = mountFixtureApp();
     const line = $(".footnote-pinned");
     expect(line).toBeTruthy();
     for (const provider of PINNED_PROVIDERS) expect(line.textContent).toContain(provider);
     expect(line.textContent).toContain("固定");
-  });
 
-  it("alpha では出さない", () => {
-    const app = mountFixtureApp();
+    // alpha では出さない
     app.view.setSort("alpha");
     expect($(".footnote-pinned")).toBeNull();
-  });
 
-  it("英語でも 2 社の名前が出る", () => {
+    // 英語でも 2 社の名前が出る
     mountFixtureApp({ lang: "en-US" });
     setLang("en");
-    const line = $(".footnote-pinned");
-    expect(line.textContent).toContain("Anthropic");
-    expect(line.textContent).toContain("OpenAI");
+    const en = $(".footnote-pinned");
+    expect(en.textContent).toContain("Anthropic");
+    expect(en.textContent).toContain("OpenAI");
+    setLang("ja");
   });
 
   it("並び順を変えても行数・判定・価格・絞り込み結果は変わらない", () => {
     const app = mountFixtureApp();
+    // 判定・価格・機能の列 (プロバイダ / モデル名 / モダリティ以外)。
+    const valueKeys = columnKeys().filter((key) => !["provider", "name", "capability"].includes(key));
+    const valueCells = () =>
+      bodyRows().map((tr) => valueKeys.map((key) => cellOf(tr, key).textContent).join("|"));
     const before = modelIds().slice().sort();
-    const beforeCells = bodyRows().map((tr) =>
-      [...tr.children].slice(3).map((td) => td.textContent).join("|"),
-    );
+    const beforeCells = valueCells();
     const beforeCount = $("#filter-count").textContent;
 
     app.view.setSort("alpha");
     const after = modelIds().slice().sort();
-    const afterCells = bodyRows().map((tr) =>
-      [...tr.children].slice(3).map((td) => td.textContent).join("|"),
-    );
+    const afterCells = valueCells();
 
     expect(after).toEqual(before);
     expect(afterCells.slice().sort()).toEqual(beforeCells.slice().sort());
