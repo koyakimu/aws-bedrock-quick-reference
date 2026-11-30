@@ -1,8 +1,8 @@
 ---
 spec_id: "DATA-001"
 context: "data"
-version: 3
-issue_ref: null
+version: 4
+issue_ref: "#27"
 title: "スナップショット取得スクリプトと正規化"
 decision_refs:
   - D-001
@@ -60,7 +60,7 @@ decision_refs:
 ### AC-008 (生データの保存とフラグ)
 - **Given**: `node scripts/fetch-bedrock-snapshot.mjs --profile <名前> --account-kind sandbox --regions ap-northeast-1,us-east-1` を実行する
 - **When**: 取得が終わる
-- **Then**: 各リージョンの生 JSON と stderr が `data/raw/<実行日 YYYY-MM-DD>/` に書かれ（`.gitignore` 対象）、`data/models.json` / `data/profiles.json` / `data/fetch-log.json` が生成される。`--regions` を省いた場合の対象リージョンは `data/region-notes.json` のキー全件
+- **Then**: 各リージョンの生 JSON と stderr が `data/raw/<実行日 YYYY-MM-DD>/` に書かれ（`.gitignore` 対象）、`data/models.json` / `data/profiles.json` / `data/fetch-log.json` が生成される。`--regions` を省いた場合の対象リージョンは `data/region-notes.json` のキー全件で、生成物は取得結果だけで書き直す。`--regions` を渡した場合は既存の生成物に重ねる（AC-016）。どちらも AC-015 の安全弁を通ったときだけ書く
 
 ### AC-009 (runtime 依存を増やさない)
 - **Given**: スクリプトを実行する
@@ -80,7 +80,7 @@ decision_refs:
 ### AC-012 (生データからの再正規化)
 - **Given**: `data/raw/<日付>/` に前回の取得結果が残っている
 - **When**: `node scripts/fetch-bedrock-snapshot.mjs --from-raw <日付> --account-kind <種別>` を実行する
-- **Then**: `aws` を一度も起動せずに生データだけを読み直し、`models.json` / `profiles.json` / `fetch-log.json` を書き直す。既存の `fetch-log.json` があれば `generatedAt` を引き継ぐ（取得し直していないため）。`--profile` は不要、`--account-kind` は必須
+- **Then**: `aws` を一度も起動せずに生データだけを読み直し、`models.json` / `profiles.json` / `fetch-log.json` を書き直す。既存の `fetch-log.json` があれば `generatedAt` を引き継ぐ（取得し直していないため）。`--profile` は不要、`--account-kind` は必須。`--from-raw` と `--profile` / `--regions` / `--date` を同時に渡すと、黙って無視せずに引数エラーにする（日付は `--from-raw` の値が決める）
 
 ### AC-013 (地理圏は `global` 以外の全接頭辞)
 - **Given**: `ListInferenceProfiles` の応答に `ca.amazon.nova-lite-v1:0` や `in.openai.gpt-5.6-luna` のような、`us` / `eu` / `apac` / `au` / `jp` 以外の接頭辞のプロファイルが含まれる
@@ -93,6 +93,23 @@ decision_refs:
 - **When**: 手書きの `data/region-notes.json` を直す
 - **Then**: `ca-central-1` / `ca-west-1` の `geo` が `"ca"` に、`ap-south-1` / `ap-south-2` の `geo` が `"in"` になる。`geo` の値はプロファイルの接頭辞の地理圏に合わせる規則（CLAUDE.md / D-004）のままで、どの接頭辞にも属さないリージョンだけが `"other"` に残る
 - **And**: この変更で REGIONS-001 の列グループ、FILTER-001 のカスタムのピッカーのグループと推論先の限定の選択肢、FLOW-001 の Geo の国の環がそろって追随する。**どれも固定リストを持たないので、コードの変更は要らない**
+
+### AC-015 (Error Case: 全滅・激減したら書かない)
+- **Given**: SSO のトークン切れで全リージョンの `aws` が `Token has expired and refresh failed` で失敗する、または取得の不具合でモデル数が前回の `models.json` の半分未満になる
+- **When**: `fetch-bedrock-snapshot.mjs` を実行する（全件・`--regions`・`--from-raw`・`--dry-run` のどれでも）
+- **Then**: この回に取得したリージョンに `status: "ok"` が 1 件も無いか、これから書く `models.json` のモデル数が前回の半分未満なら、`data/*.json` を一切書かず（既存のファイルは 1 バイトも変わらない）、理由を stderr に出して終了コード 1 で終わる。`partial` と `denied` だけの回も止める。前回の `models.json` が無い初回はモデル数を比べない
+- **And**: 判定は `normalize.mjs` の純関数 `checkSnapshotGuard`、書き出しの可否は `snapshot.mjs` が持つ（PRICE-001 の `checkPriceGuard` と同じ形）。理由の文字列に API のエラー原文は入れない（D-008）。生データ `data/raw/<日付>/` は安全弁が働いても保存する
+
+### AC-016 (`--regions` の部分取得は既存の生成物に重ねる)
+- **Given**: 既存の `data/*.json` に 33 リージョン分の結果（denied の行を含む）があり、`--regions ap-northeast-1` で東京だけを取り直す
+- **When**: 取得が終わる
+- **Then**: 取得したリージョンの分だけを差し替え、それ以外は残す
+  - `fetch-log.json`: 取得したリージョンの行を差し替え、他のリージョンの行（`denied` を含む）はそのまま残す（D-003）
+  - `models.json` / `profiles.json`: 取得したリージョンの `availability[R]` / `sources[R]` をいったん外してこの回の結果を入れる。取り直したリージョンから消えたモデル・プロファイルはそのリージョンだけを失い、どのリージョンにも残らなければ行ごと消える。取り直したリージョンが `denied` になったら、そのリージョンのキーは `models.json` / `profiles.json` から消える（AC-010 と同じ）
+  - モデル・プロファイルの属性（`name` など）は、この回に現れたものは新しい値、現れなかったものは前回の値。`releasedAt` は前回の値とこの回の値の早い方（`model-policies.json` の `release` があればその日付）
+  - `generatedAt` は「生成物に含まれるリージョンのうち最も古い取得の時刻」。取得していないリージョンが 1 つでも残れば前回の値を引き継ぎ、生成物にある全リージョンを取り直したときだけこの回の時刻にする。画面は `generatedAt` を「データ取得日時」として出すので、部分取得で新しい時刻を出すと取り直していないリージョンまで新しく見えてしまうため
+- **And**: AC-015 のモデル数は、前回の `models.json` 全体とマージ後の `models.json` 全体を比べる（取得したリージョンの件数と全体の件数を比べない）。「ok が 1 件も無い」はこの回に取得したリージョンだけで判定する
+- **And**: 既存の `models.json` が無ければ重ねる相手が無いので、取得した分だけを書く。`--regions` を省いた全件取得と `--from-raw` は従来どおり取得結果だけで書き直す。終了時の要約はこの回に取得したリージョンだけを数える
 
 ### AC-NFR-001 (正規化の純粋性)
 - **Given**: 同じ生 JSON を入力する
@@ -135,9 +152,11 @@ decision_refs:
 | AC-009 | unit (vitest) | `package.json` の `dependencies` が空であること、`scripts/` 配下に `@aws-sdk` の import が無いことを検証 |
 | AC-010 | integration (vitest, `aws` をスタブ) | 1 リージョンだけ非ゼロ終了＋`AccessDeniedException` 文字列を返すスタブで、`fetch-log.json` に `cause` だけが残ること・生成物から除外されることを検証。分類関数 `classifyFetchError` は `.err` fixture（SCP 拒否 / opt-in 未有効化 / timeout）で単体検証 |
 | AC-011 | unit (vitest) | 生成した JSON 全体を文字列化し、12 桁の数字列・`arn:`・`AccessDenied`・`Exception`・組織 ID・ポリシー ID・`AWSReservedSSO` のいずれにも一致しないことを検証。リージョンコード（`ap-northeast-1` の `p-northeast` など）は誤検出しないことも検証 |
-| AC-012 | integration (vitest) | 偽 runner で取得した生データを `--from-raw` 経路で読み直し、同じ生成物になること・`aws` 相当の runner が呼ばれないこと・`generatedAt` を引き継ぐことを検証 |
+| AC-012 | integration (vitest) | 偽 runner で取得した生データを `--from-raw` 経路で読み直し、同じ生成物になること・`aws` 相当の runner が呼ばれないこと・`generatedAt` を引き継ぐことを検証。`parseArgs` が `--from-raw` と `--date` / `--profile` の同時指定を弾くことを検証 |
 | AC-013 | unit (vitest) | `ca.` / `in.` を含む fixture で `prefix` がそのまま入り、`global` 以外が Geo として扱われることを検証。接頭辞の固定リストが `scripts/lib/` にも `src/scripts/` にも無いことを検証 |
 | AC-014 | unit (vitest, node 環境) | `region-notes.json` を読み、`ca-central-1` / `ca-west-1` の `geo` が `ca`、`ap-south-1` / `ap-south-2` の `geo` が `in` であること、`profiles.json` に現れる `global` 以外の全接頭辞が `geo` の値としても存在することを検証 |
+| AC-015 | unit + integration (vitest, `aws` をスタブ) | `checkSnapshotGuard` を ok 0 件（denied のみ / partial のみ / 空）・半分未満・半分ちょうど・前回なしで単体検証。偽 runner が全呼び出しを status 255 `Token has expired and refresh failed` で返すと、既存の 3 ファイルがバイト単位で変わらず `guard` に理由が返ること、初回でも書かないこと、半分未満で止まり半分ちょうどで書くこと、`--from-raw` と `--dry-run` でも判定することを一時ディレクトリで検証 |
+| AC-016 | unit + integration (vitest, `aws` をスタブ) | `mergeSnapshot` の差し替え・属性の更新・`releasedAt`・入力を書き換えないことを単体検証。全件取得の後に `merge: true` で 1 リージョンを取り直し、他リージョンの denied の行・モデル・プロファイルが残ること、消えたモデル・プロファイルがそのリージョンだけを失い全リージョンから消えれば行ごと消えること、denied になったリージョンが外れること、`generatedAt` の引き継ぎと全リージョン取り直し時の更新、安全弁がマージ後の全体で比べること、部分取得の全滅で既存ファイルが変わらないことを一時ディレクトリで検証 |
 | AC-NFR-001 | unit (vitest) | 同一入力で 2 回呼び、`generatedAt` を除いて `toEqual` かつ `JSON.stringify` が一致することを検証 |
 
 ## Deliverable Previews
@@ -159,6 +178,7 @@ decision_refs:
 
 ## 変更履歴
 
+- **version 4** (2026-11-30): 取得が全滅・激減したら生成物を書かずに終了コード 1 で終える安全弁（AC-015）と、`--regions` の部分取得を既存の生成物に重ねる規則（AC-016）を追加。部分取得の後の `generatedAt` は「最も古い取得の時刻」とした。`--from-raw` と `--date` / `--profile` の同時指定を引数エラーにした（AC-012）。理由: SSO のトークン切れで全リージョンが失敗しても `models.json` を `{}` で上書きし、`--regions` で絞ると `fetch-log.json` が取得したリージョンだけになって他の denied の行が消えた（D-003 に反する。#27）。また `--from-raw` と一緒に渡した `--date` / `--profile` を黙って無視していた（#29）
 - **version 3** (2026-09-15): 地理圏の定義を接頭辞 5 種の固定リストから「`global` 以外の全接頭辞」に改め（AC-013 を追加）、`region-notes.json` の `geo` に `ca`（ca-central-1 / ca-west-1）と `in`（ap-south-1 / ap-south-2）を足すことを AC-014 として定めた。正規化の規則・生成物の形・`cause` の扱いは変更しない。理由: `ca.amazon.nova-lite-v1:0` と `in.openai.gpt-5.6-*` が実データに現れ、5 種の固定リストでは Geo と判定できなかった。AWS docs は地理圏の閉じた一覧を公開しておらず（models-region-compatibility は「US, EU, Japan, or Australia」、geographic-cross-region-inference は「such as US, EU, and APAC」と食い違う）、API のスナップショットを正とする（D-012）
 - **version 2** (2026-09-14): 取得失敗の理由を公開データから外した。AC-010 は `reason`（API のエラー原文）ではなく `cause`（分類）を記録すると改め、AC-011 をアカウント ID だけでなく識別子全般とエラー原文に広げた。取り直さずに正規化だけやり直す `--from-raw` を AC-012 として追加（D-008）
 - **version 1** (2026-09-14): 初版

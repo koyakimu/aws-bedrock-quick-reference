@@ -150,3 +150,26 @@ export function normalizeMarketplaceOffers(rawByModel, models) {
   }
   return { byModel, unmatchedImages: [...unmatchedImages].sort() };
 }
+
+/**
+ * 安全弁: 書き出してはいけない結果なら理由の文字列を、書いてよければ null を返す (PRICE-001 AC-014)。
+ * prices.json の checkPriceGuard と同じ形。marketplace-prices.json が欠けると、続く prices.json の
+ * 取り込みで Marketplace 由来の単価だけが黙って消え、checkPriceGuard (全体の半分) では止まらないため。
+ *
+ * - failed: 「Agreement not supported for this model」以外で失敗したモデル ID の配列。1 件でもあれば止める
+ *   (認証切れ・権限不足・JSON の破損など。どれも取り直せば直るので、欠けたまま書かない)
+ * - byModel が前回の marketplace-prices.json の半分未満なら止める。前回が無ければ (初回) 比べない
+ *
+ * 戻り値の理由に API のエラー原文は入れない (D-008)。原文は data/raw/<日付>/marketplace/*.err にだけ残る。
+ */
+export function checkMarketplaceGuard({ previous, byModel, failed = [] }) {
+  if (failed.length > 0) {
+    return `想定外の失敗が ${failed.length} 件あります (認証切れなど)。marketplace-prices.json を書きません`;
+  }
+  const before = Object.keys(previous?.byModel ?? {}).length;
+  const after = Object.keys(byModel ?? {}).length;
+  if (before > 0 && after * 2 < before) {
+    return `offer の単価があるモデルが前回の ${before} から ${after} に減りました (半分未満)。marketplace-prices.json を書きません`;
+  }
+  return null;
+}

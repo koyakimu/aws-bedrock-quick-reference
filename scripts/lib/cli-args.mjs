@@ -3,7 +3,9 @@
 
 export const USAGE = `usage: node scripts/fetch-bedrock-snapshot.mjs --profile <名前> --account-kind <種別>
                                          [--regions a,b,...] [--date YYYY-MM-DD] [--dry-run]
-       node scripts/fetch-bedrock-snapshot.mjs --from-raw <YYYY-MM-DD> --account-kind <種別>`;
+       node scripts/fetch-bedrock-snapshot.mjs --from-raw <YYYY-MM-DD> --account-kind <種別> [--dry-run]
+  --regions を渡すと、取得したリージョンの分だけを既存の data/*.json に重ねる
+  --from-raw は --profile / --regions / --date と同時に指定できない`;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -51,10 +53,15 @@ export function parseArgs(argv, { defaultRegions = [], today = null } = {}) {
   if (options.fromRaw && !DATE_PATTERN.test(options.fromRaw))
     throw new Error("--from-raw は YYYY-MM-DD で指定してください");
   if (options.fromRaw && options.regions) throw new Error("--from-raw と --regions は同時に指定できません");
+  // --from-raw の日付が生データの日付を決めるので、--date は黙って無視せずに弾く。
+  if (options.fromRaw && options.date) throw new Error("--from-raw と --date は同時に指定できません");
+  // --from-raw は aws を呼ばないので、--profile を渡されても使い道が無い。
+  if (options.fromRaw && options.profile) throw new Error("--from-raw と --profile は同時に指定できません");
   if (options.date && !DATE_PATTERN.test(options.date)) throw new Error("--date は YYYY-MM-DD で指定してください");
   if (options.regions && options.regions.length === 0) throw new Error("--regions が空です");
 
   // --regions を省いたら region-notes.json のキー全件が対象 (AC-008)。
+  // --regions を渡したら、取得した分を既存の生成物に重ねる (merge。AC-016)。
   return {
     profile: options.profile,
     accountKind: options.accountKind,
@@ -62,6 +69,7 @@ export function parseArgs(argv, { defaultRegions = [], today = null } = {}) {
     date: options.fromRaw ?? options.date ?? today,
     dryRun: options.dryRun,
     fromRaw: options.fromRaw,
+    merge: options.regions != null,
   };
 }
 
