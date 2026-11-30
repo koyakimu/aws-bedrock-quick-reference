@@ -99,12 +99,21 @@ describe("AC-004 judgeGeo", () => {
     for (const entry of geo) expect(entry.destinations).toEqual(["a-region-1", "z-region-9"]);
   });
 
-  it("同じモデルに複数のプロファイルがあれば全て並べ、profileId の昇順にする", () => {
+  it("同じモデルに複数のプロファイルがあれば全て並べ、推論先が同数なら接頭辞の昇順にする", () => {
     const geo = judgeGeo(profiles, "m.target", R);
     expect(geo.map((entry) => entry.profileId)).toEqual(
       [...geo.map((entry) => entry.profileId)].sort(),
     );
     expect(geo).toHaveLength(OBSERVED_PREFIXES.length);
+  });
+
+  // 詳細パネル (DETAIL-001 AC-018) と同じ狭い順。東京起点の jp. (2 件) と apac. (8 件) なら jp → apac。
+  it("推論先の件数が少ないプロファイルを先に並べる (詳細パネルと同じ狭い順)", () => {
+    const mixed = {
+      "apac.m.target": { prefix: "apac", modelId: "m.target", sources: { [R]: ["a", "b", "c"] } },
+      "jp.m.target": { prefix: "jp", modelId: "m.target", sources: { [R]: ["a", "b"] } },
+    };
+    expect(judgeGeo(mixed, "m.target", R).map((entry) => entry.prefix)).toEqual(["jp", "apac"]);
   });
 
   it("global 接頭辞は Geo に混ぜない", () => {
@@ -321,6 +330,17 @@ describe("formatPrice", () => {
     expect(formatPrice(0)).toBe("0");
     expect(formatPrice(null)).toBeNull();
     expect(formatPrice(undefined)).toBeNull();
+  });
+
+  it("有効数字 3 桁に丸めて $1 に届く値は小数 2 桁にする", () => {
+    expect(formatPrice(0.9995)).toBe("1.00");
+    expect(formatPrice(0.99949)).toBe("0.999");
+  });
+
+  it("小さな値も指数表記にせず小数で書く", () => {
+    expect(formatPrice(1e-7)).toBe("0.0000001");
+    expect(formatPrice(1.234e-9)).toBe("0.00000000123");
+    expect(formatPrice(0.00999999)).toBe("0.01");
   });
 });
 

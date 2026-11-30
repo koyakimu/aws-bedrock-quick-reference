@@ -9,6 +9,8 @@ import {
   TOKYO,
   DENIED_REGION,
   EMPTY_REGION,
+  EXTRA_PROFILES,
+  CLAUDE_45,
   withRegionEntry,
 } from "./fixtures/bedrock-fixture.js";
 import { cellOf, columnKeys, headerOf } from "./app-harness.js";
@@ -195,6 +197,12 @@ describe("AC-006 列構成と 1 行の中身", () => {
     ]);
     expect(jp.querySelectorAll(".geo-place.is-outside")).toHaveLength(0);
     expect(jp.querySelector(".geo-outside-count")).toBeNull();
+  });
+
+  it("Geo のプロファイルが複数あれば、詳細パネルと同じ狭い順 (jp → apac) でブロックが並ぶ (AC-004)", () => {
+    mount({ mountOverrides: { profiles: { ...snapshot.profiles, ...EXTRA_PROFILES } } });
+    const cell = cellOf(rowFor(CLAUDE_45), "geo");
+    expect([...cell.querySelectorAll(".geo-entry")].map((entry) => entry.dataset.prefix)).toEqual(["jp", "apac"]);
   });
 
   it("英語では地名と区切りと件数が英語になる (AC-004)", () => {

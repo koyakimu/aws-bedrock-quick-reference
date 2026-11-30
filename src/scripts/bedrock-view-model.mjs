@@ -34,9 +34,10 @@ function servesRegion(profile, region) {
 
 // Geo: 接頭辞が global 以外のプロファイルのうち modelId が一致し sources[R] を持つ全件 (D-012)。
 // 接頭辞の固定リストを持たないので、新しい地理圏 (ca. / in. など) も自動的に拾う。
-// destination は昇順、プロファイルが複数あれば profileId の昇順で並べる (AC-004)。
+// destination は昇順、プロファイルが複数あれば sortGeoProfiles の狭い順で並べる
+// (AC-004。表と詳細パネルで同じ並びにする。DETAIL-001 AC-018)。
 export function judgeGeo(profiles, modelId, region) {
-  return Object.entries(profiles ?? {})
+  const list = Object.entries(profiles ?? {})
     .filter(
       ([, profile]) =>
         typeof profile?.prefix === "string" &&
@@ -49,8 +50,23 @@ export function judgeGeo(profiles, modelId, region) {
       profileId,
       prefix: profile.prefix,
       destinations: [...profile.sources[region]].sort(),
-    }))
-    .sort((a, b) => a.profileId.localeCompare(b.profileId));
+    }));
+  return sortGeoProfiles(list);
+}
+
+/**
+ * Geo のプロファイルを**狭い順**に並べる (DETAIL-001 AC-018)。
+ * 推論先 (destinations) の件数の昇順、同数なら接頭辞の昇順、それも同じならプロファイル ID の昇順。
+ * 引数は judgeGeo が返す形の配列。元の配列は変えない。
+ */
+export function sortGeoProfiles(profiles) {
+  const count = (entry) => (entry.destinations ?? []).length;
+  return [...(profiles ?? [])].sort(
+    (a, b) =>
+      count(a) - count(b) ||
+      String(a.prefix).localeCompare(String(b.prefix)) ||
+      String(a.profileId).localeCompare(String(b.profileId)),
+  );
 }
 
 // Global: 接頭辞 global のみ。destination は API から取れず sources[R] は ["*"] なので、
@@ -186,14 +202,19 @@ export function comparisonPrices(prices, modelId, region, globalAvailable = true
 
 /**
  * 単価の表示 (TABLE-001 v7 AC-013)。
- * $1 以上は小数 2 桁、$1 未満は有効数字 3 桁。値が無ければ null。
+ * $1 以上は小数 2 桁、$1 未満は有効数字 3 桁 (末尾の 0 は落とす)。値が無ければ null。
+ * 有効数字 3 桁に丸めて $1 に届く値 (0.9995) は $1 以上と同じ小数 2 桁にし、
+ * 小さな値も指数表記にせず小数で書く。
  */
 export function formatPrice(value) {
   if (typeof value !== "number" || !Number.isFinite(value)) return null;
   if (value === 0) return "0";
   if (Math.abs(value) >= 1) return value.toFixed(2);
+  // 有効数字 3 桁に丸めたときの桁 (toExponential の指数は丸めの繰り上がりも反映する)。
+  const exponent = Number(value.toExponential(2).split("e")[1]);
+  if (exponent >= 0) return Number(value.toPrecision(3)).toFixed(2);
   return value
-    .toPrecision(3)
+    .toFixed(Math.min(2 - exponent, 100))
     .replace(/(\.\d*?)0+$/, "$1")
     .replace(/\.$/, "");
 }
