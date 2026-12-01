@@ -741,8 +741,7 @@ export function mountTableView({
         // ラベルに「（未取得）」だけを添える (AC-009)。
         option.textContent = unfetched ? t("source.optionUnfetched", { label }) : label;
         option.dataset.status = status;
-        // class 名は CSS (header.css の option.denied) に合わせて denied のまま。
-        if (unfetched) option.classList.add("denied");
+        if (unfetched) option.classList.add("unfetched");
         return option;
       }),
     );

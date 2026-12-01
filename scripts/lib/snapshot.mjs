@@ -141,16 +141,33 @@ function guardAndWrite({ dataDir, output, fetchedLog, dryRun, log }) {
 // 既存の models.json が無ければ重ねる相手が無いので、取得した分だけを書く。
 // 戻り値の guard は安全弁が働いたときの理由 (働かなければ null)。fetchedLog はこの回に取得した分だけの fetch-log。
 export function runSnapshot({ runner, profile, accountKind, regions, date, dataDir, rawRoot, generatedAt, merge = false, dryRun = false, log = () => {} }) {
+  const previous = merge ? readPreviousSnapshot(dataDir) : null;
+  // 部分取得の結果は既存の生成物に重なり、fetch-log.json の accountKind は 1 つしか持てない。
+  // 違う種別で重ねると、取っていないリージョンまで新しい種別で取ったことになるので、aws を呼ぶ前に止める。
+  const previousKind = previous?.fetchLog?.accountKind;
+  if (previousKind && previousKind !== accountKind) {
+    throw new AccountKindMismatchError(previousKind, accountKind);
+  }
   const rawDir = join(rawRoot, date);
   const collected = collectRegions({ runner, profile, regions, rawDir, log });
   const modelPolicies = readModelPolicies(dataDir);
   const fetched = normalizeSnapshot({ regions: collected, generatedAt, accountKind, modelPolicies });
-  const previous = merge ? readPreviousSnapshot(dataDir) : null;
   const output = previous
     ? mergeSnapshot({ previous, next: fetched, fetchedRegions: Object.keys(collected), modelPolicies })
     : fetched;
   const guard = guardAndWrite({ dataDir, output, fetchedLog: fetched.fetchLog, dryRun, log });
   return { ...output, fetchedLog: fetched.fetchLog, rawDir, guard };
+}
+
+/** --regions の部分取得で、--account-kind が既存の fetch-log.json の種別と違う (DATA-001 AC-017)。 */
+export class AccountKindMismatchError extends Error {
+  constructor(previousKind, accountKind) {
+    super(
+      `--account-kind ${accountKind} は既存の data/fetch-log.json の種別 ${previousKind} と違います。` +
+        `--regions の部分取得は既存の生成物に重ねるので、同じ種別で取るか、--regions を外して全件を取り直してください`,
+    );
+    this.name = "AccountKindMismatchError";
+  }
 }
 
 // マージの相手になる既存の生成物。models.json が無ければ null (初回)。

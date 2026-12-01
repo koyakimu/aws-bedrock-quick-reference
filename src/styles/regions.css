@@ -274,4 +274,31 @@ table.matrix .sticky-2 {
   .regions-bar .row-count {
     margin-left: 0;
   }
+
+  /* 左 2 列を固定幅に詰め、長い名前は折り返す (AC-NFR-001)。
+     375px で 2 列の合計 (188px) が入れ物の見える幅の半分ほどに収まり、データの列が読める。
+     折り返しは語の切れ目で行い、1 語が収まらないときだけ語の中で折る (break-word)。
+     reference-layout.css の table.matrix td / th の余白より詳細度を上げるため、要素名を付ける */
+  table.matrix th.sticky-1,
+  table.matrix td.sticky-1 {
+    width: 76px;
+    min-width: 76px;
+    max-width: 76px;
+    padding-left: 6px;
+    padding-right: 6px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    font-size: var(--fs-xs);
+  }
+
+  table.matrix th.sticky-2,
+  table.matrix td.sticky-2 {
+    width: 112px;
+    min-width: 112px;
+    max-width: 112px;
+    padding-left: 6px;
+    padding-right: 6px;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
 }

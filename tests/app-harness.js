@@ -45,8 +45,6 @@ export function mountFixtureApp({
   lang = "ja-JP",
   extraProfiles = null,
   regionNotes: notes = regionNotes,
-  getView,
-  setView,
   // 取得の記録の差し替え (REGIONS-001 AC-007 / AC-014)。関数なら snapshot のものを渡す。
   fetchLog,
   // FEATURE-001 の機能表。省くと {} (機能列なし) で組み立てる。
@@ -80,8 +78,6 @@ export function mountFixtureApp({
     policies: policies ?? {},
     location: loc,
     history: hist,
-    getView,
-    setView,
   });
   return { ...app, location: loc, history: hist, snapshot };
 }

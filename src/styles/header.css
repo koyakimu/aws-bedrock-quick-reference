@@ -110,7 +110,7 @@ select.ctl {
   max-width: 22em;
 }
 
-#source-region option.denied {
+#source-region option.unfetched {
   color: var(--warn-fg);
 }
 

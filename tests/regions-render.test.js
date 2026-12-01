@@ -205,6 +205,18 @@ describe("AC-004 列の構成と地理圏のグループ", () => {
     );
     expect(starts).toHaveLength(headerGroups().length);
   });
+
+  it("辞書に名前が無い geo (other) の見出しは、コードを 2 回並べずコードだけになる (ja / en)", () => {
+    mountFixtureApp();
+    showMatrix();
+    for (const lang of ["ja", "en"]) {
+      setLang(lang, { persist: false });
+      const other = headerGroups().find((th) => th.querySelector(".geo-code").textContent === "other");
+      expect(other, "region-notes.json に geo: other のリージョンがある").toBeDefined();
+      expect(other.textContent).toBe("other");
+    }
+    setLang("ja", { persist: false });
+  });
 });
 
 describe("AC-005 セルの 4 状態", () => {

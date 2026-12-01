@@ -29,9 +29,6 @@ export function mountApp({
   policies = {},
   location: loc = typeof window !== "undefined" ? window.location : undefined,
   history: hist = typeof window !== "undefined" ? window.history : undefined,
-  // 画面ビュー (REGIONS-001) の入口。タブの UI ができるまでは既定の "origin" のまま。
-  getView,
-  setView,
 }) {
   // ヘッダ直下の 2 ビュー (REGIONS-001 AC-001)。既存の画面は「起点から」のパネルに入る。
   const tabs = mountViewTabs({ host });
@@ -101,12 +98,10 @@ export function mountApp({
     host,
     location: loc,
     history: hist,
-    getView: getView ?? tabs.getView,
-    setView:
-      setView ??
-      ((next) => {
-        restoredView = next;
-      }),
+    getView: tabs.getView,
+    setView: (next) => {
+      restoredView = next;
+    },
   });
   // 通知はどちらのビューでも読めるよう、タブの上に置く (SHARE-001 AC-007 / AC-008)。
   tabs.row.insertAdjacentElement("beforebegin", share.notice);

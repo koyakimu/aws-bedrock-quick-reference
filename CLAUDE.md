@@ -103,6 +103,10 @@ node scripts/fetch-bedrock-snapshot.mjs --profile <名前> --account-kind sandbo
   `fetch-log.json` に重ねる。他のリージョンの行 (denied を含む) は残る。取り直したリージョンから消えた
   モデルはそのリージョンだけを失い、どのリージョンにも残らなければ行ごと消える。`generatedAt` は
   生成物の中で最も古い取得の時刻で、取得していないリージョンが残る間は前回の値を引き継ぐ (DATA-001 AC-016)
+- `--regions` を渡したときに `--account-kind` が既存の `fetch-log.json` の種別と違うと、取得せずに
+  終了コード 1 で終わる。種別を変えるときは `--regions` を付けずに全件を取り直す (DATA-001 AC-017)
+- `--data-dir <パス>` は読み書きする `data/` を差し替える。終了コードを確かめるテスト用で、運用では使わない
+  (DATA-001 AC-018)
 - **安全弁**: この回に取得したリージョンに `status: "ok"` が 1 件も無いとき (SSO のトークン切れなど) と、
   `models.json` のモデル数が前回の半分未満になるときは、`data/*.json` を書かずに終了コード 1 で終わる。
   `--from-raw` / `--dry-run` でも同じ (DATA-001 AC-015)

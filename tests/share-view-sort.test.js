@@ -88,7 +88,7 @@ describe("SHARE-001 AC-013 画面との往復 (jsdom)", () => {
   });
 });
 
-// getView / setView の差し替えをせず、REGIONS-001 の本物のタブと往復する。
+// REGIONS-001 の本物のタブと往復する。
 // ?view=regions の復元と URL への残り方は regions-render.test.js が見る。
 describe("SHARE-001 AC-011 / AC-012 本物のタブとの往復 (jsdom)", () => {
   const tab = (view) => document.querySelector(`nav.tabs .tab[data-view="${view}"]`);

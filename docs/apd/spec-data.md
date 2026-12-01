@@ -1,7 +1,7 @@
 ---
 spec_id: "DATA-001"
 context: "data"
-version: 4
+version: 5
 issue_ref: "#27"
 title: "スナップショット取得スクリプトと正規化"
 decision_refs:
@@ -111,6 +111,17 @@ decision_refs:
 - **And**: AC-015 のモデル数は、前回の `models.json` 全体とマージ後の `models.json` 全体を比べる（取得したリージョンの件数と全体の件数を比べない）。「ok が 1 件も無い」はこの回に取得したリージョンだけで判定する
 - **And**: 既存の `models.json` が無ければ重ねる相手が無いので、取得した分だけを書く。`--regions` を省いた全件取得と `--from-raw` は従来どおり取得結果だけで書き直す。終了時の要約はこの回に取得したリージョンだけを数える
 
+### AC-017 (Error Case: 部分取得で種別が食い違う)
+- **Given**: 既存の `data/fetch-log.json` の `accountKind` が `sandbox`
+- **When**: `--regions ap-northeast-1 --account-kind prod` のように、違う `--account-kind` で部分取得する
+- **Then**: `aws` を 1 度も呼ばず、`data/*.json` も `data/raw/` も書かずに、2 つの種別を挙げた理由を stderr に出して終了コード 1 で終わる。`fetch-log.json` の `accountKind` は 1 つしか持てず、重ねると取っていないリージョンまで新しい種別で取ったことになるため
+- **And**: 既存の `fetch-log.json` が無い・`accountKind` を持たない初回、`--regions` を省いた全件取得、`--from-raw` は従来どおり（取得結果だけで書き直すので食い違いが起きない）
+
+### AC-018 (書き出し先を差し替えられる)
+- **Given**: 一時ディレクトリに `region-notes.json` と生成物を置く
+- **When**: `--data-dir <パス>` を付けて CLI を実行する
+- **Then**: `region-notes.json` / `model-policies.json` の読み込み、生成物の書き出し、生データの保存（`<パス>/raw/<日付>/`）がすべてそのディレクトリに向く。省くと従来どおりリポジトリの `data/`。終了コード（引数エラー 2・安全弁と AC-017 は 1・成功は 0）を子プロセスで確かめるための口で、運用で使う必要はない
+
 ### AC-NFR-001 (正規化の純粋性)
 - **Given**: 同じ生 JSON を入力する
 - **When**: `scripts/lib/normalize.mjs` を 2 回呼ぶ
@@ -157,6 +168,8 @@ decision_refs:
 | AC-014 | unit (vitest, node 環境) | `region-notes.json` を読み、`ca-central-1` / `ca-west-1` の `geo` が `ca`、`ap-south-1` / `ap-south-2` の `geo` が `in` であること、`profiles.json` に現れる `global` 以外の全接頭辞が `geo` の値としても存在することを検証 |
 | AC-015 | unit + integration (vitest, `aws` をスタブ) | `checkSnapshotGuard` を ok 0 件（denied のみ / partial のみ / 空）・半分未満・半分ちょうど・前回なしで単体検証。偽 runner が全呼び出しを status 255 `Token has expired and refresh failed` で返すと、既存の 3 ファイルがバイト単位で変わらず `guard` に理由が返ること、初回でも書かないこと、半分未満で止まり半分ちょうどで書くこと、`--from-raw` と `--dry-run` でも判定することを一時ディレクトリで検証 |
 | AC-016 | unit + integration (vitest, `aws` をスタブ) | `mergeSnapshot` の差し替え・属性の更新・`releasedAt`・入力を書き換えないことを単体検証。全件取得の後に `merge: true` で 1 リージョンを取り直し、他リージョンの denied の行・モデル・プロファイルが残ること、消えたモデル・プロファイルがそのリージョンだけを失い全リージョンから消えれば行ごと消えること、denied になったリージョンが外れること、`generatedAt` の引き継ぎと全リージョン取り直し時の更新、安全弁がマージ後の全体で比べること、部分取得の全滅で既存ファイルが変わらないことを一時ディレクトリで検証 |
+| AC-017 | unit + integration (vitest, `aws` をスタブ / 子プロセス) | 全件取得の後に違う `accountKind` で `merge: true` の `runSnapshot` を呼ぶと `AccountKindMismatchError` を投げ、runner が呼ばれず生成物が変わらないこと、同じ種別なら重ねられることを検証。CLI を子プロセスで起動し（`PATH` を空にして `aws` を起動できなくする）、終了コード 1 と理由の出力を検証 |
+| AC-018 | integration (vitest, 子プロセス) | `--data-dir` に一時ディレクトリを渡して CLI を起動し、`--from-raw` の成功で終了コード 0 と生成物の書き出し、全リージョン失敗の生データで終了コード 1 と既存の生成物が変わらないこと（AC-015）、引数エラーで終了コード 2 を検証 |
 | AC-NFR-001 | unit (vitest) | 同一入力で 2 回呼び、`generatedAt` を除いて `toEqual` かつ `JSON.stringify` が一致することを検証 |
 
 ## Deliverable Previews
@@ -177,6 +190,8 @@ decision_refs:
 - 取得アカウントは手元の SSO で手動実行する。CI に AWS 認証情報は置かない（DEPLOY-001 参照）
 
 ## 変更履歴
+
+- **version 5** (2026-12-01): `--regions` の部分取得で `--account-kind` が既存の `fetch-log.json` と違うときは、取得せずに終了コード 1 で終えると定めた（AC-017 を追加）。CLI に書き出し先を差し替える `--data-dir` を足し、終了コードを子プロセスのテストで確かめられるようにした（AC-018 を追加）。理由: 部分取得の結果は既存の生成物に重なるのに、種別だけが新しい値で全体に上書きされていた。また終了コード（`process.exitCode = 1`）は CLI が `data/` を固定で指すため自動テストに入っていなかった（issue #37）
 
 - **version 4** (2026-11-30): 取得が全滅・激減したら生成物を書かずに終了コード 1 で終える安全弁（AC-015）と、`--regions` の部分取得を既存の生成物に重ねる規則（AC-016）を追加。部分取得の後の `generatedAt` は「最も古い取得の時刻」とした。`--from-raw` と `--date` / `--profile` の同時指定を引数エラーにした（AC-012）。理由: SSO のトークン切れで全リージョンが失敗しても `models.json` を `{}` で上書きし、`--regions` で絞ると `fetch-log.json` が取得したリージョンだけになって他の denied の行が消えた（D-003 に反する。#27）。また `--from-raw` と一緒に渡した `--date` / `--profile` を黙って無視していた（#29）
 - **version 3** (2026-09-15): 地理圏の定義を接頭辞 5 種の固定リストから「`global` 以外の全接頭辞」に改め（AC-013 を追加）、`region-notes.json` の `geo` に `ca`（ca-central-1 / ca-west-1）と `in`（ap-south-1 / ap-south-2）を足すことを AC-014 として定めた。正規化の規則・生成物の形・`cause` の扱いは変更しない。理由: `ca.amazon.nova-lite-v1:0` と `in.openai.gpt-5.6-*` が実データに現れ、5 種の固定リストでは Geo と判定できなかった。AWS docs は地理圏の閉じた一覧を公開しておらず（models-region-compatibility は「US, EU, Japan, or Australia」、geographic-cross-region-inference は「such as US, EU, and APAC」と食い違う）、API のスナップショットを正とする（D-012）

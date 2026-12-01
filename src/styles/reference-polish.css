@@ -135,6 +135,8 @@ nav.tabs .tab[aria-selected=true] { color: var(--fg-strong); border-bottom-color
 .table-scroll-controls input { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
 .table-scroll-controls button { flex-shrink: 0; width: 36px; height: 36px; font: inherit; color: var(--fg-strong); background: var(--bg-raised); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 .table-scroll-controls button:disabled { opacity: .35; cursor: default; }
+/* 開いた詳細パネルと重なる間は隠す (TABLE-001 AC-017)。visibility なので高さは残り、行は動かない。 */
+.table-scroll-controls.over-detail { visibility: hidden; }
 .region-overview { grid-template-columns: minmax(0, 1fr); padding: 18px 20px 0; gap: 0; }
 .origin-context { border: 0; padding: 0; }
 .region-overview .source-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
