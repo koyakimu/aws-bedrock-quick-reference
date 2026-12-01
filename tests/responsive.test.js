@@ -99,6 +99,24 @@ describe("REGIONS-001 AC-NFR-001 行列の横スクロール", () => {
     expect(regions).toMatch(/table\.matrix \.sticky-2\s*\{[^}]*left:\s*var\(--col-provider-w\)/);
   });
 
+  // issue #17: 375px で左 2 列が入れ物の見える幅 (約 345px) をほぼ使い切り、データの列が 17px しか見えなかった。
+  it("768px 以下では左 2 列を固定幅に詰めて折り返し、合計を 375px の見える幅の半分台に収める", () => {
+    const mobile = regions.slice(regions.indexOf("@media (max-width: 768px)"));
+    const widthOf = (cls) => {
+      const rule = mobile.match(new RegExp(`table\\.matrix td\\.${cls}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+      for (const prop of ["width", "min-width", "max-width"]) {
+        expect(rule, `${cls} ${prop}`).toMatch(new RegExp(`(^|[^-])${prop}:\\s*\\d+px`));
+      }
+      expect(rule).toMatch(/white-space:\s*normal/);
+      // reference-layout.css の table.matrix td の余白に負けないよう、要素名付きのセレクタにする
+      expect(mobile).toMatch(new RegExp(`table\\.matrix th\\.${cls},\\s*table\\.matrix td\\.${cls}\\s*\\{`));
+      return Number(rule.match(/max-width:\s*(\d+)px/)[1]);
+    };
+    const total = widthOf("sticky-1") + widthOf("sticky-2");
+    // 375px のときの入れ物の見える幅は約 345px。データの列に 150px 以上を残す
+    expect(total).toBeLessThanOrEqual(195);
+  });
+
   it("色はトークンから取り、テーマ分岐を書かない", () => {
     expect(regions).not.toContain("data-theme");
     expect(regions).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);

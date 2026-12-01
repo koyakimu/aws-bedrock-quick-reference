@@ -1,7 +1,7 @@
 ---
 spec_id: "REGIONS-001"
 context: "regions"
-version: 3
+version: 4
 issue_ref: null
 title: "画面ビューの切り替えとモデル × 全リージョンの行列"
 decision_refs:
@@ -112,6 +112,7 @@ decision_refs:
 - **Given**: ビューポート幅 375px
 - **When**: 行列を描画する
 - **Then**: 行列の入れ物だけが `overflow-x: auto` で横スクロールし、**ページ本体は横スクロールしない**（`document.documentElement.scrollWidth <= clientWidth`）。左 2 列（プロバイダ / モデル名）は横スクロール中も `position: sticky` で固定され、セルと重ならない
+- **And**: 幅 768px 以下では左 2 列を固定幅（プロバイダ 76px・モデル名 112px）に詰め、長い名前は語の切れ目で折り返す（行が縦に伸びる）。375px で左 2 列の合計が入れ物の見える幅の半分ほどに収まり、横スクロール中もデータの列が 150px 以上見える
 
 ### AC-NFR-002 (描画性能)
 - **Given**: 68 モデル × 33 リージョン（= 2244 セル）
@@ -166,7 +167,7 @@ decision_refs:
 | AC-012 | integration (jsdom, vitest) | 言語切替の前後で DOM を比較し、リージョンコードとモデル名が不変であることを検証 |
 | AC-013 | integration (jsdom, vitest) | 0 件時に空状態メッセージとリセット操作が出ることを検証 |
 | AC-014 | integration (jsdom, vitest) | 全件 denied の fixture で列数が変わらず全セルが空欄になり、例外が出ないことを検証 |
-| AC-NFR-001 | e2e（Playwright MCP で 375px のスクリーンショットを手動確認）+ integration (jsdom, vitest) | jsdom で左 2 列に `position: sticky` のクラスが付くことを検証し、375px の実描画で `scrollWidth <= clientWidth` を目視確認。スクリーンショットはリポジトリに入れない |
+| AC-NFR-001 | e2e（Playwright MCP で 375px のスクリーンショットを手動確認）+ integration (jsdom, vitest) | jsdom で左 2 列に `position: sticky` のクラスが付くことを検証し、`tests/responsive.test.js` で 768px 以下の左 2 列の固定幅・折り返しと合計幅を検証。375px の実描画で `scrollWidth <= clientWidth` と、横スクロール中に見えるデータの列の幅を確認。スクリーンショットはリポジトリに入れない |
 | AC-NFR-002 | 計測 (vitest, jsdom) | 68 モデル × 33 リージョンの fixture で初回描画を `performance.now()` で 5 回測り中央値 < 400ms |
 
 ## Deliverable Previews
@@ -189,6 +190,7 @@ decision_refs:
 
 ## 変更履歴
 
+- **version 4** (2026-12-01): 幅 768px 以下で左 2 列を固定幅（プロバイダ 76px・モデル名 112px）に詰めて折り返すと定めた（AC-NFR-001 に And を追記）。理由: 375px で左 2 列が入れ物の見える幅をほぼ使い切り、横スクロールしてもデータの列が 20px 足らずしか見えなかった（issue #17）。プロバイダ列を固定から外す案は、プロバイダが先頭行にしか出ないので横スクロール中に行の持ち主が分からなくなるため採らなかった。省略記号で切る案は、モデル名の違い（v2 / Lite など）が末尾に来ることが多く読めなくなるので採らなかった
 - **version 3** (2026-12-01): 辞書に名前の無い `geo`（`other` など）の列グループ見出しで、コードを 1 回だけ出すと定めた（AC-004）。理由: 名前の位置にもコードが入るフォールバックのため、見出しが「other other」と重なっていた（issue #37）。`other` に表示名を足す案は、地域チップ・FILTER-001 のピッカーとの表記がそろわなくなるので採らなかった
 
 - **version 2** (2026-11-30): 未取得の母数を `fetch-log.json` の行から `region-notes.json` の全リージョンに改め、`fetch-log.json` に記録の無いリージョンも空欄・注記の件数に数えると定めた（AC-005 / AC-007 を改訂）。理由: 記録の無いリージョンは空欄の列になるのに注記の件数に入らず、注記の N が空欄の列数より少なくなっていたため（issue #28）。未取得の条件は TABLE-001 v14 AC-009 と同じにした
