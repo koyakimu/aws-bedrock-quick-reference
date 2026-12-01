@@ -301,4 +301,23 @@ table.matrix .sticky-2 {
     white-space: normal;
     overflow-wrap: break-word;
   }
+  /* リージョンの列を詰める (AC-NFR-001)。列の幅を決めているのはリージョンコードなので、
+     最初のハイフンの後ろ (ap- / northeast-1) で 2 行に折り、左右の余白を減らす。
+     長いリージョン名は折り返す。375px で固定 2 列の横にデータの列が 2 列以上見える */
+  table.matrix thead th:not(.sticky-1):not(.sticky-2):not(.geo-head),
+  table.matrix td.mx {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  table.matrix thead th .rg-code-area {
+    display: block;
+  }
+
+  table.matrix thead th .rg-ja {
+    display: inline-block;
+    max-width: 66px;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
 }
