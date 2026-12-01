@@ -26,6 +26,7 @@ export const ja = {
     label: "起点リージョン",
     endpointLabel: "エンドポイント",
     optionUnfetched: "{label}（未取得）",
+    connectionDetails: "接続先と API の情報",
   },
   table: {
     provider: "プロバイダ",
@@ -39,6 +40,26 @@ export const ja = {
     mantle: "Mantle",
     legacyTag: "旧版",
     group: { model: "モデル", location: "推論が実行される場所", price: "価格 · USD" },
+    // 判定列の見出しに添える説明 (th の data-description)。
+    description: {
+      inRegion: "特定リージョン内での推論",
+      geo: "特定地理圏内での推論",
+      global: "グローバルでの推論",
+    },
+    // 表の直上の案内 (presentation.js)。
+    guide: {
+      intro: "モデル行を開くと、推論先・ID・記録の所在を確認できます",
+      price: "価格：USD / 100万トークン（画像・秒などは個別表記）",
+      priceSort:
+        "Globalが使えるモデルはGlobal価格、それ以外はIn-Region / Geo価格。推論先を限定しているときはIn-Region / Geo価格。表示中のトークン単価で並べ替え、対象単価のない行は末尾。その他の料金は詳細へ。",
+      globalHelp: "Global：世界の対応リージョン。推論先は増えうる ↗",
+    },
+    // 表を左右に移動するバー (TABLE-001 AC-017)。
+    scroll: {
+      label: "表を左右に移動",
+      left: "表を左に移動",
+      right: "表を右に移動",
+    },
   },
   // AC-011: 列挙子を出さず、その言語の平易な語に置き換える。
   modality: {
@@ -232,6 +253,9 @@ export const ja = {
   },
   filter: {
     heading: "絞り込み",
+    modelsHeading: "モデルを絞り込む",
+    advanced: "提供元・モダリティ・推論先で絞り込む",
+    all: "すべて",
     provider: "提供元",
     modality: "モダリティ",
     search: "名前で検索",
@@ -279,6 +303,7 @@ export const ja = {
   // DETAIL-001 v8: 共通の見出し行 + レーン (In-Region / Geo / Global) のタブ。
   detail: {
     toggle: "詳細を開閉",
+    connection: "API接続情報",
     modelId: "モデル ID",
     runtimeEndpoint: "接続先 (bedrock-runtime)",
     mantleEndpoint: "接続先 (bedrock-mantle)",

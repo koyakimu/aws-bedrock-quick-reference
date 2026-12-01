@@ -1,4 +1,6 @@
 // Keep horizontal navigation reachable while reading long tables.
+import { t } from './i18n.js';
+
 export function mountTableScroll(frame) {
   const wrapper = document.createElement('div');
   wrapper.className = 'table-scroll-wrapper';
@@ -54,11 +56,10 @@ export function mountTableScroll(frame) {
   const observer = new ResizeObserver(sync);
   let observedTable;
   function update() {
-    const en = document.documentElement.lang === 'en';
-    const text = en ? 'Scroll table horizontally' : '表を左右に移動';
+    const text = t('table.scroll.label');
     if (label.textContent !== text) label.textContent = text;
-    left.setAttribute('aria-label', en ? 'Scroll left' : '表を左に移動');
-    right.setAttribute('aria-label', en ? 'Scroll right' : '表を右に移動');
+    left.setAttribute('aria-label', t('table.scroll.left'));
+    right.setAttribute('aria-label', t('table.scroll.right'));
     const table = frame.querySelector('table');
     if (table !== observedTable) {
       observer.disconnect();

@@ -26,6 +26,7 @@ export const en = {
     label: "Source Region",
     endpointLabel: "Endpoint",
     optionUnfetched: "{label} (not fetched)",
+    connectionDetails: "Endpoints & APIs",
   },
   table: {
     provider: "Provider",
@@ -39,6 +40,26 @@ export const en = {
     mantle: "Mantle",
     legacyTag: "Legacy",
     group: { model: "MODEL", location: "INFERENCE LOCATION", price: "PRICE · USD" },
+    // Descriptions attached to the judgement column headers (th data-description).
+    description: {
+      inRegion: "Within a specific region",
+      geo: "Within a specific geography",
+      global: "Across supported regions worldwide",
+    },
+    // Guide above the table (presentation.js).
+    guide: {
+      intro: "Expand a model for destinations, IDs and log locations",
+      price: "Prices: USD / 1M tokens (other units shown explicitly)",
+      priceSort:
+        "Global prices where available; otherwise In-Region / Geo. With a destination limit, In-Region / Geo prices. Sort by the displayed token price; rows without one go last. Other rates are in details.",
+      globalHelp: "Global: worldwide supported regions; destinations may expand ↗",
+    },
+    // Horizontal scroll bar above the table (TABLE-001 AC-017).
+    scroll: {
+      label: "Scroll table horizontally",
+      left: "Scroll left",
+      right: "Scroll right",
+    },
   },
   // AC-011: plain words instead of the API enum values.
   modality: {
@@ -230,6 +251,9 @@ export const en = {
   },
   filter: {
     heading: "Filters",
+    modelsHeading: "Filter models",
+    advanced: "Filter by provider, modality or destination",
+    all: "All",
     provider: "Provider",
     modality: "Modality",
     search: "Search by name",
@@ -278,6 +302,7 @@ export const en = {
   // DETAIL-001 v8: shared head row + In-Region / Geo / Global lane tabs.
   detail: {
     toggle: "Toggle details",
+    connection: "API connection details",
     modelId: "Model ID",
     runtimeEndpoint: "Endpoint (bedrock-runtime)",
     mantleEndpoint: "Endpoint (bedrock-mantle)",

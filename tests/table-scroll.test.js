@@ -1,14 +1,15 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { mountTableScroll } from '../src/scripts/table-scroll.js';
+import { setLang } from '../src/scripts/i18n.js';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); setLang('ja', { persist: false }); });
 
 it('buttons, slider and native scrolling stay synchronized; fitting and hidden tables omit controls', () => {
   vi.stubGlobal('ResizeObserver', class {
     observe() {}
     disconnect() {}
   });
-  document.documentElement.lang = 'ja';
+  setLang('ja', { persist: false });
   document.body.innerHTML = '<div id="models-table"><table></table></div>';
   const frame = document.querySelector('#models-table');
   Object.defineProperties(frame, {
@@ -38,7 +39,7 @@ it('buttons, slider and native scrolling stay synchronized; fitting and hidden t
   view.update();
   expect(controls.hidden).toBe(true);
   frame.hidden = false;
-  document.documentElement.lang = 'en';
+  setLang('en', { persist: false });
   view.update();
   expect(left.getAttribute('aria-label')).toBe('Scroll left');
   Object.defineProperty(frame, 'scrollWidth', { value: 800 });
@@ -52,7 +53,7 @@ it('hides the sticky controls while they overlap an open detail panel, and shows
     observe() {}
     disconnect() {}
   });
-  document.documentElement.lang = 'ja';
+  setLang('ja', { persist: false });
   document.body.innerHTML =
     '<div id="models-table"><table><tbody><tr class="detail-row"><td><div class="detail-panel"></div></td></tr></tbody></table></div>';
   const frame = document.querySelector('#models-table');

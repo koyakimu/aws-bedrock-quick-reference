@@ -66,8 +66,8 @@ describe("AC-007 i18n キー一致", () => {
 // t() に渡す前に変数へ置くキー (labelKey: "table.provider" / headItem("detail.modelId") など) も拾うため、
 // 辞書の最上位の名前 (table / detail / ...) で始まるドット区切りの文字列リテラルも対象にする。
 // t(`value.only.${x}`) のように組み立てるキーは拾えないので、この検査の対象外。
-// JS は i18n.js の t を import しているファイルだけを見る。同じ名前の別の関数
-// (region-overview.js の t(ja, en) のように文言を直接受け取るもの) は辞書を引かないため。
+// JS は i18n.js の t を import しているファイルだけを見る (t を持たないファイルは辞書を引かない)。
+// 画面の装飾 (presentation.js / region-overview.js / table-scroll.js) も i18n.js の t を通すので走査に入る。
 const SOURCE_FILES = [
   ...readdirSync(join(ROOT, "src", "scripts"))
     .filter((name) => /\.m?js$/.test(name))
@@ -110,6 +110,30 @@ describe("欠けてはいけないキー", () => {
         .filter(([key]) => typeof valueAt(dictionaries[lang], key) !== "string")
         .map(([key, files]) => `${key} (${[...files].join(", ")})`);
       expect(missing, `${lang} is missing keys`).toEqual([]);
+    }
+  });
+
+  // 画面の装飾のファイルが、言語ごとの文言を直書きして辞書を迂回しないこと (issue #37)。
+  // 迂回すると、言語を足したときにその文言だけが訳されずに残る。
+  it("画面の装飾のファイルは i18n.js の t を通し、文言を直書きしない", () => {
+    const DECORATION_FILES = ["presentation.js", "region-overview.js", "table-scroll.js"].map((name) =>
+      join("src", "scripts", name),
+    );
+    const JAPANESE_LITERAL = /(["'`])[^"'`\n]*[぀-ヿ一-鿿][^"'`\n]*\1/;
+    const LANG_BRANCH = /documentElement\.lang\s*===|lang\s*===\s*["']en["']/;
+    for (const file of DECORATION_FILES) {
+      const code = readFileSync(join(ROOT, file), "utf8")
+        .split("\n")
+        .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
+        .join("\n");
+      expect(IMPORTS_I18N_T.test(code), `${file} imports t from i18n.js`).toBe(true);
+      expect(code, `${file} has no Japanese string literal`).not.toMatch(JAPANESE_LITERAL);
+      expect(code, `${file} does not branch on the display language`).not.toMatch(LANG_BRANCH);
+    }
+    // 移したキーが走査で拾われていること (直書きに戻ると拾われず、上の検査と合わせて落ちる)。
+    const used = literalKeysInSource();
+    for (const key of ["filter.modelsHeading", "filter.advanced", "table.scroll.label", "table.guide.priceSort", "detail.connection"]) {
+      expect(used.has(key), key).toBe(true);
     }
   });
 

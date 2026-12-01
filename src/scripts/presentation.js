@@ -1,10 +1,9 @@
 import { decorateOverview } from './region-overview.js';
 import { mountTableScroll } from './table-scroll.js';
+import { getLang, t } from './i18n.js';
 // Layout enhancements preserve the application's existing data and event handlers.
 window.addEventListener('load', () => {
   const $ = selector => document.querySelector(selector);
-  const en = () => document.documentElement.lang === 'en';
-  const words = (ja, english) => en() ? english : ja;
   const connection = document.createElement('details');
   connection.className = 'connection-details';
   const connectionTitle = document.createElement('summary');
@@ -65,11 +64,11 @@ window.addEventListener('load', () => {
       pickers.set(select, entry);
     }
     const options = [...select.options];
-    const signature = JSON.stringify(options.map(option => [option.value, option.textContent, option.selected])) + en();
+    const signature = JSON.stringify(options.map(option => [option.value, option.textContent, option.selected])) + getLang();
     if (signature === entry.signature) return;
     entry.signature = signature;
     const selected = options.filter(option => option.selected);
-    entry.summary.textContent = selected.length ? selected.map(option=>option.textContent).join(', ') : words('すべて','All');
+    entry.summary.textContent = selected.length ? selected.map(option=>option.textContent).join(', ') : t('filter.all');
     const focused = entry.menu.contains(document.activeElement) ? document.activeElement.value : null;
     entry.menu.replaceChildren();
     for (const option of options) {
@@ -87,17 +86,17 @@ window.addEventListener('load', () => {
   const write = (node, value) => { if(node && node.textContent !== value) node.textContent = value; };
   function decorate() {
     observer.disconnect();
-    write(connectionTitle, words('接続先と API の情報','Endpoints & APIs'));
-    write(guideIntro, words('モデル行を開くと、推論先・ID・記録の所在を確認できます','Expand a model for destinations, IDs and log locations'));
-    write(guidePrice, words('価格：USD / 100万トークン（画像・秒などは個別表記）','Prices: USD / 1M tokens (other units shown explicitly)'));
+    write(connectionTitle, t('source.connectionDetails'));
+    write(guideIntro, t('table.guide.intro'));
+    write(guidePrice, t('table.guide.price'));
     let priceSortHelp = guide.querySelector('.price-sort-help');
     if (!priceSortHelp) {
       priceSortHelp = document.createElement('span');
       priceSortHelp.className = 'price-sort-help';
       guide.append(priceSortHelp);
     }
-    write(priceSortHelp, words('Globalが使えるモデルはGlobal価格、それ以外はIn-Region / Geo価格。推論先を限定しているときはIn-Region / Geo価格。表示中のトークン単価で並べ替え、対象単価のない行は末尾。その他の料金は詳細へ。', 'Global prices where available; otherwise In-Region / Geo. With a destination limit, In-Region / Geo prices. Sort by the displayed token price; rows without one go last. Other rates are in details.'));
-    write(guideNote, words('Global：世界の対応リージョン。推論先は増えうる ↗','Global: worldwide supported regions; destinations may expand ↗'));
+    write(priceSortHelp, t('table.guide.priceSort'));
+    write(guideNote, t('table.guide.globalHelp'));
     guide.hidden = $('#vp-origin .table-frame').hidden;
     for(const select of document.querySelectorAll('select[multiple]')) enhanceSelect(select);
     for (const grid of document.querySelectorAll('.detail-panel > .head-grid')) {
@@ -109,7 +108,7 @@ window.addEventListener('load', () => {
       disclosure.append(grid);
     }
     for (const summary of document.querySelectorAll('.detail-connection > summary')) {
-      write(summary, words('API接続情報', 'API connection details'));
+      write(summary, t('detail.connection'));
     }
     // A single profile can share the right-hand column with its price table.
     for (const panel of document.querySelectorAll('.lane-panel')) {
@@ -117,9 +116,9 @@ window.addEventListener('load', () => {
       const price = panel.querySelector(':scope > .detail-price');
       if (blocks.length === 1 && price) blocks[0].append(price);
     }
-    for(const [key,ja,english] of [['inRegion','特定リージョン内での推論','Within a specific region'],['geo','特定地理圏内での推論','Within a specific geography'],['global','グローバルでの推論','Across supported regions worldwide']]) {
+    for (const key of ['inRegion', 'geo', 'global']) {
       const cell = $(`.table-frame th[data-key="${key}"]`);
-      if (cell) cell.dataset.description = words(ja,english);
+      if (cell) cell.dataset.description = t(`table.description.${key}`);
     }
     columnObserver.disconnect();
     for (const cell of document.querySelectorAll('#models-table th.sticky-provider,#regions-matrix th.sticky-1')) columnObserver.observe(cell);

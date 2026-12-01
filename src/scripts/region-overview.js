@@ -1,12 +1,13 @@
 // Called with the presentation observer disconnected to avoid recursive renders.
+// 文言はすべて I18N-001 の辞書から引く (issue #37)。
+import { t } from './i18n.js';
+
 export const decorateOverview = (() => {
   let context, advanced, advancedSummary, advancedBody, advancedFields, mobileState;
   const mobileQuery=matchMedia("(max-width:768px)");
   mobileQuery.addEventListener("change",()=>decorateOverview());
   const text = (el,value) => { if(el.textContent!==value)el.textContent=value; };
   return () => {
-    const en=document.documentElement.lang==='en';
-    const t=(ja,english)=>en?english:ja;
     if(!context){
       context=document.createElement('section');context.className='region-overview';
       const origin=document.createElement('div');origin.className='origin-context';
@@ -24,13 +25,13 @@ export const decorateOverview = (() => {
       advanced.append(advancedSummary,advancedBody);document.querySelector('.filter-controls').append(advanced);
       advancedFields=['filter-provider','filter-modality','filter-limit'].map(id=>document.getElementById(id).closest('.filter-field'));
     }
-    text(advancedSummary,t('提供元・モダリティ・推論先で絞り込む','Filter by provider, modality or destination'));
+    text(advancedSummary,t('filter.advanced'));
     if(mobileState!==mobileQuery.matches){
       mobileState=mobileQuery.matches;
       for(const field of advancedFields)(mobileState?advancedBody:document.querySelector('.filter-controls')).append(field);
       advanced.hidden=!mobileState;
     }
-    text(document.querySelector('.filter-heading'),t('モデルを絞り込む','Filter models'));
+    text(document.querySelector('.filter-heading'),t('filter.modelsHeading'));
     const rows=[...document.querySelectorAll('#models-table>table>tbody>tr:not(.detail-row)')];
     const thead=document.querySelector('#models-table>table>thead');
     let groups=thead.querySelector('.column-groups');
@@ -39,7 +40,7 @@ export const decorateOverview = (() => {
       for(const span of [3,3,2]){const th=document.createElement('th');th.colSpan=span;th.scope='colgroup';groups.append(th)}
       thead.prepend(groups);
     }
-    const labels=[t('モデル','MODEL'),t('推論が実行される場所','INFERENCE LOCATION'),t('価格 · USD','PRICE · USD')];
+    const labels=[t('table.group.model'),t('table.group.location'),t('table.group.price')];
     // 機能列があるときは表エンジンがこの行を作る (FEATURE-001)。先頭 3 つのグループだけ書き換える。
     // その行は表エンジンが i18n で見出しを書くので、ここで作った行のときだけ書き換える。
     if(!groups.querySelector('.group-model'))labels.forEach((label,i)=>{if(groups.children[i])text(groups.children[i],label)});
