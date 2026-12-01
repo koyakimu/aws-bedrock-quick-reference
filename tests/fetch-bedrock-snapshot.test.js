@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs, regionsFromNotes, USAGE } from "../scripts/lib/cli-args.mjs";
 import { listFoundationModels, listInferenceProfiles } from "../scripts/lib/aws-cli.mjs";
-import { collectFromRaw, runFromRaw, runSnapshot, summarize, serialize } from "../scripts/lib/snapshot.mjs";
+import { AccountKindMismatchError, collectFromRaw, runFromRaw, runSnapshot, summarize, serialize } from "../scripts/lib/snapshot.mjs";
 
 const fixture = (name) => new URL(`./fixtures/bedrock/${name}`, import.meta.url);
 const FM_TOKYO_RAW = readFileSync(fixture("fm-ap-northeast-1.json"), "utf8");
@@ -69,7 +69,11 @@ describe("CLI の引数解析", () => {
       dryRun: true,
       fromRaw: null,
       merge: true,
+      dataDir: null,
     });
+    // --data-dir は読み書きする data/ の差し替え (AC-018)
+    expect(parseArgs(["--from-raw", "2026-09-14", "--account-kind", "k", "--data-dir", "/tmp/x"]).dataDir).toBe("/tmp/x");
+    expect(() => parseArgs(["--from-raw", "2026-09-14", "--account-kind", "k", "--data-dir"])).toThrow("--data-dir には値が必要です");
     expect(() => parseArgs(["--profile", "p", "--account-kind", "k", "--date", "2026/09/14"])).toThrow("--date");
     expect(() => parseArgs(["--profile", "p", "--account-kind", "k", "--regions", " , "])).toThrow("--regions");
   });
@@ -534,6 +538,72 @@ describe("AC-016 --regions の部分取得は既存の生成物に重ねる", ()
       generatedAt: "2026-09-15T00:00:00Z",
     });
     expect(Object.keys(readData(dataDir, "fetch-log.json").regions)).toEqual(["ap-northeast-1"]);
+  });
+});
+
+describe("AC-017 部分取得で種別が食い違ったら取得しない", () => {
+  const common = { profile: "sandbox", date: "2026-09-14" };
+  const seed = () => {
+    const dirs = makeDirs();
+    runSnapshot({
+      ...common,
+      ...dirs,
+      accountKind: "sandbox",
+      runner: regionRunner({ "ap-northeast-1": FULL }),
+      regions: ["ap-northeast-1", "us-east-1"],
+      generatedAt: "2026-09-14T08:10:00Z",
+    });
+    return dirs;
+  };
+
+  it("違う --account-kind の部分取得は aws を呼ばずに AccountKindMismatchError を投げ、生成物も生データも変えない", () => {
+    const { dataDir, rawRoot } = seed();
+    const before = readSnapshotFiles(dataDir);
+    const runner = regionRunner({ "ap-northeast-1": FULL });
+    expect(() =>
+      runSnapshot({
+        ...common,
+        dataDir,
+        rawRoot,
+        accountKind: "prod",
+        date: "2026-09-15",
+        runner,
+        regions: ["ap-northeast-1"],
+        generatedAt: "2026-09-15T00:00:00Z",
+        merge: true,
+      }),
+    ).toThrow(AccountKindMismatchError);
+    expect(runner.calls).toHaveLength(0);
+    expect(readSnapshotFiles(dataDir)).toEqual(before);
+    expect(existsSync(join(rawRoot, "2026-09-15"))).toBe(false);
+  });
+
+  it("同じ種別の部分取得と、--regions を省いた全件取得は従来どおり", () => {
+    const { dataDir, rawRoot } = seed();
+    const same = runSnapshot({
+      ...common,
+      dataDir,
+      rawRoot,
+      accountKind: "sandbox",
+      date: "2026-09-15",
+      runner: regionRunner({ "ap-northeast-1": FULL }),
+      regions: ["ap-northeast-1"],
+      generatedAt: "2026-09-15T00:00:00Z",
+      merge: true,
+    });
+    expect(same.guard).toBeNull();
+    // 全件取得は取得結果だけで書き直すので、種別が変わってよい
+    runSnapshot({
+      ...common,
+      dataDir,
+      rawRoot,
+      accountKind: "prod",
+      date: "2026-09-16",
+      runner: regionRunner({ "ap-northeast-1": FULL }),
+      regions: ["ap-northeast-1"],
+      generatedAt: "2026-09-16T00:00:00Z",
+    });
+    expect(readData(dataDir, "fetch-log.json").accountKind).toBe("prod");
   });
 });
 

@@ -2,15 +2,16 @@
 // 既定リージョンと「今日」は呼び出し側が渡す (このモジュールは時計を読まない)。
 
 export const USAGE = `usage: node scripts/fetch-bedrock-snapshot.mjs --profile <名前> --account-kind <種別>
-                                         [--regions a,b,...] [--date YYYY-MM-DD] [--dry-run]
-       node scripts/fetch-bedrock-snapshot.mjs --from-raw <YYYY-MM-DD> --account-kind <種別> [--dry-run]
+                                         [--regions a,b,...] [--date YYYY-MM-DD] [--dry-run] [--data-dir <パス>]
+       node scripts/fetch-bedrock-snapshot.mjs --from-raw <YYYY-MM-DD> --account-kind <種別> [--dry-run] [--data-dir <パス>]
   --regions を渡すと、取得したリージョンの分だけを既存の data/*.json に重ねる
-  --from-raw は --profile / --regions / --date と同時に指定できない`;
+  --from-raw は --profile / --regions / --date と同時に指定できない
+  --data-dir は読み書きする data/ を差し替える (テスト用。省くとリポジトリの data/)`;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 export function parseArgs(argv, { defaultRegions = [], today = null } = {}) {
-  const options = { profile: null, accountKind: null, regions: null, date: null, dryRun: false, fromRaw: null };
+  const options = { profile: null, accountKind: null, regions: null, date: null, dryRun: false, fromRaw: null, dataDir: null };
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -38,6 +39,9 @@ export function parseArgs(argv, { defaultRegions = [], today = null } = {}) {
         break;
       case "--from-raw":
         options.fromRaw = take("--from-raw");
+        break;
+      case "--data-dir":
+        options.dataDir = take("--data-dir");
         break;
       case "--dry-run":
         options.dryRun = true;
@@ -70,6 +74,7 @@ export function parseArgs(argv, { defaultRegions = [], today = null } = {}) {
     dryRun: options.dryRun,
     fromRaw: options.fromRaw,
     merge: options.regions != null,
+    dataDir: options.dataDir,
   };
 }
 
