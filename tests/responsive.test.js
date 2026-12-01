@@ -117,6 +117,17 @@ describe("REGIONS-001 AC-NFR-001 行列の横スクロール", () => {
     expect(total).toBeLessThanOrEqual(195);
   });
 
+  // issue #40: リージョンの列の幅はコード (ap-northeast-1) で決まり、375px でデータの列が 1 列半しか見えなかった。
+  it("768px 以下ではリージョンコードを最初のハイフンの後ろで折り、列の左右の余白を詰める", () => {
+    const mobile = regions.slice(regions.indexOf("@media (max-width: 768px)"));
+    const desktop = regions.slice(0, regions.indexOf("@media (max-width: 768px)"));
+    expect(mobile).toMatch(/\.rg-code-area\s*\{[^}]*display:\s*block/);
+    // デスクトップ幅では折らない
+    expect(desktop).not.toContain("rg-code-area");
+    expect(mobile).toMatch(/table\.matrix td\.mx\s*\{[^}]*padding-left:\s*4px;[^}]*padding-right:\s*4px/);
+    expect(mobile).toMatch(/\.rg-ja\s*\{[^}]*max-width:\s*\d+px;[^}]*white-space:\s*normal/);
+  });
+
   it("色はトークンから取り、テーマ分岐を書かない", () => {
     expect(regions).not.toContain("data-theme");
     expect(regions).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);

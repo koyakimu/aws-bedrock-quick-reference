@@ -169,6 +169,12 @@ describe("AC-002 ビューは URL に載る", () => {
     expect([...providers]).toEqual(["Anthropic"]);
     const origin = [...document.querySelectorAll("#regions-matrix thead th.is-origin")];
     expect(origin.map((th) => th.querySelector(".rg-code").textContent)).toEqual(["eu-central-1"]);
+    // コードは最初のハイフンの後ろで 2 つに分けて持つ (狭い画面の折り返し用。AC-NFR-001)。文字列は 1 つのまま
+    const code = origin[0].querySelector(".rg-code");
+    expect([...code.children].map((span) => [span.className, span.textContent])).toEqual([
+      ["rg-code-area", "eu-"],
+      ["rg-code-rest", "central-1"],
+    ]);
     // 保持している値は「解釈できない指定」に数えない (SHARE-001 AC-012)。
     expect(app.share.notice.hidden).toBe(true);
     expect(app.filter.getState().provider).toEqual(["Anthropic"]);

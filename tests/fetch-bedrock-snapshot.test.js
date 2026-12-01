@@ -6,7 +6,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, utimes
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs, regionsFromNotes, USAGE } from "../scripts/lib/cli-args.mjs";
-import { listFoundationModels, listInferenceProfiles } from "../scripts/lib/aws-cli.mjs";
+import { CONNECT_TIMEOUT_SECONDS, defaultRunner, listFoundationModels, listInferenceProfiles } from "../scripts/lib/aws-cli.mjs";
 import { AccountKindMismatchError, collectFromRaw, runFromRaw, runSnapshot, summarize, serialize } from "../scripts/lib/snapshot.mjs";
 
 const fixture = (name) => new URL(`./fixtures/bedrock/${name}`, import.meta.url);
@@ -93,6 +93,22 @@ describe("CLI の引数解析", () => {
     expect(parsed.regions).toContain("ap-northeast-1");
     expect(parsed.regions).toContain("us-east-1");
     expect(parsed.regions.length).toBe(Object.keys(NOTES).length - 1);
+  });
+});
+
+describe("defaultRunner の接続タイムアウト (issue #41)", () => {
+  it("aws の引数の末尾に --cli-connect-timeout を足し、渡された引数は変えない", () => {
+    const calls = [];
+    const spawn = (command, args) => {
+      calls.push([command, args]);
+      return { status: 0, stdout: "{}", stderr: "" };
+    };
+    const args = ["bedrock", "list-foundation-models", "--region", "me-central-1"];
+    expect(defaultRunner(args, spawn)).toEqual({ status: 0, stdout: "{}", stderr: "" });
+    expect(calls).toEqual([["aws", [...args, "--cli-connect-timeout", String(CONNECT_TIMEOUT_SECONDS)]]]);
+    expect(args).toHaveLength(4);
+    // 既定の 60 秒より短い
+    expect(CONNECT_TIMEOUT_SECONDS).toBeLessThan(60);
   });
 });
 

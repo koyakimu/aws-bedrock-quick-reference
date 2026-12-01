@@ -199,7 +199,12 @@ export function mountRegionsView({
       fragment.appendChild(el("span", "origin-marker", t("regions.origin")));
     }
     fragment.appendChild(document.createElement("br"));
-    fragment.appendChild(el("span", "rg-code", column.code));
+    // コードは最初のハイフンの後ろで 2 つに分けて持つ。幅 768px 以下ではここで折り返して列を狭める
+    // (AC-NFR-001)。文字列としては 1 つのコードのまま (textContent は変わらない)。
+    const code = el("span", "rg-code");
+    const cut = column.code.indexOf("-") + 1;
+    code.append(el("span", "rg-code-area", column.code.slice(0, cut)), el("span", "rg-code-rest", column.code.slice(cut)));
+    fragment.appendChild(code);
     return fragment;
   }
 
