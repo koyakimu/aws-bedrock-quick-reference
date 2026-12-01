@@ -1,7 +1,7 @@
 ---
 spec_id: "DEPLOY-001"
 context: "deploy"
-version: 1
+version: 2
 issue_ref: null
 title: "GitHub Pages への公開"
 decision_refs:
@@ -40,7 +40,8 @@ decision_refs:
 ### AC-005 (権限の最小化)
 - **Given**: 公開用ワークフロー
 - **When**: `permissions` を確認する
-- **Then**: `contents: read` / `pages: write` / `id-token: write` のみが宣言されている（GitHub Pages の deploy に必要な範囲）
+- **Then**: ワークフロー全体の既定は `contents: read` だけで、`pages: write` / `id-token: write`（GitHub Pages の deploy に必要な範囲）は deploy ジョブにだけ付いている。build ジョブ（`npm ci` / `npm test` / `npm run build`）は書き込み権限を持たない
+- **And**: `.github/workflows/` のどのワークフローも、`uses:` の action をタグではなく 40 桁のコミット SHA で指定し、版（`v4.4.0` など）を行末のコメントに残している（タグは付け替えられるため）
 
 ### AC-006 (Error Case: テスト失敗で公開しない)
 - **Given**: `npm test` が失敗する変更を main に push する
@@ -101,7 +102,7 @@ decision_refs:
 | AC-002 | unit (vitest) | ビルド後に `dist/` のファイルが `index.html` 1 件であること、HTML に `<script src=` / `<link rel="stylesheet" href=` の外部参照が無いことを検証 |
 | AC-003 | e2e（Playwright MCP で公開 URL を開きスクリーンショットを手動確認） | コンソールエラーとネットワーク 404 が 0 件であることを確認。スクリーンショットはリポジトリに入れない |
 | AC-004 | unit (vitest) | `.github/workflows/` 配下の YAML に `aws-actions/` / `AWS_ACCESS_KEY` / `role-to-assume` の文字列が無いことを検証 |
-| AC-005 | unit (vitest) | ワークフロー YAML の `permissions` が想定の 3 キーのみであることを検証 |
+| AC-005 | unit (vitest) | `deploy.yml` の最上位の `permissions` が `contents: read` だけ、deploy ジョブが `pages: write` / `id-token: write` だけであることと、全ワークフローの最上位が `contents: read` だけ、`uses:` が 40 桁の SHA と版のコメントであることを検証 |
 | AC-006 | integration（ワークフロー実行の確認） | 意図的にテストを落としたブランチで、deploy ステップが skip され公開が変わらないことを確認 |
 | AC-007 | integration (vitest) | データファイルを削除・破損させた一時ディレクトリでビルドを走らせ、非ゼロ終了とメッセージを検証 |
 | AC-008 | unit (vitest) | `.gitignore` に `data/raw/` があること、`git ls-files data/raw` が空であること、ビルド成果物に 12 桁の数字列（アカウント ID）が無いことを検証 |
@@ -123,3 +124,8 @@ decision_refs:
 - 先例プロジェクト（aws-gpu-quick-reference）の deploy ワークフローを踏襲する
 - 先例にあるデータ自動更新のワークフロー（cron での価格取得など）は作らない。CI からの自動データ更新は技術設計 §8 でスコープ外
 - リアルタイム更新はしない（Design「What Not」5）。公開されるのは取得日が明示されたスナップショット
+
+## 変更履歴
+
+- **version 2** (2026-12-01): AC-005 を、書き込み権限をワークフロー全体ではなく deploy ジョブにだけ付ける形に改め、action をコミット SHA で固定することを足した（issue #29）
+- **version 1**: 初版
