@@ -45,3 +45,35 @@ it('buttons, slider and native scrolling stay synchronized; fitting and hidden t
   view.update();
   expect(controls.hidden).toBe(true);
 });
+
+// TABLE-001 AC-017: 上部に固定したバーは、開いた詳細パネルと縦に重なる間だけ隠す。
+it('hides the sticky controls while they overlap an open detail panel, and shows them again once scrolled away', () => {
+  vi.stubGlobal('ResizeObserver', class {
+    observe() {}
+    disconnect() {}
+  });
+  document.documentElement.lang = 'ja';
+  document.body.innerHTML =
+    '<div id="models-table"><table><tbody><tr class="detail-row"><td><div class="detail-panel"></div></td></tr></tbody></table></div>';
+  const frame = document.querySelector('#models-table');
+  Object.defineProperties(frame, {
+    clientWidth: { value: 800, configurable: true },
+    scrollWidth: { value: 1600, configurable: true },
+  });
+  const panel = frame.querySelector('.detail-panel');
+  let panelTop = 20;
+  panel.getBoundingClientRect = () => ({ top: panelTop, bottom: panelTop + 600 });
+  mountTableScroll(frame);
+  const controls = document.querySelector('.table-scroll-controls');
+  controls.getBoundingClientRect = () => ({ top: 0, bottom: 58 });
+  window.dispatchEvent(new Event('scroll'));
+  expect(controls.classList.contains('over-detail')).toBe(true);
+  // パネルの上端がバーより下に来たら (行を読んでいる間は) バーを出す。
+  panelTop = 300;
+  window.dispatchEvent(new Event('scroll'));
+  expect(controls.classList.contains('over-detail')).toBe(false);
+  // パネルが上に抜けきったときも出す。
+  panelTop = -700;
+  window.dispatchEvent(new Event('scroll'));
+  expect(controls.classList.contains('over-detail')).toBe(false);
+});

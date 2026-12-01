@@ -38,6 +38,19 @@ export function mountTableScroll(frame) {
   left.addEventListener('click', () => move(Math.max(0, frame.scrollLeft - frame.clientWidth / 2)));
   right.addEventListener('click', () => move(Math.min(Number(slider.max), frame.scrollLeft + frame.clientWidth / 2)));
   frame.addEventListener('scroll', sync, { passive: true });
+  // 上部に固定したバーは、開いた詳細パネルと縦に重なる間だけ隠す (TABLE-001 AC-017)。
+  // 重なっている間はパネルを読んでいるので、表の横移動は要らない。visibility で隠し、行の高さは動かさない。
+  function syncDetailOverlap() {
+    if (controls.hidden) {
+      controls.classList.remove('over-detail');
+      return;
+    }
+    const bar = controls.getBoundingClientRect();
+    const covering = [...frame.querySelectorAll('.detail-panel')].some((panel) => overlapsVertically(bar, panel.getBoundingClientRect()));
+    controls.classList.toggle('over-detail', covering);
+  }
+  window.addEventListener('scroll', syncDetailOverlap, { passive: true });
+  window.addEventListener('resize', syncDetailOverlap, { passive: true });
   const observer = new ResizeObserver(sync);
   let observedTable;
   function update() {
@@ -54,7 +67,13 @@ export function mountTableScroll(frame) {
       observedTable = table;
     }
     sync();
+    syncDetailOverlap();
   }
   update();
   return { update };
+}
+
+/** 2 つの矩形が縦方向に重なるか (高さ 0 の矩形は重ならない)。 */
+export function overlapsVertically(a, b) {
+  return a.bottom > a.top && b.bottom > b.top && a.top < b.bottom && b.top < a.bottom;
 }

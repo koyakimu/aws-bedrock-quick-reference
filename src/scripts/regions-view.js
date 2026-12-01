@@ -184,8 +184,11 @@ export function mountRegionsView({
   // --- 中身の組み立て ---
   function geoHeadContent(geo) {
     const fragment = document.createDocumentFragment();
-    // 辞書に無い geo はコードをそのまま見出しにする (AC-004 / FILTER-001 AC-020)。
-    fragment.append(document.createTextNode(`${geoAreaLabel(geo)} `), el("span", "geo-code", geo));
+    // 辞書に無い geo (other を含む) はコードをそのまま見出しにする (AC-004 / FILTER-001 AC-020)。
+    // そのときは名前の位置にもコードが来るので、コードを 2 回並べない。
+    const label = geoAreaLabel(geo);
+    if (label !== geo) fragment.append(document.createTextNode(`${label} `));
+    fragment.append(el("span", "geo-code", geo));
     return fragment;
   }
 
