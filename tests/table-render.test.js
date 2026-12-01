@@ -394,7 +394,8 @@ describe("AC-009 status が ok 以外のリージョンはすべて未取得", (
     expect(bodyRows()).toHaveLength(0);
     const option = [...select().options].find((o) => o.value === TOKYO);
     expect(option.textContent).toContain("（未取得）");
-    expect(option.classList.contains("denied")).toBe(true);
+    expect(option.classList.contains("unfetched")).toBe(true);
+    expect(option.classList.contains("denied")).toBe(false);
     expect(document.querySelector("#footnote .footnote-denied").textContent).toContain(TOKYO);
     // 分類 (cause) は画面に出さない (D-008)
     expect(document.body.textContent).not.toContain("timeout");

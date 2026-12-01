@@ -63,7 +63,7 @@ export function geoChipOptions(regionNotes) {
 /**
  * セル 1 つの状態 (AC-005)。
  *  - availability: models.json[M].availability[X] (キーが無ければ undefined)
- *  - status: fetch-log.json.regions[X].status
+ *  - status: fetch-log.json.regions[X].status (bedrock-view-model.mjs の regionStatus で引く。記録なしは "unknown")
  * 取得できなかった理由 (cause) は受け取らないし返さない (D-008)。
  */
 export function matrixCellState(availability, status) {
@@ -112,9 +112,4 @@ export function buildMatrixRows(models, { sort = DEFAULT_SORT, lang = "ja" } = {
  */
 export function unfetchedRegionCount(fetchLog, regionNotes) {
   return unfetchedRegions(fetchLog, regionNotes).length;
-}
-
-/** 1 リージョンの status。記録が無ければ null (= ok 以外なので未取得扱い)。 */
-export function statusOf(fetchLog, region) {
-  return fetchLog?.regions?.[region]?.status ?? null;
 }

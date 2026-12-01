@@ -357,20 +357,3 @@ function appendResidency(shell, lane, { modelId, policies }) {
 export function fitRegionMaps(root = document) {
   for (const figure of root.querySelectorAll('figure.flow')) fitters.get(figure)?.();
 }
-
-// レビュー用のリンク (#flow / #geo-map / #local-map / #global-map) で、最初の行の図を開いて見せる。
-if (typeof window !== 'undefined') {
-  window.addEventListener('load', () => {
-    const hash = location.hash;
-    if (!['#flow', '#geo-map', '#local-map', '#global-map'].includes(hash)) return;
-    requestAnimationFrame(() => {
-      const toggle = document.querySelector('#models-table .detail-toggle');
-      if (toggle && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
-      requestAnimationFrame(() => {
-        const lane = { '#local-map': 'inRegion', '#global-map': 'global', '#geo-map': 'geo' }[hash];
-        if (lane) document.querySelector(`.lane-tab[data-lane="${lane}"]`)?.click();
-        requestAnimationFrame(() => document.querySelector('.lane-panel:not([hidden]) figure.flow')?.scrollIntoView({ block: 'center' }));
-      });
-    });
-  });
-}

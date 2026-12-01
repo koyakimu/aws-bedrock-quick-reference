@@ -39,7 +39,9 @@ describe("AC-NFR-001 スマートフォン幅", () => {
   });
 
   it("768px 以下では固定列の幅を詰め、モデル名を折り返す", () => {
-    // base.css の 768px の規則は reference-layout.css の同じ media query が上書きするので、そちらを見る。
+    // 固定列の幅は reference-layout.css の 768px の規則だけが持つ。base.css に効かない重複を残さない (issue #37)。
+    expect(base).not.toContain("--col-provider-w");
+    expect(base).not.toMatch(/\.sticky-name\s*\{[^}]*width:/);
     const mobile = layout.slice(layout.indexOf("@media(max-width:768px)"));
     expect(mobile).toMatch(/:root\{--col-provider-w:\d+px\}/);
     expect(mobile).toMatch(/\.table-frame td\.sticky-name,\.table-frame th\.sticky-name\{[^}]*width:\d+px/);
@@ -131,6 +133,20 @@ describe("FEATURE-001 上段の固定見出し", () => {
     expect(table).toMatch(
       /\.table-frame > table > thead tr\.column-groups th\.sticky\.sticky-group-model\s*\{[^}]*position:\s*sticky;[^}]*left:\s*0/,
     );
+  });
+});
+
+describe("表を左右に移動するバー (TABLE-001 AC-017)", () => {
+  it("詳細パネルと重なる間は visibility で隠し、行の位置を動かさない", () => {
+    expect(polish).toMatch(/\.table-scroll-controls\.over-detail\s*\{\s*visibility:\s*hidden;\s*\}/);
+  });
+});
+
+describe("起点の選択肢の未取得の印", () => {
+  it("class 名は unfetched (画面の語「未取得」にそろえる。denied は残さない)", () => {
+    const header = read("styles/header.css");
+    expect(header).toMatch(/#source-region option\.unfetched\s*\{/);
+    expect(header).not.toContain("option.denied");
   });
 });
 

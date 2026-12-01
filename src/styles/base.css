@@ -171,19 +171,8 @@ a:hover {
     padding: var(--sp-3);
   }
 
-  /* 固定列が画面を占め切らないよう、モデル名を折り返させる。
-     max-width だけだと表のレイアウト計算が「1 文字ぶん」まで縮めてしまうので、
-     幅を固定して折り返し先の行幅を確保する */
-  :root {
-    --col-provider-w: 64px;
-  }
-  .table-frame td.sticky-name,
-  .table-frame th.sticky-name {
-    width: 148px;
-    min-width: 148px;
-    max-width: 148px;
-    white-space: normal;
-  }
+  /* 固定列の幅 (プロバイダ列とモデル名の列) は reference-layout.css の 768px の規則が持つ。
+     ここではモデル名の折り返し方だけを決める */
   .table-frame td.sticky-name .model-name-text {
     word-break: break-word;
   }

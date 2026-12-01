@@ -14,7 +14,6 @@ import {
   matrixCellState,
   matrixColumnGroups,
   matrixSourceRows,
-  statusOf,
   unfetchedRegionCount,
 } from "./regions-model.mjs";
 import {
@@ -23,7 +22,7 @@ import {
   applyFilters,
   providerOptions,
 } from "./filter-model.mjs";
-import { DEFAULT_SORT } from "./bedrock-view-model.mjs";
+import { DEFAULT_SORT, regionStatus } from "./bedrock-view-model.mjs";
 import { geoAreaLabel } from "./geo-labels.js";
 import { t, getLang, applyTranslations, LANG_CHANGED_EVENT } from "./i18n.js";
 import { regionName } from "./region-names.js";
@@ -205,7 +204,7 @@ export function mountRegionsView({
   }
 
   function cellOf(row, code) {
-    return matrixCellState(row.availability?.[code], statusOf(fetchLog, code));
+    return matrixCellState(row.availability?.[code], regionStatus(fetchLog, code).status);
   }
 
   function cellTitle(cell) {
