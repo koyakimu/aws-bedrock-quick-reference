@@ -5,8 +5,17 @@ import { spawnSync } from "node:child_process";
 
 // 引数は必ず配列で渡す。シェル文字列を組み立てない (プロファイル名などがそのまま
 // シェルに解釈されるのを避ける)。
-export function defaultRunner(args) {
-  const result = spawnSync("aws", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+// 接続できないリージョンで待つ時間を縮める。AWS CLI の --cli-connect-timeout の既定は 60 秒で、
+// 2026-12-01 の取得では me-central-1 / me-south-1 の 1 呼び出しが約 9 分かかった (issue #41)。
+// 5 秒にすると 1 呼び出し約 45 秒で timeout になる (実測。接続の試行が 9 回ほど行われる)。
+// 再試行の回数は、取得できるリージョンでのスロットリングに効くので既定のままにする。
+export const CONNECT_TIMEOUT_SECONDS = 5;
+
+export function defaultRunner(args, spawn = spawnSync) {
+  const result = spawn("aws", [...args, "--cli-connect-timeout", String(CONNECT_TIMEOUT_SECONDS)], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
   if (result.error) {
     return { status: -1, stdout: "", stderr: String(result.error.message ?? result.error) };
   }
