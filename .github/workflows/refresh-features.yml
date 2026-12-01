@@ -3,16 +3,16 @@ name: Refresh model features
 # docs のモデルカード (英語版 .md) から機能表を取り直し、差分があれば PR を作る (FEATURE-001 / D-016)。
 # AWS の認証情報は使わない (D-002)。取得先は公開の docs だけ。
 # 前提: リポジトリ設定 "Allow GitHub Actions to create and approve pull requests" を有効にする。
-# GITHUB_TOKEN で作った PR は他の workflow を起動しないので、テストはこの job の中で走らせる。
+# GITHUB_TOKEN で作った PR は他の workflow を起動しないので、テストはこの workflow の中で走らせる。
 on:
   schedule:
     - cron: "0 21 * * 0"   # 月曜 JST 06:00 (週 1 回)
   workflow_dispatch:
 
-# bot ブランチへの push と PR の作成・更新に要る範囲のみ
+# 既定は読み取りだけ。書き込みは PR を作る pr ジョブにだけ渡す (FEATURE-001 AC-016)。
+# npm ci と docs の取得は refresh ジョブで、書き込み権限の無いトークンのまま走らせる。
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: refresh-features
@@ -21,36 +21,60 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    outputs:
+      date: ${{ steps.fetch.outputs.date }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
 
       - run: npm ci
 
-      # 安全弁 (guard) が働くと終了コード 1 で落ち、以降のステップは走らない (PR を作らない)
+      # 安全弁 (guard) が働くと終了コード 1 で落ち、以降のステップと pr ジョブは走らない (PR を作らない)
       - name: Fetch features from docs
+        id: fetch
         run: |
           DATE=$(TZ=Asia/Tokyo date +%F)
           echo "DATE=$DATE" >> "$GITHUB_ENV"
+          echo "date=$DATE" >> "$GITHUB_OUTPUT"
           node scripts/fetch-bedrock-features.mjs --date "$DATE"
 
       - run: npm test
 
-      # PR 本文は 60,000 文字で切るので、全文は artifact に残す (差分が無い日も残す)
-      - uses: actions/upload-artifact@v4
+      # pr ジョブへ渡す取得結果。PR 本文は 60,000 文字で切るので、summary.md の全文もここに残る (差分が無い日も残す)。
+      # 複数の path の共通の親 (data/) が artifact の根になる
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: features-summary
-          path: data/raw/${{ env.DATE }}/features/summary.md
-          if-no-files-found: ignore
+          name: features-refresh
+          path: |
+            data/features.json
+            data/raw/${{ env.DATE }}/features/summary.md
+          if-no-files-found: error
+
+  pr:
+    needs: refresh
+    runs-on: ubuntu-latest
+    # bot ブランチへの push と PR の作成・更新に要る範囲のみ
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # refresh ジョブの data/features.json と summary.md を、チェックアウトした data/ の上に置く
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: features-refresh
+          path: data
 
       - name: Open or update PR
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: bot/refresh-features
+          DATE: ${{ needs.refresh.outputs.date }}
         run: |
           if [ -z "$(git status --porcelain -- data/features.json)" ]; then
             echo "no changes"

@@ -1,7 +1,7 @@
 ---
 spec_id: "FEATURE-001"
 context: "features"
-version: 2
+version: 3
 issue_ref: null
 title: "公式 docs のモデルカードにある機能表の取り込みと、表・詳細パネルでの表示"
 decision_refs:
@@ -134,7 +134,7 @@ docs は頻繁に変わるので、手で転記せず **週 1 回取り直して
 ### AC-015 (定期取得と差分の PR)
 - **Given**: `.github/workflows/refresh-features.yml`
 - **When**: `schedule`（毎週日曜 UTC 21:00 = 月曜 JST 06:00）または `workflow_dispatch` で起動する
-- **Then**: checkout → setup-node 22 → `npm ci` → `node scripts/fetch-bedrock-features.mjs` → `npm test` の順に走り、`data/features.json` に差分があれば固定ブランチ `bot/refresh-features` に commit して force push し、PR を作る（既に開いていれば本文だけ更新する）。差分が無ければ何もしない
+- **Then**: refresh ジョブで checkout → setup-node 22 → `npm ci` → `node scripts/fetch-bedrock-features.mjs` → `npm test` の順に走り、`data/features.json` と `summary.md` を artifact に残す。refresh の成功を待つ pr ジョブがそれを受け取り、`data/features.json` に差分があれば固定ブランチ `bot/refresh-features` に commit して force push し、PR を作る（既に開いていれば本文だけ更新する）。差分が無ければ何もしない
   - PR 本文は AC-002 の `summary.md`（モデルごとの機能の増減、`unknownFeatures`、`unmatchedCards`）
   - `npm test` が PR 作成より前にあるので、テストが落ちれば PR は作られない
   - 公開は従来どおり、メンテナが PR を main に merge したときに `deploy.yml` が行う。**docs の変化が自動で公開されることは無い**
@@ -142,7 +142,7 @@ docs は頻繁に変わるので、手で転記せず **週 1 回取り直して
 ### AC-016 (workflow の権限)
 - **Given**: `.github/workflows/refresh-features.yml`
 - **When**: 中身を読む
-- **Then**: `permissions` は `contents: write` と `pull-requests: write` の 2 つだけ。**AWS の認証要素を一切持たない**（`aws-` で始まる action、`AWS_` の env、`role-to-assume` が無い。D-002）
+- **Then**: ワークフロー全体の `permissions` の既定は `contents: read` だけで、`contents: write` と `pull-requests: write` の 2 つは PR を作る pr ジョブにだけ付く。`npm ci` と docs の取得は書き込み権限の無い refresh ジョブで走る。**AWS の認証要素を一切持たない**（`aws-` で始まる action、`AWS_` の env、`role-to-assume` が無い。D-002）
 - **And**: 前提として、リポジトリ設定 *Allow GitHub Actions to create and approve pull requests* が有効になっている（オーナー作業。D-016）
 
 ### AC-017 (Explicit Prompt Caching を Prompt caching の表から補う)
@@ -209,7 +209,7 @@ docs は頻繁に変わるので、手で転記せず **週 1 回取り直して
 | AC-013 | unit + integration (vitest, jsdom) | `buildFeatureRows` の並びと絞り方を検証。Sonnet 5.5 で Guardrails が runtime ✓ / mantle ✕、Prompt caching の 512、Computer use の行、モデルカードへのリンク先を検証 |
 | AC-014 | integration (jsdom, vitest) | `byModel` に無いモデルで「記載がありません」が出ること、`features` が空で列も脚注も出ず例外にならず、行数が変わらないことを検証。取得失敗（カードの値 `null`）が `failedCards` に数えられ例外にならないことを検証（node） |
 | AC-015 | unit (vitest, node) | `tests/refresh-features-workflow.test.js` で `on.schedule[0].cron === "0 21 * * 0"`、`workflow_dispatch` があること、fetch のステップがあり `npm test` が PR 作成より前にあることを検証 |
-| AC-016 | unit (vitest, node) | 同ファイルで `permissions` が `{ contents: "write", "pull-requests": "write" }` と完全一致し、AWS の認証要素が無いことを検証。既存の「どの YAML にも AWS 認証要素が無い」テストが新ファイルも対象にすることを確認 |
+| AC-016 | unit (vitest, node) | 同ファイルで最上位の `permissions` が `{ contents: "read" }`、pr ジョブが `{ contents: "write", "pull-requests": "write" }` と完全一致し、refresh ジョブが `permissions` を持たず、AWS の認証要素が無いことを検証。既存の「どの YAML にも AWS 認証要素が無い」テストが新ファイルも対象にすることを確認 |
 
 ## Deliverable Previews
 
@@ -242,7 +242,7 @@ docs は頻繁に変わるので、手で転記せず **週 1 回取り直して
 
 ## 委譲する非機能要件
 
-- **セキュリティレビュー: 不要。** 取得先は認証不要の公開 URL（英語版の公式 docs）で、取り込む値は機能名・対応可否・docs の文字列だけ。workflow は AWS の認証要素を持たず、GitHub の権限は `contents: write` / `pull-requests: write` に限る（AC-016）
+- **セキュリティレビュー: 不要。** 取得先は認証不要の公開 URL（英語版の公式 docs）で、取り込む値は機能名・対応可否・docs の文字列だけ。workflow は AWS の認証要素を持たず、GitHub の権限は PR を作るジョブの `contents: write` / `pull-requests: write` に限る（AC-016）
 - **a11y**: 列ピッカーはチェックボックスの一覧で、Tab で到達し Space で切り替えられることを**手動チェック**で確認する。機能列のセルは AC-011 の読み上げラベルを持つ
 
 ## Notes
@@ -254,5 +254,6 @@ docs は頻繁に変わるので、手で転記せず **週 1 回取り直して
 
 ## 変更履歴
 
+- **version 3** (2026-12-01): AC-015 / AC-016 を、取得とテストの refresh ジョブ（読み取りだけ）と PR を作る pr ジョブ（書き込み）に分けた構成に改めた（issue #29）
 - **version 2** (2026-11-30): Test Strategy の AC-009 を、使われていなかった `featureSortValue`（2 子列をまとめた並べ替えの値）から、表が実際に使う子列ごとの `featureStateRank` に改めた。挙動は変えない（issue #29）
 - **version 1** (2026-10-06): 初版。設計 `docs/superpowers/specs/2026-10-06-model-features-design.md`
