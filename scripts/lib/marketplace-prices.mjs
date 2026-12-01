@@ -156,7 +156,7 @@ export function normalizeMarketplaceOffers(rawByModel, models) {
  * prices.json の checkPriceGuard と同じ形。marketplace-prices.json が欠けると、続く prices.json の
  * 取り込みで Marketplace 由来の単価だけが黙って消え、checkPriceGuard (全体の半分) では止まらないため。
  *
- * - failed: 「Agreement not supported for this model」以外で失敗したモデル ID の配列。1 件でもあれば止める
+ * - failed: 「Agreement not supported for this model」と問い合わせ先のリージョンに無いモデル以外で失敗したモデル ID の配列。1 件でもあれば止める
  *   (認証切れ・権限不足・JSON の破損など。どれも取り直せば直るので、欠けたまま書かない)
  * - byModel が前回の marketplace-prices.json の半分未満なら止める。前回が無ければ (初回) 比べない
  *

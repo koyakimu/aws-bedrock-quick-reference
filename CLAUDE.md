@@ -141,7 +141,8 @@ node scripts/fetch-bedrock-prices.mjs
 ```
 
 `aws` を呼ぶので、エージェントから実行するときは Bash のサンドボックスを外す。Marketplace 経由でないモデルは
-`Agreement not supported for this model` になり、数えるだけで失敗にしない。それ以外の失敗が 1 件でもあるか、
+`Agreement not supported for this model` に、問い合わせ先のリージョン (既定 `us-east-1`) に無いモデルは
+`The provided model identifier is invalid` になり、どちらも数えるだけで失敗にしない。それ以外の失敗が 1 件でもあるか、
 `byModel` が前回の `data/marketplace-prices.json` の半分未満なら、書かずに終了コード 1 で終わる
 (PRICE-001 AC-014)。`--dry-run` は取得と生データの保存だけ行う。
 

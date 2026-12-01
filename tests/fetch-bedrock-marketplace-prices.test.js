@@ -70,18 +70,20 @@ describe("PRICE-001 AC-014 安全弁 (checkMarketplaceGuard)", () => {
 // --- runMarketplace (偽の runner と一時ディレクトリ) ----------------------------
 
 const NOT_SUPPORTED = "An error occurred (ValidationException) when calling the ListFoundationModelAgreementOffers operation: Agreement not supported for this model";
+const NOT_IN_REGION = "An error occurred (ValidationException) when calling the ListFoundationModelAgreementOffers operation: The provided model identifier is invalid.";
 const EXPIRED = "Error when retrieving token from sso: Token has expired and refresh failed";
 const offerJson = (offerId) =>
   JSON.stringify({
     offers: [{ offerId, termDetails: { usageBasedPricingTerm: { rateCard: [{ dimension: "input_tokens_standard", price: "1", unit: "Units" }, { dimension: "output_tokens_standard", price: "2", unit: "Units" }] } } }],
   });
 
-// モデル ID ごとに応答を決める偽の runner。plan[modelId] が "offer" / "unsupported" / "expired"。
+// モデル ID ごとに応答を決める偽の runner。plan[modelId] が "offer" / "unsupported" / "not-in-region" / "expired"。
 const planRunner = (plan) => (args) => {
   const modelId = args[args.indexOf("--model-id") + 1];
   const kind = plan[modelId] ?? "unsupported";
   if (kind === "offer") return { status: 0, stdout: offerJson(`offer-${modelId}`), stderr: "" };
   if (kind === "expired") return { status: 255, stdout: "", stderr: EXPIRED };
+  if (kind === "not-in-region") return { status: 254, stdout: "", stderr: NOT_IN_REGION };
   return { status: 254, stdout: "", stderr: NOT_SUPPORTED };
 };
 
@@ -106,6 +108,19 @@ describe("runMarketplace の安全弁と --dry-run (PRICE-001 AC-014)", () => {
     expect(result.guard).toBeNull();
     expect(result.failed).toEqual([]);
     expect(Object.keys(JSON.parse(readFileSync(dirs.outputPath, "utf8")).byModel)).toEqual(["a.one", "b.two"]);
+  });
+
+  it("問い合わせ先のリージョンに無いモデルは失敗に数えず、.err も残さずに書き出す", () => {
+    const dirs = setup();
+    const lines = [];
+    const result = run(dirs, planRunner({ "a.one": "offer", "b.two": "not-in-region" }), { log: (text) => lines.push(text) });
+    expect(result.guard).toBeNull();
+    expect(result.failed).toEqual([]);
+    expect(Object.keys(JSON.parse(readFileSync(dirs.outputPath, "utf8")).byModel)).toEqual(["a.one"]);
+    expect(existsSync(join(dirs.rawRoot, "2026-10-08", "marketplace", "marketplace-b.two.err"))).toBe(false);
+    expect(lines.join("")).toContain("not in us-east-1: 1");
+    // 読み直しでも失敗に数えない
+    expect(run(dirs, () => { throw new Error("aws を呼ばない"); }, { fromRaw: "2026-10-08" }).guard).toBeNull();
   });
 
   it("認証切れが 1 件でもあれば既存の marketplace-prices.json を 1 バイトも変えず、原文は .err にだけ残す", () => {

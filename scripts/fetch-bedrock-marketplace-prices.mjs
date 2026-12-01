@@ -7,7 +7,7 @@
 //   node scripts/fetch-bedrock-marketplace-prices.mjs --from-raw YYYY-MM-DD [--dry-run]
 //
 // 書き出した後に node scripts/fetch-bedrock-prices.mjs --from-raw <日付> を走らせると prices.json に反映される。
-// 「Agreement not supported」以外の失敗が 1 件でもあるか、offer の単価があるモデルが前回の半分未満なら
+// 「Agreement not supported」と問い合わせ先のリージョンに無いモデル以外の失敗が 1 件でもあるか、offer の単価があるモデルが前回の半分未満なら
 // data/marketplace-prices.json を書かずに終了コード 1 で終わる (PRICE-001 AC-014)。
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -96,6 +96,7 @@ export function runMarketplace({
   } else {
     mkdirSync(rawDir, { recursive: true });
     let notSupported = 0;
+    let notInRegion = 0;
     for (const modelId of Object.keys(models).sort()) {
       // 同じ日付で取り直すと前回の .json / .err が残り、--from-raw が新旧を混ぜて読んでしまう。先に消す。
       for (const name of [rawName(modelId), errName(modelId)]) rmSync(join(rawDir, name), { force: true });
@@ -105,6 +106,9 @@ export function runMarketplace({
         rawByModel[modelId] = result.json;
       } else if (result.notSupported) {
         notSupported += 1;
+      } else if (result.notInRegion) {
+        // 問い合わせ先のリージョンに無いモデル。失敗ではないので安全弁に数えない (PRICE-001 AC-014)。
+        notInRegion += 1;
       } else {
         // 認証切れなどの失敗。原文は生データ側にだけ残す (D-008)。
         writeFileSync(join(rawDir, errName(modelId)), result.stderr ?? "");
@@ -112,7 +116,7 @@ export function runMarketplace({
         log(`${modelId}: failed (see data/raw/${date}/marketplace/)\n`);
       }
     }
-    log(`offers: ${Object.keys(rawByModel).length} / not on Marketplace: ${notSupported} / failed: ${failed.length}\n`);
+    log(`offers: ${Object.keys(rawByModel).length} / not on Marketplace: ${notSupported} / not in ${region}: ${notInRegion} / failed: ${failed.length}\n`);
   }
 
   const { byModel, unmatchedImages } = normalizeMarketplaceOffers(rawByModel, models);
