@@ -5,12 +5,18 @@
   "Claude (100K)": null,
   "Claude 2.0": null,
   "Claude 2.1": null,
+  "Claude 3 Haiku": null,
   "Claude 3 Opus": null,
+  "Claude 3 Sonnet": null,
   "Claude 3.5 Haiku": null,
+  "Claude 3.5 Sonnet": null,
+  "Claude 3.5 Sonnet v2": null,
+  "Claude 3.7 Sonnet": null,
   "Claude Instant": null,
   "Claude Instant (100K)": null,
   "Claude Mythos 5": null,
   "Claude Mythos 5.1": null,
+  "Claude Mythos 5.2": null,
   "Claude Mythos Preview": null,
   "Claude Opus 4": null,
   "Claude Sonnet 4": null,
@@ -18,6 +24,8 @@
   "Cohere Command R+": null,
   "Cohere Generate Model - Command": null,
   "Cohere Generate Model - Command-Light": null,
+  "Jamba 1.5 Large": null,
+  "Jamba 1.5 Mini": null,
   "Jamba-Instruct": null,
   "Jurassic-2 Mid": null,
   "Jurassic-2 Ultra": null,
@@ -103,6 +111,9 @@
   "Stable Diffusion 3.5 Large v1.0": [
     "stability.sd3-5-large-v1:0"
   ],
+  "OpenAI Daybreak Blue: GPT-5.6 Sol": null,
+  "OpenAI Daybreak Red: GPT-5.6 Cyber": null,
+  "Stability AI Image Services": null,
   "Stable Diffusion 3 Large v1.0": null,
   "Stable Image Core": [
     "stability.stable-image-core-v1:1"

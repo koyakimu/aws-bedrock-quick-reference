@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-10-26T04:03:05.268Z",
-  "publicationDate": "2026-10-16T21:08:06Z",
+  "generatedAt": "2026-12-01T01:50:02.228Z",
+  "publicationDate": "2026-11-29T01:48:22Z",
   "source": {
     "index": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
     "offers": {
@@ -9,37 +9,9 @@
     }
   },
   "unmapped": 0,
-  "outOfScope": 3655,
-  "ignored": 737,
+  "outOfScope": 4289,
+  "ignored": 1477,
   "byModel": {
-    "ai21.jamba-1-5-large-v1:0": {
-      "eu-central-1": {
-        "standard": {
-          "input": 2,
-          "output": 8
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 2,
-          "output": 8
-        }
-      }
-    },
-    "ai21.jamba-1-5-mini-v1:0": {
-      "eu-central-1": {
-        "standard": {
-          "input": 0.2,
-          "output": 0.4
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 0.2,
-          "output": 0.4
-        }
-      }
-    },
     "amazon.nova-2-5-sonic": {
       "ap-northeast-1": {
         "standard": {
@@ -3715,1294 +3687,6 @@
         }
       }
     },
-    "anthropic.claude-3-5-sonnet-20240620-v1:0": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "us-east-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "us-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      }
-    },
-    "anthropic.claude-3-5-sonnet-20241022-v2:0": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-northeast-3": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-north-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "us-east-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "us-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      }
-    },
-    "anthropic.claude-3-7-sonnet-20250219-v1:0": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "ap-northeast-3": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "eu-north-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "eu-west-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "eu-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "us-east-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      },
-      "us-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        },
-        "cacheRead": {
-          "input": 0.3
-        },
-        "cacheWrite": {
-          "input": 3.75
-        }
-      }
-    },
-    "anthropic.claude-3-haiku-20240307-v1:0": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ca-central-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-west-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-west-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "sa-east-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "us-east-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "us-west-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      }
-    },
-    "anthropic.claude-3-haiku-20240307-v1:0:200k": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ca-central-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-west-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-west-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "sa-east-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "us-east-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "us-west-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      }
-    },
-    "anthropic.claude-3-haiku-20240307-v1:0:48k": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "ca-central-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-west-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-west-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "sa-east-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "us-east-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      },
-      "us-west-2": {
-        "standard": {
-          "input": 0.25,
-          "output": 1.25
-        },
-        "batch": {
-          "input": 0.125,
-          "output": 0.625
-        }
-      }
-    },
-    "anthropic.claude-3-sonnet-20240229-v1:0": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ca-central-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "sa-east-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "us-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      }
-    },
-    "anthropic.claude-3-sonnet-20240229-v1:0:200k": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ca-central-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "sa-east-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "us-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      }
-    },
-    "anthropic.claude-3-sonnet-20240229-v1:0:28k": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "ca-central-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "sa-east-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "us-east-1": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      },
-      "us-west-2": {
-        "standard": {
-          "input": 3,
-          "output": 15
-        },
-        "batch": {
-          "input": 1.5,
-          "output": 7.5
-        }
-      }
-    },
     "anthropic.claude-fable-5": {
       "ap-northeast-1": {
         "global": {
@@ -5572,6 +4256,312 @@
         },
         "globalCacheWrite": {
           "input": 12.5
+        }
+      }
+    },
+    "anthropic.claude-fable-5-2": {
+      "ap-northeast-1": {
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ap-northeast-2": {
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ap-northeast-3": {
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ap-south-1": {
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ap-southeast-1": {
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ap-southeast-2": {
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ca-central-1": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "eu-central-1": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "eu-north-1": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "eu-west-1": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "eu-west-2": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "eu-west-3": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "sa-east-1": {
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "us-east-1": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "us-east-2": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "us-west-1": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "us-west-2": {
+        "standard": {
+          "input": 8.8,
+          "output": 44
+        },
+        "global": {
+          "input": 8,
+          "output": 40
+        },
+        "cacheRead": {
+          "input": 0.22
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.2
+        },
+        "globalCacheWrite": {
+          "input": 10
         }
       }
     },
@@ -20508,1414 +19498,118 @@
       }
     },
     "openai.gpt-5.4": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "ap-northeast-3": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
       "ca-central-1": {
         "standard": {
           "input": 2.75,
+          "output": 16.5,
           "longContext": {
             "input": 5.5,
             "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "eu-north-1": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "eu-west-2": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
-        }
-      },
-      "sa-east-1": {
-        "standard": {
-          "input": 2.75,
-          "longContext": {
-            "input": 5.5,
-            "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "cacheRead": {
-          "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
+          }
         }
       },
       "us-east-1": {
         "standard": {
           "input": 2.75,
+          "output": 16.5,
           "longContext": {
             "input": 5.5,
             "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
+          }
         },
         "cacheRead": {
           "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
         }
       },
       "us-east-2": {
         "standard": {
           "input": 2.75,
+          "output": 16.5,
           "longContext": {
             "input": 5.5,
             "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
+          }
         },
         "cacheRead": {
           "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
         }
       },
       "us-west-1": {
         "standard": {
           "input": 2.75,
+          "output": 16.5,
           "longContext": {
             "input": 5.5,
             "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
+          }
         },
         "cacheRead": {
           "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
         }
       },
       "us-west-2": {
         "standard": {
           "input": 2.75,
+          "output": 16.5,
           "longContext": {
             "input": 5.5,
             "output": 24.75
-          },
-          "output": 16.5
-        },
-        "global": {
-          "input": 2.5,
-          "longContext": {
-            "input": 5,
-            "output": 22.5
-          },
-          "output": 15
-        },
-        "batch": {
-          "input": 1.375,
-          "output": 8.25
+          }
         },
         "cacheRead": {
           "input": 0.275
-        },
-        "priority": {
-          "input": 5.5,
-          "output": 33
-        },
-        "flex": {
-          "input": 1.375,
-          "output": 8.25
-        },
-        "globalBatch": {
-          "input": 1.25,
-          "output": 7.5
-        },
-        "globalCacheRead": {
-          "input": 0.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-5l5a5izq5fbec"
         }
       }
     },
     "openai.gpt-5.5": {
-      "ap-northeast-1": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "ap-northeast-2": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "ap-northeast-3": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "ap-south-1": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "ap-southeast-1": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "ap-southeast-2": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
       "ca-central-1": {
         "standard": {
-          "input": 5.5,
+          "input": 0.55,
+          "output": 33,
           "longContext": {
             "input": 11,
             "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "eu-central-1": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "eu-north-1": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "eu-west-2": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "eu-west-3": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
-        }
-      },
-      "sa-east-1": {
-        "standard": {
-          "input": 5.5,
-          "longContext": {
-            "input": 11,
-            "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
+          }
         }
       },
       "us-east-1": {
         "standard": {
           "input": 5.5,
+          "output": 33,
           "longContext": {
-            "input": 11,
+            "input": 1.1,
             "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
+          }
         }
       },
       "us-east-2": {
         "standard": {
-          "input": 5.5,
+          "input": 0.55,
+          "output": 33,
           "longContext": {
             "input": 11,
             "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
+          }
         }
       },
       "us-west-1": {
         "standard": {
           "input": 5.5,
+          "output": 33,
           "longContext": {
-            "input": 11,
+            "input": 1.1,
             "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
+          }
         }
       },
       "us-west-2": {
         "standard": {
           "input": 5.5,
+          "output": 33,
           "longContext": {
             "input": 11,
             "output": 49.5
-          },
-          "output": 33
-        },
-        "global": {
-          "input": 5,
-          "longContext": {
-            "input": 10,
-            "output": 45
-          },
-          "output": 30
-        },
-        "batch": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "cacheRead": {
-          "input": 0.55
-        },
-        "priority": {
-          "input": 13.75,
-          "output": 82.5
-        },
-        "flex": {
-          "input": 2.75,
-          "output": 16.5
-        },
-        "globalBatch": {
-          "input": 2.5,
-          "output": 15
-        },
-        "globalCacheRead": {
-          "input": 0.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-rtwlbb46hcxpw"
+          }
         }
       }
     },
@@ -21923,565 +19617,357 @@
       "ap-northeast-1": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "ap-northeast-2": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "ap-northeast-3": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "ap-south-1": {
         "standard": {
           "input": 0.22,
+          "output": 1.32,
           "longContext": {
             "input": 0.44,
             "output": 1.98
-          },
-          "output": 1.32
+          }
         },
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "batch": {
-          "input": 0.11,
-          "output": 0.66
+          }
         },
         "cacheRead": {
-          "input": 0.11
+          "input": 0.022
         },
         "cacheWrite": {
-          "input": 1.375
-        },
-        "priority": {
-          "input": 0.44,
-          "output": 2.64
-        },
-        "flex": {
-          "input": 0.11,
-          "output": 0.66
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          "input": 0.275
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "ap-southeast-1": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "ap-southeast-2": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "ca-central-1": {
         "standard": {
           "input": 0.22,
+          "output": 1.32,
           "longContext": {
             "input": 0.44,
             "output": 1.98
-          },
-          "output": 1.32
+          }
         },
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "batch": {
-          "input": 0.11,
-          "output": 0.66
+          }
         },
         "cacheRead": {
-          "input": 0.11
+          "input": 0.022
         },
         "cacheWrite": {
-          "input": 1.375
-        },
-        "priority": {
-          "input": 0.44,
-          "output": 2.64
-        },
-        "flex": {
-          "input": 0.11,
-          "output": 0.66
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          "input": 0.275
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "eu-central-1": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "eu-north-1": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "eu-west-1": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "eu-west-2": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "eu-west-3": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "sa-east-1": {
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "us-east-1": {
         "standard": {
           "input": 0.22,
+          "output": 1.32,
           "longContext": {
             "input": 0.44,
             "output": 1.98
-          },
-          "output": 1.32
+          }
         },
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "batch": {
-          "input": 0.11,
-          "output": 0.66
+          }
         },
         "cacheRead": {
-          "input": 0.11
+          "input": 0.022
         },
         "cacheWrite": {
-          "input": 1.375
-        },
-        "priority": {
-          "input": 0.44,
-          "output": 2.64
-        },
-        "flex": {
-          "input": 0.11,
-          "output": 0.66
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          "input": 0.275
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "us-east-2": {
         "standard": {
           "input": 0.22,
+          "output": 1.32,
           "longContext": {
             "input": 0.44,
             "output": 1.98
-          },
-          "output": 1.32
+          }
         },
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "batch": {
-          "input": 0.11,
-          "output": 0.66
+          }
         },
         "cacheRead": {
-          "input": 0.11
+          "input": 0.022
         },
         "cacheWrite": {
-          "input": 1.375
-        },
-        "priority": {
-          "input": 0.44,
-          "output": 2.64
-        },
-        "flex": {
-          "input": 0.11,
-          "output": 0.66
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          "input": 0.275
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "us-west-1": {
         "standard": {
           "input": 0.22,
+          "output": 1.32,
           "longContext": {
             "input": 0.44,
             "output": 1.98
-          },
-          "output": 1.32
+          }
         },
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "batch": {
-          "input": 0.11,
-          "output": 0.66
+          }
         },
         "cacheRead": {
-          "input": 0.11
+          "input": 0.022
         },
         "cacheWrite": {
-          "input": 1.375
-        },
-        "priority": {
-          "input": 0.44,
-          "output": 2.64
-        },
-        "flex": {
-          "input": 0.11,
-          "output": 0.66
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          "input": 0.275
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       },
       "us-west-2": {
         "standard": {
           "input": 0.22,
+          "output": 1.32,
           "longContext": {
             "input": 0.44,
             "output": 1.98
-          },
-          "output": 1.32
+          }
         },
         "global": {
           "input": 0.2,
+          "output": 1.2,
           "longContext": {
             "input": 0.4,
             "output": 1.8
-          },
-          "output": 1.2
-        },
-        "batch": {
-          "input": 0.11,
-          "output": 0.66
+          }
         },
         "cacheRead": {
-          "input": 0.11
+          "input": 0.022
         },
         "cacheWrite": {
-          "input": 1.375
-        },
-        "priority": {
-          "input": 0.44,
-          "output": 2.64
-        },
-        "flex": {
-          "input": 0.11,
-          "output": 0.66
-        },
-        "globalBatch": {
-          "input": 0.1,
-          "output": 0.6
+          "input": 0.275
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.02
         },
         "globalCacheWrite": {
-          "input": 1.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-bklbyf2ewuawu"
+          "input": 0.25
         }
       }
     },
@@ -22489,539 +19975,343 @@
       "ap-northeast-1": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "ap-northeast-2": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "ap-northeast-3": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "ap-south-1": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "ap-southeast-1": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "ap-southeast-2": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "ca-central-1": {
         "standard": {
           "input": 4.4,
+          "output": 22,
           "longContext": {
             "input": 8.8,
             "output": 33
-          },
-          "output": 22
+          }
         },
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "batch": {
-          "input": 2.2,
-          "output": 11
+          }
         },
         "cacheRead": {
-          "input": 0.55
+          "input": 0.44
         },
         "cacheWrite": {
-          "input": 6.875
-        },
-        "priority": {
-          "input": 8.8,
-          "output": 44
-        },
-        "flex": {
-          "input": 2.2,
-          "output": 11
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          "input": 5.5
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "eu-central-1": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "eu-north-1": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "eu-west-1": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "eu-west-2": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "eu-west-3": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "sa-east-1": {
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "us-east-1": {
         "standard": {
           "input": 4.4,
+          "output": 22,
           "longContext": {
             "input": 8.8,
             "output": 33
-          },
-          "output": 22
+          }
         },
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "batch": {
-          "input": 2.2,
-          "output": 11
+          }
         },
         "cacheRead": {
-          "input": 0.55
+          "input": 0.44
         },
         "cacheWrite": {
-          "input": 6.875
-        },
-        "priority": {
-          "input": 8.8,
-          "output": 44
-        },
-        "flex": {
-          "input": 2.2,
-          "output": 11
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          "input": 5.5
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "us-east-2": {
         "standard": {
           "input": 4.4,
+          "output": 22,
           "longContext": {
             "input": 8.8,
             "output": 33
-          },
-          "output": 22
+          }
         },
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "batch": {
-          "input": 2.2,
-          "output": 11
+          }
         },
         "cacheRead": {
-          "input": 0.55
+          "input": 0.44
         },
         "cacheWrite": {
-          "input": 6.875
-        },
-        "priority": {
-          "input": 8.8,
-          "output": 44
-        },
-        "flex": {
-          "input": 2.2,
-          "output": 11
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          "input": 5.5
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "us-west-1": {
         "standard": {
           "input": 4.4,
+          "output": 22,
           "longContext": {
             "input": 8.8,
             "output": 33
-          },
-          "output": 22
+          }
         },
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "batch": {
-          "input": 2.2,
-          "output": 11
+          }
         },
         "cacheRead": {
-          "input": 0.55
+          "input": 0.44
         },
         "cacheWrite": {
-          "input": 6.875
-        },
-        "priority": {
-          "input": 8.8,
-          "output": 44
-        },
-        "flex": {
-          "input": 2.2,
-          "output": 11
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          "input": 5.5
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       },
       "us-west-2": {
         "standard": {
           "input": 4.4,
+          "output": 22,
           "longContext": {
             "input": 8.8,
             "output": 33
-          },
-          "output": 22
+          }
         },
         "global": {
           "input": 4,
+          "output": 20,
           "longContext": {
             "input": 8,
             "output": 30
-          },
-          "output": 20
-        },
-        "batch": {
-          "input": 2.2,
-          "output": 11
+          }
         },
         "cacheRead": {
-          "input": 0.55
+          "input": 0.44
         },
         "cacheWrite": {
-          "input": 6.875
-        },
-        "priority": {
-          "input": 8.8,
-          "output": 44
-        },
-        "flex": {
-          "input": 2.2,
-          "output": 11
-        },
-        "globalBatch": {
-          "input": 2,
-          "output": 10
+          "input": 5.5
         },
         "globalCacheRead": {
-          "input": 0.5
+          "input": 0.4
         },
         "globalCacheWrite": {
-          "input": 6.25
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gnqokrqqvdbgw"
+          "input": 5
         }
       }
     },
@@ -23029,580 +20319,372 @@
       "ap-northeast-1": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "ap-northeast-2": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "ap-northeast-3": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "ap-south-1": {
         "standard": {
           "input": 2.2,
+          "output": 13.2,
           "longContext": {
             "input": 4.4,
             "output": 19.8
-          },
-          "output": 13.2
+          }
         },
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "batch": {
-          "input": 1.1,
-          "output": 6.6
+          }
         },
         "cacheRead": {
-          "input": 0.275
+          "input": 0.22
         },
         "cacheWrite": {
-          "input": 3.4375
-        },
-        "priority": {
-          "input": 4.4,
-          "output": 26.4
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 6.6
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          "input": 2.75
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "ap-southeast-1": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "ap-southeast-2": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "ca-central-1": {
         "standard": {
           "input": 2.2,
+          "output": 13.2,
           "longContext": {
             "input": 4.4,
             "output": 19.8
-          },
-          "output": 13.2
+          }
         },
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "batch": {
-          "input": 1.1,
-          "output": 6.6
+          }
         },
         "cacheRead": {
-          "input": 0.275
+          "input": 0.22
         },
         "cacheWrite": {
-          "input": 3.4375
-        },
-        "priority": {
-          "input": 4.4,
-          "output": 26.4
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 6.6
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          "input": 2.75
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "eu-central-1": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "eu-north-1": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "eu-west-1": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "eu-west-2": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "eu-west-3": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "sa-east-1": {
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          }
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "us-east-1": {
         "standard": {
           "input": 2.2,
+          "output": 13.2,
           "longContext": {
             "input": 4.4,
             "output": 19.8
-          },
-          "output": 13.2
+          }
         },
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "batch": {
-          "input": 1.1,
-          "output": 6.6
+          }
         },
         "cacheRead": {
-          "input": 0.275
+          "input": 0.22
         },
         "cacheWrite": {
-          "input": 3.4375
-        },
-        "priority": {
-          "input": 4.4,
-          "output": 26.4
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 6.6
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          "input": 2.75
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "us-east-2": {
         "standard": {
           "input": 2.2,
+          "output": 13.2,
           "longContext": {
             "input": 4.4,
             "output": 19.8
-          },
-          "output": 13.2
+          }
         },
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "batch": {
-          "input": 1.1,
-          "output": 6.6
+          }
         },
         "cacheRead": {
-          "input": 0.275
+          "input": 0.22
         },
         "cacheWrite": {
-          "input": 3.4375
-        },
-        "priority": {
-          "input": 4.4,
-          "output": 26.4
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 6.6
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          "input": 2.75
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "us-west-1": {
         "standard": {
           "input": 2.2,
+          "output": 13.2,
           "longContext": {
             "input": 4.4,
             "output": 19.8
-          },
-          "output": 13.2
+          }
         },
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "batch": {
-          "input": 1.1,
-          "output": 6.6
+          }
         },
         "cacheRead": {
-          "input": 0.275
+          "input": 0.22
         },
         "cacheWrite": {
-          "input": 3.4375
-        },
-        "priority": {
-          "input": 4.4,
-          "output": 26.4
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 6.6
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          "input": 2.75
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       },
       "us-west-2": {
         "standard": {
           "input": 2.2,
+          "output": 13.2,
           "longContext": {
             "input": 4.4,
             "output": 19.8
-          },
-          "output": 13.2
+          }
         },
         "global": {
           "input": 2,
+          "output": 12,
           "longContext": {
             "input": 4,
             "output": 18
-          },
-          "output": 12
-        },
-        "batch": {
-          "input": 1.1,
-          "output": 6.6
+          }
         },
         "cacheRead": {
-          "input": 0.275
+          "input": 0.22
         },
         "cacheWrite": {
-          "input": 3.4375
-        },
-        "priority": {
-          "input": 4.4,
-          "output": 26.4
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 6.6
-        },
-        "globalBatch": {
-          "input": 1,
-          "output": 6
+          "input": 2.75
         },
         "globalCacheRead": {
-          "input": 0.25
+          "input": 0.2
         },
         "globalCacheWrite": {
-          "input": 3.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-3dvyrx3okd4lq"
+          "input": 2.5
         }
       }
     },
     "openai.gpt-6-astra": {
       "ap-northeast-1": {
         "global": {
-          "input": 10,
-          "output": 50,
+          "input": 60,
+          "output": 300,
           "longContext": {
-            "input": 20,
+            "input": 120,
             "output": 75
           }
         },
         "globalCacheRead": {
-          "input": 1
+          "input": 6
         },
         "globalCacheWrite": {
           "input": 12.5
@@ -23610,8 +20692,8 @@
       },
       "ap-northeast-2": {
         "global": {
-          "input": 10,
-          "output": 50,
+          "input": 60,
+          "output": 300,
           "longContext": {
             "input": 20,
             "output": 75
@@ -23621,20 +20703,20 @@
           "input": 1
         },
         "globalCacheWrite": {
-          "input": 12.5
+          "input": 75
         }
       },
       "ap-northeast-3": {
         "global": {
           "input": 10,
-          "output": 50,
+          "output": 300,
           "longContext": {
-            "input": 20,
+            "input": 120,
             "output": 75
           }
         },
         "globalCacheRead": {
-          "input": 1
+          "input": 6
         },
         "globalCacheWrite": {
           "input": 12.5
@@ -23643,9 +20725,9 @@
       "ap-south-1": {
         "global": {
           "input": 10,
-          "output": 50,
+          "output": 300,
           "longContext": {
-            "input": 20,
+            "input": 120,
             "output": 75
           }
         },
@@ -23653,20 +20735,20 @@
           "input": 1
         },
         "globalCacheWrite": {
-          "input": 12.5
+          "input": 75
         }
       },
       "ap-southeast-1": {
         "global": {
-          "input": 10,
+          "input": 60,
           "output": 50,
           "longContext": {
-            "input": 20,
+            "input": 120,
             "output": 75
           }
         },
         "globalCacheRead": {
-          "input": 1
+          "input": 6
         },
         "globalCacheWrite": {
           "input": 12.5
@@ -23674,35 +20756,35 @@
       },
       "ap-southeast-2": {
         "global": {
-          "input": 10,
+          "input": 60,
           "output": 50,
           "longContext": {
             "input": 20,
-            "output": 75
+            "output": 450
           }
         },
         "globalCacheRead": {
-          "input": 1
+          "input": 6
         },
         "globalCacheWrite": {
-          "input": 12.5
+          "input": 75
         }
       },
       "ca-central-1": {
         "standard": {
           "input": 11,
-          "output": 55,
+          "output": 330,
           "longContext": {
             "input": 22,
-            "output": 82.5
+            "output": 495
           }
         },
         "global": {
           "input": 10,
           "output": 50,
           "longContext": {
-            "input": 20,
-            "output": 75
+            "input": 120,
+            "output": 450
           }
         },
         "cacheRead": {
@@ -23712,19 +20794,19 @@
           "input": 13.75
         },
         "globalCacheRead": {
-          "input": 1
+          "input": 6
         },
         "globalCacheWrite": {
-          "input": 12.5
+          "input": 75
         }
       },
       "eu-central-1": {
         "global": {
-          "input": 10,
+          "input": 60,
           "output": 50,
           "longContext": {
             "input": 20,
-            "output": 75
+            "output": 450
           }
         },
         "globalCacheRead": {
@@ -23737,10 +20819,10 @@
       "eu-north-1": {
         "global": {
           "input": 10,
-          "output": 50,
+          "output": 300,
           "longContext": {
             "input": 20,
-            "output": 75
+            "output": 450
           }
         },
         "globalCacheRead": {
@@ -23763,23 +20845,23 @@
           "input": 1
         },
         "globalCacheWrite": {
-          "input": 12.5
+          "input": 75
         }
       },
       "eu-west-2": {
         "global": {
-          "input": 10,
+          "input": 60,
           "output": 50,
           "longContext": {
-            "input": 20,
-            "output": 75
+            "input": 120,
+            "output": 450
           }
         },
         "globalCacheRead": {
-          "input": 1
+          "input": 6
         },
         "globalCacheWrite": {
-          "input": 12.5
+          "input": 75
         }
       },
       "eu-west-3": {
@@ -23788,11 +20870,11 @@
           "output": 50,
           "longContext": {
             "input": 20,
-            "output": 75
+            "output": 450
           }
         },
         "globalCacheRead": {
-          "input": 1
+          "input": 6
         },
         "globalCacheWrite": {
           "input": 12.5
@@ -23800,8 +20882,8 @@
       },
       "sa-east-1": {
         "global": {
-          "input": 10,
-          "output": 50,
+          "input": 60,
+          "output": 300,
           "longContext": {
             "input": 20,
             "output": 75
@@ -23811,16 +20893,16 @@
           "input": 1
         },
         "globalCacheWrite": {
-          "input": 12.5
+          "input": 75
         }
       },
       "us-east-1": {
         "standard": {
           "input": 11,
-          "output": 55,
+          "output": 330,
           "longContext": {
-            "input": 22,
-            "output": 82.5
+            "input": 132,
+            "output": 495
           }
         },
         "global": {
@@ -23832,7 +20914,7 @@
           }
         },
         "cacheRead": {
-          "input": 1.1
+          "input": 6.6
         },
         "cacheWrite": {
           "input": 13.75
@@ -23846,10 +20928,10 @@
       },
       "us-east-2": {
         "standard": {
-          "input": 11,
-          "output": 55,
+          "input": 66,
+          "output": 330,
           "longContext": {
-            "input": 22,
+            "input": 132,
             "output": 82.5
           }
         },
@@ -23862,16 +20944,16 @@
           }
         },
         "cacheRead": {
-          "input": 1.1
+          "input": 6.6
         },
         "cacheWrite": {
-          "input": 13.75
+          "input": 82.5
         },
         "globalCacheRead": {
-          "input": 1
+          "input": 6
         },
         "globalCacheWrite": {
-          "input": 12.5
+          "input": 75
         }
       },
       "us-west-1": {
@@ -23879,37 +20961,37 @@
           "input": 11,
           "output": 55,
           "longContext": {
-            "input": 22,
+            "input": 132,
             "output": 82.5
           }
         },
         "global": {
           "input": 10,
-          "output": 50,
+          "output": 300,
           "longContext": {
             "input": 20,
             "output": 75
           }
         },
         "cacheRead": {
-          "input": 1.1
+          "input": 6.6
         },
         "cacheWrite": {
           "input": 13.75
         },
         "globalCacheRead": {
-          "input": 1
+          "input": 6
         },
         "globalCacheWrite": {
-          "input": 12.5
+          "input": 75
         }
       },
       "us-west-2": {
         "standard": {
-          "input": 11,
-          "output": 55,
+          "input": 66,
+          "output": 330,
           "longContext": {
-            "input": 22,
+            "input": 132,
             "output": 82.5
           }
         },
@@ -23917,15 +20999,15 @@
           "input": 10,
           "output": 50,
           "longContext": {
-            "input": 20,
-            "output": 75
+            "input": 120,
+            "output": 450
           }
         },
         "cacheRead": {
-          "input": 1.1
+          "input": 6.6
         },
         "cacheWrite": {
-          "input": 13.75
+          "input": 82.5
         },
         "globalCacheRead": {
           "input": 1
@@ -23939,139 +21021,115 @@
       "ap-northeast-1": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "ap-northeast-2": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "ap-northeast-3": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "ap-south-1": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "ap-southeast-1": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "ap-southeast-2": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "ca-central-1": {
         "standard": {
           "input": 0.11,
+          "output": 0.55,
           "longContext": {
             "input": 0.22,
             "output": 0.825
-          },
-          "output": 0.55
+          }
         },
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "cacheRead": {
           "input": 0.011
@@ -24079,161 +21137,125 @@
         "cacheWrite": {
           "input": 0.1375
         },
-        "priority": {
-          "input": 0.22,
-          "output": 1.1
-        },
-        "flex": {
-          "input": 0.055,
-          "output": 0.275
-        },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "eu-central-1": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "eu-north-1": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "eu-west-1": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "eu-west-2": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "eu-west-3": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "sa-east-1": {
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "us-east-1": {
         "standard": {
           "input": 0.11,
+          "output": 0.55,
           "longContext": {
             "input": 0.22,
             "output": 0.825
-          },
-          "output": 0.55
+          }
         },
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "cacheRead": {
           "input": 0.011
@@ -24241,41 +21263,29 @@
         "cacheWrite": {
           "input": 0.1375
         },
-        "priority": {
-          "input": 0.22,
-          "output": 1.1
-        },
-        "flex": {
-          "input": 0.055,
-          "output": 0.275
-        },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "us-east-2": {
         "standard": {
           "input": 0.11,
+          "output": 0.55,
           "longContext": {
             "input": 0.22,
             "output": 0.825
-          },
-          "output": 0.55
+          }
         },
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "cacheRead": {
           "input": 0.011
@@ -24283,41 +21293,29 @@
         "cacheWrite": {
           "input": 0.1375
         },
-        "priority": {
-          "input": 0.22,
-          "output": 1.1
-        },
-        "flex": {
-          "input": 0.055,
-          "output": 0.275
-        },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "us-west-1": {
         "standard": {
           "input": 0.11,
+          "output": 0.55,
           "longContext": {
             "input": 0.22,
             "output": 0.825
-          },
-          "output": 0.55
+          }
         },
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "cacheRead": {
           "input": 0.011
@@ -24325,41 +21323,29 @@
         "cacheWrite": {
           "input": 0.1375
         },
-        "priority": {
-          "input": 0.22,
-          "output": 1.1
-        },
-        "flex": {
-          "input": 0.055,
-          "output": 0.275
-        },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       },
       "us-west-2": {
         "standard": {
           "input": 0.11,
+          "output": 0.55,
           "longContext": {
             "input": 0.22,
             "output": 0.825
-          },
-          "output": 0.55
+          }
         },
         "global": {
           "input": 0.1,
+          "output": 0.5,
           "longContext": {
             "input": 0.2,
             "output": 0.75
-          },
-          "output": 0.5
+          }
         },
         "cacheRead": {
           "input": 0.011
@@ -24367,23 +21353,11 @@
         "cacheWrite": {
           "input": 0.1375
         },
-        "priority": {
-          "input": 0.22,
-          "output": 1.1
-        },
-        "flex": {
-          "input": 0.055,
-          "output": 0.275
-        },
         "globalCacheRead": {
           "input": 0.01
         },
         "globalCacheWrite": {
           "input": 0.125
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-gmo53nkzc5or6"
         }
       }
     },
@@ -24391,139 +21365,115 @@
       "ap-northeast-1": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "ap-northeast-2": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "ap-northeast-3": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "ap-south-1": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "ap-southeast-1": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "ap-southeast-2": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "ca-central-1": {
         "standard": {
           "input": 2.2,
+          "output": 11,
           "longContext": {
             "input": 4.4,
             "output": 16.5
-          },
-          "output": 11
+          }
         },
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "cacheRead": {
           "input": 0.22
@@ -24531,161 +21481,125 @@
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 5.5
-        },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "eu-central-1": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "eu-north-1": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "eu-west-1": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "eu-west-2": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "eu-west-3": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "sa-east-1": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "us-east-1": {
         "standard": {
           "input": 2.2,
+          "output": 11,
           "longContext": {
             "input": 4.4,
             "output": 16.5
-          },
-          "output": 11
+          }
         },
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "cacheRead": {
           "input": 0.22
@@ -24693,41 +21607,29 @@
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 5.5
-        },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "us-east-2": {
         "standard": {
           "input": 2.2,
+          "output": 11,
           "longContext": {
             "input": 4.4,
             "output": 16.5
-          },
-          "output": 11
+          }
         },
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "cacheRead": {
           "input": 0.22
@@ -24735,41 +21637,29 @@
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 5.5
-        },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "us-west-1": {
         "standard": {
           "input": 2.2,
+          "output": 11,
           "longContext": {
             "input": 4.4,
             "output": 16.5
-          },
-          "output": 11
+          }
         },
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "cacheRead": {
           "input": 0.22
@@ -24777,41 +21667,29 @@
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 5.5
-        },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       },
       "us-west-2": {
         "standard": {
           "input": 2.2,
+          "output": 11,
           "longContext": {
             "input": 4.4,
             "output": 16.5
-          },
-          "output": 11
+          }
         },
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "cacheRead": {
           "input": 0.22
@@ -24819,23 +21697,11 @@
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 5.5
-        },
         "globalCacheRead": {
           "input": 0.2
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-pycji3sz5gpcc"
         }
       }
     },
@@ -24843,343 +21709,301 @@
       "ap-northeast-1": {
         "global": {
           "input": 2,
+          "output": 60,
           "longContext": {
-            "input": 4,
-            "output": 15
-          },
-          "output": 10
+            "input": 24,
+            "output": 90
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.6
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
         }
       },
       "ap-northeast-2": {
         "global": {
           "input": 2,
+          "output": 60,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.6
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
         }
       },
       "ap-northeast-3": {
         "global": {
-          "input": 2,
+          "input": 12,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.6
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
         }
       },
       "ap-south-1": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
-            "input": 4,
+            "input": 24,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.6
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
         }
       },
       "ap-southeast-1": {
         "global": {
-          "input": 2,
+          "input": 12,
+          "output": 60,
           "longContext": {
             "input": 4,
-            "output": 15
-          },
-          "output": 10
+            "output": 90
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.6
         },
         "globalCacheWrite": {
-          "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
+          "input": 15
         }
       },
       "ap-southeast-2": {
         "global": {
           "input": 2,
+          "output": 60,
           "longContext": {
-            "input": 4,
-            "output": 15
-          },
-          "output": 10
+            "input": 24,
+            "output": 90
+          }
         },
         "globalCacheRead": {
           "input": 0.1
         },
         "globalCacheWrite": {
-          "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
+          "input": 15
         }
       },
       "ca-central-1": {
         "standard": {
           "input": 2.2,
+          "output": 66,
           "longContext": {
             "input": 4.4,
             "output": 16.5
-          },
-          "output": 11
+          }
         },
         "global": {
           "input": 2,
+          "output": 60,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "cacheRead": {
-          "input": 0.11
+          "input": 0.66
         },
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 5.5
-        },
         "globalCacheRead": {
           "input": 0.1
         },
         "globalCacheWrite": {
-          "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
+          "input": 15
         }
       },
       "eu-central-1": {
         "global": {
-          "input": 2,
+          "input": 12,
+          "output": 10,
           "longContext": {
-            "input": 4,
+            "input": 24,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.6
         },
         "globalCacheWrite": {
-          "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
+          "input": 15
         }
       },
       "eu-north-1": {
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
-            "input": 4,
-            "output": 15
-          },
-          "output": 10
+            "input": 24,
+            "output": 90
+          }
         },
         "globalCacheRead": {
           "input": 0.1
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
         }
       },
       "eu-west-1": {
         "global": {
           "input": 2,
+          "output": 60,
           "longContext": {
             "input": 4,
-            "output": 15
-          },
-          "output": 10
+            "output": 90
+          }
         },
         "globalCacheRead": {
           "input": 0.1
         },
         "globalCacheWrite": {
-          "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
+          "input": 15
         }
       },
       "eu-west-2": {
         "global": {
           "input": 2,
+          "output": 60,
           "longContext": {
-            "input": 4,
-            "output": 15
-          },
-          "output": 10
+            "input": 24,
+            "output": 90
+          }
         },
         "globalCacheRead": {
           "input": 0.1
         },
         "globalCacheWrite": {
-          "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
+          "input": 15
         }
       },
       "eu-west-3": {
         "global": {
-          "input": 2,
+          "input": 12,
+          "output": 10,
           "longContext": {
-            "input": 4,
+            "input": 24,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "globalCacheRead": {
           "input": 0.1
         },
         "globalCacheWrite": {
-          "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
+          "input": 15
         }
       },
       "sa-east-1": {
         "global": {
-          "input": 2,
+          "input": 12,
+          "output": 60,
           "longContext": {
-            "input": 4,
-            "output": 15
-          },
-          "output": 10
+            "input": 24,
+            "output": 90
+          }
         },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.6
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
         }
       },
       "us-east-1": {
         "standard": {
-          "input": 2.2,
+          "input": 13.2,
+          "output": 66,
           "longContext": {
             "input": 4.4,
-            "output": 16.5
-          },
-          "output": 11
+            "output": 99
+          }
         },
         "global": {
           "input": 2,
+          "output": 60,
           "longContext": {
             "input": 4,
-            "output": 15
-          },
-          "output": 10
+            "output": 90
+          }
         },
         "cacheRead": {
-          "input": 0.11
+          "input": 0.66
         },
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 5.5
-        },
         "globalCacheRead": {
-          "input": 0.1
+          "input": 0.6
         },
         "globalCacheWrite": {
-          "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
+          "input": 15
         }
       },
       "us-east-2": {
         "standard": {
           "input": 2.2,
+          "output": 66,
           "longContext": {
             "input": 4.4,
             "output": 16.5
-          },
-          "output": 11
+          }
+        },
+        "global": {
+          "input": 12,
+          "output": 60,
+          "longContext": {
+            "input": 24,
+            "output": 90
+          }
+        },
+        "cacheRead": {
+          "input": 0.66
+        },
+        "cacheWrite": {
+          "input": 2.75
+        },
+        "globalCacheRead": {
+          "input": 0.6
+        },
+        "globalCacheWrite": {
+          "input": 15
+        }
+      },
+      "us-west-1": {
+        "standard": {
+          "input": 13.2,
+          "output": 66,
+          "longContext": {
+            "input": 26.4,
+            "output": 16.5
+          }
         },
         "global": {
           "input": 2,
+          "output": 60,
           "longContext": {
-            "input": 4,
-            "output": 15
-          },
-          "output": 10
+            "input": 24,
+            "output": 90
+          }
         },
         "cacheRead": {
           "input": 0.11
@@ -25187,41 +22011,1031 @@
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
+        "globalCacheRead": {
+          "input": 0.1
         },
-        "flex": {
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "us-west-2": {
+        "standard": {
+          "input": 13.2,
+          "output": 66,
+          "longContext": {
+            "input": 26.4,
+            "output": 99
+          }
+        },
+        "global": {
+          "input": 12,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "cacheRead": {
+          "input": 0.11
+        },
+        "cacheWrite": {
+          "input": 16.5
+        },
+        "globalCacheRead": {
+          "input": 0.6
+        },
+        "globalCacheWrite": {
+          "input": 15
+        }
+      }
+    },
+    "openai.gpt-6.1-terra": {
+      "ap-northeast-1": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "ap-northeast-2": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "ap-northeast-3": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "ap-south-1": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "ap-southeast-1": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "ap-southeast-2": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "ca-central-1": {
+        "standard": {
           "input": 1.1,
-          "output": 5.5
+          "output": 5.5,
+          "longContext": {
+            "input": 2.2,
+            "output": 8.25
+          }
+        },
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "cacheRead": {
+          "input": 0.055
+        },
+        "cacheWrite": {
+          "input": 1.375
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "eu-central-1": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "eu-north-1": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "eu-west-1": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "eu-west-2": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "eu-west-3": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "sa-east-1": {
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "us-east-1": {
+        "standard": {
+          "input": 1.1,
+          "output": 5.5,
+          "longContext": {
+            "input": 2.2,
+            "output": 8.25
+          }
+        },
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "cacheRead": {
+          "input": 0.055
+        },
+        "cacheWrite": {
+          "input": 1.375
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "us-east-2": {
+        "standard": {
+          "input": 1.1,
+          "output": 5.5,
+          "longContext": {
+            "input": 2.2,
+            "output": 8.25
+          }
+        },
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "cacheRead": {
+          "input": 0.055
+        },
+        "cacheWrite": {
+          "input": 1.375
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "us-west-1": {
+        "standard": {
+          "input": 1.1,
+          "output": 5.5,
+          "longContext": {
+            "input": 2.2,
+            "output": 8.25
+          }
+        },
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "cacheRead": {
+          "input": 0.055
+        },
+        "cacheWrite": {
+          "input": 1.375
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      },
+      "us-west-2": {
+        "standard": {
+          "input": 1.1,
+          "output": 5.5,
+          "longContext": {
+            "input": 2.2,
+            "output": 8.25
+          }
+        },
+        "global": {
+          "input": 1,
+          "output": 5,
+          "longContext": {
+            "input": 2,
+            "output": 7.5
+          }
+        },
+        "cacheRead": {
+          "input": 0.055
+        },
+        "cacheWrite": {
+          "input": 1.375
+        },
+        "globalCacheRead": {
+          "input": 0.05
+        },
+        "globalCacheWrite": {
+          "input": 1.25
+        }
+      }
+    },
+    "openai.gpt-6.2-astra": {
+      "ap-northeast-1": {
+        "global": {
+          "input": 24,
+          "output": 120,
+          "longContext": {
+            "input": 16,
+            "output": 180
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.4
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ap-northeast-2": {
+        "global": {
+          "input": 8,
+          "output": 120,
+          "longContext": {
+            "input": 16,
+            "output": 60
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.4
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ap-northeast-3": {
+        "global": {
+          "input": 8,
+          "output": 120,
+          "longContext": {
+            "input": 16,
+            "output": 180
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.4
+        },
+        "globalCacheWrite": {
+          "input": 30
+        }
+      },
+      "ap-south-1": {
+        "global": {
+          "input": 8,
+          "output": 120,
+          "longContext": {
+            "input": 48,
+            "output": 60
+          }
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 30
+        }
+      },
+      "ap-southeast-1": {
+        "global": {
+          "input": 24,
+          "output": 40,
+          "longContext": {
+            "input": 16,
+            "output": 180
+          }
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ap-southeast-2": {
+        "global": {
+          "input": 8,
+          "output": 40,
+          "longContext": {
+            "input": 16,
+            "output": 180
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.4
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "ca-central-1": {
+        "standard": {
+          "input": 8.8,
+          "output": 44,
+          "longContext": {
+            "input": 52.8,
+            "output": 198
+          }
+        },
+        "global": {
+          "input": 24,
+          "output": 40,
+          "longContext": {
+            "input": 16,
+            "output": 60
+          }
+        },
+        "cacheRead": {
+          "input": 1.32
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 0.4
+        },
+        "globalCacheWrite": {
+          "input": 30
+        }
+      },
+      "eu-central-1": {
+        "global": {
+          "input": 24,
+          "output": 120,
+          "longContext": {
+            "input": 16,
+            "output": 60
+          }
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "eu-north-1": {
+        "global": {
+          "input": 8,
+          "output": 120,
+          "longContext": {
+            "input": 48,
+            "output": 180
+          }
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 30
+        }
+      },
+      "eu-west-1": {
+        "global": {
+          "input": 24,
+          "output": 120,
+          "longContext": {
+            "input": 48,
+            "output": 60
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.4
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "eu-west-2": {
+        "global": {
+          "input": 8,
+          "output": 40,
+          "longContext": {
+            "input": 16,
+            "output": 180
+          }
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "eu-west-3": {
+        "global": {
+          "input": 8,
+          "output": 40,
+          "longContext": {
+            "input": 16,
+            "output": 180
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.4
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "sa-east-1": {
+        "global": {
+          "input": 8,
+          "output": 120,
+          "longContext": {
+            "input": 16,
+            "output": 180
+          }
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 30
+        }
+      },
+      "us-east-1": {
+        "standard": {
+          "input": 26.4,
+          "output": 44,
+          "longContext": {
+            "input": 17.6,
+            "output": 66
+          }
+        },
+        "global": {
+          "input": 8,
+          "output": 40,
+          "longContext": {
+            "input": 48,
+            "output": 180
+          }
+        },
+        "cacheRead": {
+          "input": 1.32
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      },
+      "us-east-2": {
+        "standard": {
+          "input": 26.4,
+          "output": 44,
+          "longContext": {
+            "input": 17.6,
+            "output": 198
+          }
+        },
+        "global": {
+          "input": 8,
+          "output": 40,
+          "longContext": {
+            "input": 16,
+            "output": 60
+          }
+        },
+        "cacheRead": {
+          "input": 1.32
+        },
+        "cacheWrite": {
+          "input": 33
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 30
+        }
+      },
+      "us-west-1": {
+        "standard": {
+          "input": 26.4,
+          "output": 44,
+          "longContext": {
+            "input": 17.6,
+            "output": 66
+          }
+        },
+        "global": {
+          "input": 8,
+          "output": 40,
+          "longContext": {
+            "input": 48,
+            "output": 180
+          }
+        },
+        "cacheRead": {
+          "input": 1.32
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 30
+        }
+      },
+      "us-west-2": {
+        "standard": {
+          "input": 8.8,
+          "output": 44,
+          "longContext": {
+            "input": 17.6,
+            "output": 66
+          }
+        },
+        "global": {
+          "input": 24,
+          "output": 40,
+          "longContext": {
+            "input": 48,
+            "output": 180
+          }
+        },
+        "cacheRead": {
+          "input": 1.32
+        },
+        "cacheWrite": {
+          "input": 11
+        },
+        "globalCacheRead": {
+          "input": 1.2
+        },
+        "globalCacheWrite": {
+          "input": 10
+        }
+      }
+    },
+    "openai.gpt-6.2-sol": {
+      "ap-northeast-1": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
         },
         "globalCacheRead": {
           "input": 0.1
         },
         "globalCacheWrite": {
           "input": 2.5
+        }
+      },
+      "ap-northeast-2": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
         },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "ap-northeast-3": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "ap-south-1": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "ap-southeast-1": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "ap-southeast-2": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "ca-central-1": {
+        "standard": {
+          "input": 2.2,
+          "output": 11,
+          "longContext": {
+            "input": 4.4,
+            "output": 16.5
+          }
+        },
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "cacheRead": {
+          "input": 0.11
+        },
+        "cacheWrite": {
+          "input": 2.75
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "eu-central-1": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "eu-north-1": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "eu-west-1": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "eu-west-2": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "eu-west-3": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "sa-east-1": {
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "us-east-1": {
+        "standard": {
+          "input": 2.2,
+          "output": 11,
+          "longContext": {
+            "input": 4.4,
+            "output": 16.5
+          }
+        },
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "cacheRead": {
+          "input": 0.11
+        },
+        "cacheWrite": {
+          "input": 2.75
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
+        }
+      },
+      "us-east-2": {
+        "standard": {
+          "input": 2.2,
+          "output": 11,
+          "longContext": {
+            "input": 4.4,
+            "output": 16.5
+          }
+        },
+        "global": {
+          "input": 2,
+          "output": 10,
+          "longContext": {
+            "input": 4,
+            "output": 15
+          }
+        },
+        "cacheRead": {
+          "input": 0.11
+        },
+        "cacheWrite": {
+          "input": 2.75
+        },
+        "globalCacheRead": {
+          "input": 0.1
+        },
+        "globalCacheWrite": {
+          "input": 2.5
         }
       },
       "us-west-1": {
         "standard": {
           "input": 2.2,
+          "output": 11,
           "longContext": {
             "input": 4.4,
             "output": 16.5
-          },
-          "output": 11
+          }
         },
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "cacheRead": {
           "input": 0.11
@@ -25229,41 +23043,29 @@
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 5.5
-        },
         "globalCacheRead": {
           "input": 0.1
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
         }
       },
       "us-west-2": {
         "standard": {
           "input": 2.2,
+          "output": 11,
           "longContext": {
             "input": 4.4,
             "output": 16.5
-          },
-          "output": 11
+          }
         },
         "global": {
           "input": 2,
+          "output": 10,
           "longContext": {
             "input": 4,
             "output": 15
-          },
-          "output": 10
+          }
         },
         "cacheRead": {
           "input": 0.11
@@ -25271,23 +23073,11 @@
         "cacheWrite": {
           "input": 2.75
         },
-        "priority": {
-          "input": 4.4,
-          "output": 22
-        },
-        "flex": {
-          "input": 1.1,
-          "output": 5.5
-        },
         "globalCacheRead": {
           "input": 0.1
         },
         "globalCacheWrite": {
           "input": 2.5
-        },
-        "source": {
-          "type": "marketplace",
-          "offerId": "offer-wbhj4kycntgkk"
         }
       }
     },
@@ -30186,14 +27976,14 @@
             "axis": "input",
             "unit": "second",
             "value": 0.00049,
-            "scope": "global"
+            "scope": "standard"
           },
           {
             "label": "Video",
             "axis": "input",
             "unit": "second",
             "value": 0.00049,
-            "scope": "standard"
+            "scope": "global"
           }
         ]
       },
@@ -30628,14 +28418,14 @@
             "axis": "input",
             "unit": "second",
             "value": 0.00049,
-            "scope": "standard"
+            "scope": "global"
           },
           {
             "label": "Video",
             "axis": "input",
             "unit": "second",
             "value": 0.00049,
-            "scope": "global"
+            "scope": "standard"
           }
         ]
       },
@@ -33266,16 +31056,8 @@
     }
   },
   "marketplace": {
-    "fetchedAt": "2026-10-26T04:01:50.912Z",
+    "fetchedAt": "2026-12-01T01:51:11.880Z",
     "models": [
-      "openai.gpt-5.4",
-      "openai.gpt-5.5",
-      "openai.gpt-5.6-luna",
-      "openai.gpt-5.6-sol",
-      "openai.gpt-5.6-terra",
-      "openai.gpt-6-luna",
-      "openai.gpt-6-sol",
-      "openai.gpt-6.1-sol",
       "stability.stable-conservative-upscale-v1:0",
       "stability.stable-creative-upscale-v1:0",
       "stability.stable-fast-upscale-v1:0",

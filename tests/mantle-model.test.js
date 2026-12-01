@@ -36,7 +36,8 @@ const DOCS_REGIONS = [
 
 describe("data/mantle.json の形 (D-010)", () => {
   it("_source に転記元の URL 3 本と日付がある", () => {
-    expect(mantle._source.date).toBe("2026-10-26");
+    // 転記し直すたびに変わるので、日付の値は固定せず形だけを見る
+    expect(mantle._source.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(mantle._source.urls).toHaveLength(3);
     expect(mantle._source.urls).toContain(
       "https://docs.aws.amazon.com/bedrock/latest/userguide/endpoints.html",

@@ -504,6 +504,28 @@
       ]
     }
   },
+  "ca.anthropic.claude-haiku-5-5": {
+    "prefix": "ca",
+    "modelId": "anthropic.claude-haiku-5-5",
+    "name": "CA Anthropic Claude Haiku 5.5",
+    "sources": {
+      "ca-central-1": [
+        "ca-central-1",
+        "ca-west-1"
+      ]
+    }
+  },
+  "ca.anthropic.claude-sonnet-5-5": {
+    "prefix": "ca",
+    "modelId": "anthropic.claude-sonnet-5-5",
+    "name": "CA Anthropic Claude Sonnet 5.5",
+    "sources": {
+      "ca-central-1": [
+        "ca-central-1",
+        "ca-west-1"
+      ]
+    }
+  },
   "eu.amazon.nova-2-lite-v1:0": {
     "prefix": "eu",
     "modelId": "amazon.nova-2-lite-v1:0",
@@ -1625,6 +1647,64 @@
       ]
     }
   },
+  "global.anthropic.claude-fable-5-2": {
+    "prefix": "global",
+    "modelId": "anthropic.claude-fable-5-2",
+    "name": "Global Anthropic Claude Fable 5.2",
+    "sources": {
+      "ap-northeast-1": [
+        "*"
+      ],
+      "ap-northeast-2": [
+        "*"
+      ],
+      "ap-northeast-3": [
+        "*"
+      ],
+      "ap-south-1": [
+        "*"
+      ],
+      "ap-southeast-1": [
+        "*"
+      ],
+      "ap-southeast-2": [
+        "*"
+      ],
+      "ca-central-1": [
+        "*"
+      ],
+      "eu-central-1": [
+        "*"
+      ],
+      "eu-north-1": [
+        "*"
+      ],
+      "eu-west-1": [
+        "*"
+      ],
+      "eu-west-2": [
+        "*"
+      ],
+      "eu-west-3": [
+        "*"
+      ],
+      "sa-east-1": [
+        "*"
+      ],
+      "us-east-1": [
+        "*"
+      ],
+      "us-east-2": [
+        "*"
+      ],
+      "us-west-1": [
+        "*"
+      ],
+      "us-west-2": [
+        "*"
+      ]
+    }
+  },
   "global.anthropic.claude-haiku-4-5-20251001-v1:0": {
     "prefix": "global",
     "modelId": "anthropic.claude-haiku-4-5-20251001-v1:0",
@@ -2456,6 +2536,64 @@
       ]
     }
   },
+  "global.moonshotai.kimi-k3.1": {
+    "prefix": "global",
+    "modelId": "moonshotai.kimi-k3.1",
+    "name": "Global Moonshot AI Kimi K3.1",
+    "sources": {
+      "ap-northeast-1": [
+        "*"
+      ],
+      "ap-northeast-2": [
+        "*"
+      ],
+      "ap-northeast-3": [
+        "*"
+      ],
+      "ap-south-1": [
+        "*"
+      ],
+      "ap-southeast-1": [
+        "*"
+      ],
+      "ap-southeast-2": [
+        "*"
+      ],
+      "ca-central-1": [
+        "*"
+      ],
+      "eu-central-1": [
+        "*"
+      ],
+      "eu-north-1": [
+        "*"
+      ],
+      "eu-west-1": [
+        "*"
+      ],
+      "eu-west-2": [
+        "*"
+      ],
+      "eu-west-3": [
+        "*"
+      ],
+      "sa-east-1": [
+        "*"
+      ],
+      "us-east-1": [
+        "*"
+      ],
+      "us-east-2": [
+        "*"
+      ],
+      "us-west-1": [
+        "*"
+      ],
+      "us-west-2": [
+        "*"
+      ]
+    }
+  },
   "global.openai.gpt-5.4": {
     "prefix": "global",
     "modelId": "openai.gpt-5.4",
@@ -2978,6 +3116,180 @@
       ]
     }
   },
+  "global.openai.gpt-6.1-terra": {
+    "prefix": "global",
+    "modelId": "openai.gpt-6.1-terra",
+    "name": "Global OpenAI GPT-6.1 Terra",
+    "sources": {
+      "ap-northeast-1": [
+        "*"
+      ],
+      "ap-northeast-2": [
+        "*"
+      ],
+      "ap-northeast-3": [
+        "*"
+      ],
+      "ap-south-1": [
+        "*"
+      ],
+      "ap-southeast-1": [
+        "*"
+      ],
+      "ap-southeast-2": [
+        "*"
+      ],
+      "ca-central-1": [
+        "*"
+      ],
+      "eu-central-1": [
+        "*"
+      ],
+      "eu-north-1": [
+        "*"
+      ],
+      "eu-west-1": [
+        "*"
+      ],
+      "eu-west-2": [
+        "*"
+      ],
+      "eu-west-3": [
+        "*"
+      ],
+      "sa-east-1": [
+        "*"
+      ],
+      "us-east-1": [
+        "*"
+      ],
+      "us-east-2": [
+        "*"
+      ],
+      "us-west-1": [
+        "*"
+      ],
+      "us-west-2": [
+        "*"
+      ]
+    }
+  },
+  "global.openai.gpt-6.2-astra": {
+    "prefix": "global",
+    "modelId": "openai.gpt-6.2-astra",
+    "name": "Global OpenAI GPT-6.2 Astra",
+    "sources": {
+      "ap-northeast-1": [
+        "*"
+      ],
+      "ap-northeast-2": [
+        "*"
+      ],
+      "ap-northeast-3": [
+        "*"
+      ],
+      "ap-south-1": [
+        "*"
+      ],
+      "ap-southeast-1": [
+        "*"
+      ],
+      "ap-southeast-2": [
+        "*"
+      ],
+      "ca-central-1": [
+        "*"
+      ],
+      "eu-central-1": [
+        "*"
+      ],
+      "eu-north-1": [
+        "*"
+      ],
+      "eu-west-1": [
+        "*"
+      ],
+      "eu-west-2": [
+        "*"
+      ],
+      "eu-west-3": [
+        "*"
+      ],
+      "sa-east-1": [
+        "*"
+      ],
+      "us-east-1": [
+        "*"
+      ],
+      "us-east-2": [
+        "*"
+      ],
+      "us-west-1": [
+        "*"
+      ],
+      "us-west-2": [
+        "*"
+      ]
+    }
+  },
+  "global.openai.gpt-6.2-sol": {
+    "prefix": "global",
+    "modelId": "openai.gpt-6.2-sol",
+    "name": "Global OpenAI GPT-6.2 Sol",
+    "sources": {
+      "ap-northeast-1": [
+        "*"
+      ],
+      "ap-northeast-2": [
+        "*"
+      ],
+      "ap-northeast-3": [
+        "*"
+      ],
+      "ap-south-1": [
+        "*"
+      ],
+      "ap-southeast-1": [
+        "*"
+      ],
+      "ap-southeast-2": [
+        "*"
+      ],
+      "ca-central-1": [
+        "*"
+      ],
+      "eu-central-1": [
+        "*"
+      ],
+      "eu-north-1": [
+        "*"
+      ],
+      "eu-west-1": [
+        "*"
+      ],
+      "eu-west-2": [
+        "*"
+      ],
+      "eu-west-3": [
+        "*"
+      ],
+      "sa-east-1": [
+        "*"
+      ],
+      "us-east-1": [
+        "*"
+      ],
+      "us-east-2": [
+        "*"
+      ],
+      "us-west-1": [
+        "*"
+      ],
+      "us-west-2": [
+        "*"
+      ]
+    }
+  },
   "global.twelvelabs.pegasus-1-2-v1:0": {
     "prefix": "global",
     "modelId": "twelvelabs.pegasus-1-2-v1:0",
@@ -3305,6 +3617,17 @@
     "prefix": "in",
     "modelId": "moonshotai.kimi-k3",
     "name": "IN Moonshot AI Kimi K3",
+    "sources": {
+      "ap-south-1": [
+        "ap-south-1",
+        "ap-south-2"
+      ]
+    }
+  },
+  "in.moonshotai.kimi-k3.1": {
+    "prefix": "in",
+    "modelId": "moonshotai.kimi-k3.1",
+    "name": "IN Moonshot AI Kimi K3.1",
     "sources": {
       "ap-south-1": [
         "ap-south-1",
@@ -3657,6 +3980,40 @@
     "prefix": "us",
     "modelId": "anthropic.claude-fable-5-1",
     "name": "US Anthropic Claude Fable 5.1",
+    "sources": {
+      "ca-central-1": [
+        "ca-central-1",
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-east-1": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-east-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-west-1": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2"
+      ],
+      "us-west-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ]
+    }
+  },
+  "us.anthropic.claude-fable-5-2": {
+    "prefix": "us",
+    "modelId": "anthropic.claude-fable-5-2",
+    "name": "US Anthropic Claude Fable 5.2",
     "sources": {
       "ca-central-1": [
         "ca-central-1",
@@ -4437,6 +4794,40 @@
       ]
     }
   },
+  "us.moonshotai.kimi-k3.1": {
+    "prefix": "us",
+    "modelId": "moonshotai.kimi-k3.1",
+    "name": "US Moonshot AI Kimi K3.1",
+    "sources": {
+      "ca-central-1": [
+        "ca-central-1",
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-east-1": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-east-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-west-1": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2"
+      ],
+      "us-west-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ]
+    }
+  },
   "us.openai.gpt-5.4": {
     "prefix": "us",
     "modelId": "openai.gpt-5.4",
@@ -4717,6 +5108,104 @@
         "us-east-1",
         "us-east-2",
         "us-west-2"
+      ],
+      "us-east-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-west-1": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2"
+      ],
+      "us-west-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ]
+    }
+  },
+  "us.openai.gpt-6.1-terra": {
+    "prefix": "us",
+    "modelId": "openai.gpt-6.1-terra",
+    "name": "US OpenAI GPT-6.1 Terra",
+    "sources": {
+      "ca-central-1": [
+        "ca-central-1",
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-east-1": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-east-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-west-1": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2"
+      ],
+      "us-west-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ]
+    }
+  },
+  "us.openai.gpt-6.2-astra": {
+    "prefix": "us",
+    "modelId": "openai.gpt-6.2-astra",
+    "name": "US OpenAI GPT-6.2 Astra",
+    "sources": {
+      "ca-central-1": [
+        "ca-central-1",
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-east-1": [
+        "us-east-1"
+      ],
+      "us-east-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-west-1": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2"
+      ],
+      "us-west-2": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ]
+    }
+  },
+  "us.openai.gpt-6.2-sol": {
+    "prefix": "us",
+    "modelId": "openai.gpt-6.2-sol",
+    "name": "US OpenAI GPT-6.2 Sol",
+    "sources": {
+      "ca-central-1": [
+        "ca-central-1",
+        "us-east-1",
+        "us-east-2",
+        "us-west-2"
+      ],
+      "us-east-1": [
+        "us-east-1"
       ],
       "us-east-2": [
         "us-east-1",
