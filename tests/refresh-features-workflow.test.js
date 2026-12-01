@@ -1,7 +1,7 @@
 // @vitest-environment node
 // FEATURE-001 / D-016: docs の機能表を週 1 回 (月曜 JST 06:00) 取り直して PR を作るワークフローの定義を検証する。
-// 権限が PR 作成に要る 2 つだけであることを固定する。AWS の認証要素・secrets 参照を持たないこと (D-002) と
-// 失敗を握り潰さないことは deploy-workflow.test.js が全ワークフローを回って見る。
+// 書き込み権限を PR を作る pr ジョブにだけ渡すことを固定する。AWS の認証要素・secrets 参照を持たないこと (D-002)、
+// 失敗を握り潰さないこと、action の SHA 固定は deploy-workflow.test.js が全ワークフローを回って見る。
 import { describe, it, expect } from "vitest";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,10 +14,14 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PATH = join(ROOT, ".github", "workflows", "refresh-features.yml");
 const source = readFileSync(PATH, "utf8");
 const workflow = parseYaml(source);
+// 取得とテストは refresh ジョブ、PR は pr ジョブ (refresh を待つ)。
 const steps = workflow.jobs.refresh.steps;
+const prSteps = workflow.jobs.pr.steps;
 const runs = steps.map((step) => (typeof step.run === "string" ? step.run : ""));
 const indexOfRun = (pattern) => runs.findIndex((run) => pattern.test(run));
-const prStep = steps.find((step) => typeof step.run === "string" && step.run.includes("gh pr create"));
+const prStep = prSteps.find((step) => typeof step.run === "string" && step.run.includes("gh pr create"));
+const actionsOf = (jobSteps) =>
+  jobSteps.filter((step) => typeof step.uses === "string").map((step) => step.uses.replace(/@.*$/, ""));
 
 describe("mini-yaml のブロックスカラー", () => {
   it("`key: |` を相対インデントを残した複数行の文字列として読む", () => {
@@ -32,40 +36,41 @@ describe("FEATURE-001 定期取得ワークフロー (refresh-features.yml)", ()
     expect(workflow.on).toHaveProperty("workflow_dispatch");
   });
 
-  it("permissions は contents: write と pull-requests: write だけ", () => {
-    expect(workflow.permissions).toEqual({ contents: "write", "pull-requests": "write" });
-    for (const job of Object.values(workflow.jobs)) expect(job.permissions).toBeUndefined();
+  // npm ci と docs の取得 (外部のコードとデータ) に書き込みのトークンを渡さない (Issue #29)。
+  it("書き込み (contents / pull-requests) は pr ジョブだけ。取得する refresh ジョブは既定の contents: read", () => {
+    expect(workflow.permissions).toEqual({ contents: "read" });
+    expect(workflow.jobs.refresh.permissions).toBeUndefined();
+    expect(workflow.jobs.pr.permissions).toEqual({ contents: "write", "pull-requests": "write" });
+    expect(prSteps.some((step) => /npm ci|fetch-bedrock-/.test(String(step.run)))).toBe(false);
   });
 
-  // 版 (@v4) と Node のバージョンは固定しない。上げても不具合にならないため。
-  it("使う action は公式 (actions/) の checkout / setup-node / upload-artifact だけ (npm キャッシュ)", () => {
-    const uses = steps.filter((step) => typeof step.uses === "string").map((step) => step.uses);
-    expect(uses.every((action) => action.startsWith("actions/"))).toBe(true);
-    expect(uses.map((action) => action.replace(/@.*$/, ""))).toEqual([
-      "actions/checkout",
-      "actions/setup-node",
-      "actions/upload-artifact",
-    ]);
+  // 版と Node のバージョンは固定しない。上げても不具合にならないため。
+  it("使う action は公式 (actions/) の checkout / setup-node / upload-artifact と、pr ジョブの download-artifact だけ", () => {
+    expect(actionsOf(steps)).toEqual(["actions/checkout", "actions/setup-node", "actions/upload-artifact"]);
+    expect(actionsOf(prSteps)).toEqual(["actions/checkout", "actions/download-artifact"]);
     const setup = steps.find((step) => String(step.uses).startsWith("actions/setup-node@"));
     expect(setup.with.cache).toBe("npm");
   });
 
-  it("npm ci → 取得 → npm test → PR の順", () => {
+  it("npm ci → 取得 → npm test の後に、pr ジョブが refresh の成功を待って PR を作る", () => {
     const ci = indexOfRun(/^npm ci$/);
     const fetch = indexOfRun(/node scripts\/fetch-bedrock-features\.mjs/);
     const test = indexOfRun(/^npm test$/);
-    const pr = steps.indexOf(prStep);
     expect(ci).toBeGreaterThanOrEqual(0);
     expect(fetch).toBeGreaterThan(ci);
     expect(test).toBeGreaterThan(fetch);
-    expect(pr).toBeGreaterThan(test);
+    expect(workflow.jobs.pr.needs).toBe("refresh");
+    expect(prStep).toBeDefined();
   });
 
-  it("取得と PR 本文の日付を JST で揃える", () => {
-    const fetchRun = runs[indexOfRun(/node scripts\/fetch-bedrock-features\.mjs/)];
-    expect(fetchRun).toContain("TZ=Asia/Tokyo date +%F");
-    expect(fetchRun).toMatch(/fetch-bedrock-features\.mjs --date "\$DATE"/);
-    expect(fetchRun).toContain('>> "$GITHUB_ENV"');
+  it("取得と PR 本文の日付を JST で揃え、pr ジョブへはジョブの出力で渡す", () => {
+    const fetchStep = steps[indexOfRun(/node scripts\/fetch-bedrock-features\.mjs/)];
+    expect(fetchStep.run).toContain("TZ=Asia/Tokyo date +%F");
+    expect(fetchStep.run).toMatch(/fetch-bedrock-features\.mjs --date "\$DATE"/);
+    expect(fetchStep.run).toContain('>> "$GITHUB_ENV"');
+    expect(fetchStep.run).toContain('echo "date=$DATE" >> "$GITHUB_OUTPUT"');
+    expect(workflow.jobs.refresh.outputs.date).toBe(`\${{ steps.${fetchStep.id}.outputs.date }}`);
+    expect(prStep.env.DATE).toBe("${{ needs.refresh.outputs.date }}");
   });
 
   describe("PR の作り方", () => {
@@ -94,11 +99,17 @@ describe("FEATURE-001 定期取得ワークフロー (refresh-features.yml)", ()
       expect(prStep.run).toContain("$RUNNER_TEMP");
     });
 
-    it("summary.md を artifact に残す (無くても失敗しない)", () => {
+    // 複数の path の共通の親 (data/) が artifact の根になるので、data/ に展開すれば元の場所に戻る。
+    it("features.json と summary.md を artifact で pr ジョブへ渡し、data/ に展開する", () => {
       const upload = steps.find((step) => String(step.uses).startsWith("actions/upload-artifact@"));
-      expect(steps.indexOf(upload)).toBeLessThan(steps.indexOf(prStep));
-      expect(upload.with.path).toBe("data/raw/${{ env.DATE }}/features/summary.md");
-      expect(upload.with["if-no-files-found"]).toBe("ignore");
+      const download = prSteps.find((step) => String(step.uses).startsWith("actions/download-artifact@"));
+      expect(upload.with.path.split("\n")).toEqual([
+        "data/features.json",
+        "data/raw/${{ env.DATE }}/features/summary.md",
+      ]);
+      expect(download.with.name).toBe(upload.with.name);
+      expect(download.with.path).toBe("data");
+      expect(prSteps.indexOf(download)).toBeLessThan(prSteps.indexOf(prStep));
     });
 
     describe("本文の 65,536 文字上限への対策", () => {

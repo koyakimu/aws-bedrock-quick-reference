@@ -87,14 +87,31 @@ describe("DEPLOY-001 公開用ワークフロー", () => {
   });
 
   describe("AC-005 権限の最小化", () => {
-    it("permissions が 3 キーのみで、ジョブ単位で上書きしていない", () => {
-      expect(workflow.permissions).toEqual({
-        contents: "read",
-        pages: "write",
-        "id-token": "write",
-      });
-      for (const job of Object.values(workflow.jobs)) {
-        expect(job.permissions).toBeUndefined();
+    it("既定は contents: read だけで、Pages の書き込みは deploy ジョブにだけ渡す", () => {
+      expect(workflow.permissions).toEqual({ contents: "read" });
+      expect(workflow.jobs.build.permissions).toBeUndefined();
+      expect(workflow.jobs.deploy.permissions).toEqual({ pages: "write", "id-token": "write" });
+    });
+
+    // ジョブの permissions は既定を置き換えるので、書き込みは必ずジョブ単位で付ける。
+    it("どのワークフローも最上位の permissions は contents: read だけ", () => {
+      for (const { name, parsed } of allWorkflows) {
+        expect(parsed.permissions, name).toEqual({ contents: "read" });
+      }
+    });
+
+    // タグは付け替えられるので、action はコミット SHA で固定し、版は行末のコメントに残す (Issue #29)。
+    it("どのワークフローも uses: を 40 桁のコミット SHA に固定し、版をコメントに残している", () => {
+      for (const { name, text, steps: workflowSteps } of allWorkflows) {
+        const lines = text.split("\n").filter((line) => /^\s*(- )?uses:/.test(line));
+        expect(lines.length, name).toBeGreaterThan(0);
+        for (const line of lines) {
+          expect(line, name).toMatch(/uses: [\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+        }
+        // パーサがコメントを落とし、SHA までを uses の値として読めている。
+        const uses = workflowSteps.filter((step) => step.uses !== undefined).map((step) => step.uses);
+        expect(uses, name).toHaveLength(lines.length);
+        for (const action of uses) expect(action, name).toMatch(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/);
       }
     });
   });
