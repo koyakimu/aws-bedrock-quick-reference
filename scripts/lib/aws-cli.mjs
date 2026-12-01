@@ -95,11 +95,14 @@ export function listAgreementOffers(runner, { profile, region, modelId }) {
   ]);
   if (result.status !== 0) {
     const notSupported = /Agreement not supported for this model/.test(result.stderr ?? "");
-    return { ok: false, raw: result.stdout, json: null, notSupported, stderr: result.stderr };
+    // 問い合わせ先のリージョンに無いモデル ID は ValidationException になる (2026-12-01 の取得で、
+    // us-east-1 に提供の無い 16 モデルがすべてこの応答で、us-east-1 にあるモデルでは 1 件も出なかった)。
+    const notInRegion = /ValidationException.*The provided model identifier is invalid/.test(result.stderr ?? "");
+    return { ok: false, raw: result.stdout, json: null, notSupported, notInRegion, stderr: result.stderr };
   }
   try {
-    return { ok: true, raw: result.stdout, json: JSON.parse(result.stdout), notSupported: false, stderr: result.stderr };
+    return { ok: true, raw: result.stdout, json: JSON.parse(result.stdout), notSupported: false, notInRegion: false, stderr: result.stderr };
   } catch (error) {
-    return { ok: false, raw: result.stdout, json: null, notSupported: false, stderr: `JSON parse failed: ${error.message}` };
+    return { ok: false, raw: result.stdout, json: null, notSupported: false, notInRegion: false, stderr: `JSON parse failed: ${error.message}` };
   }
 }

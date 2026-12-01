@@ -1,40 +1,4 @@
 {
-  "ai21.jamba-1-5-large-v1:0": {
-    "provider": "AI21 Labs",
-    "name": "Jamba 1.5 Large",
-    "input": [
-      "TEXT"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-09-23T08:00:00.000Z",
-    "availability": {
-      "us-east-1": [
-        "ON_DEMAND"
-      ]
-    }
-  },
-  "ai21.jamba-1-5-mini-v1:0": {
-    "provider": "AI21 Labs",
-    "name": "Jamba 1.5 Mini",
-    "input": [
-      "TEXT"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-09-23T08:00:00.000Z",
-    "availability": {
-      "us-east-1": [
-        "ON_DEMAND"
-      ]
-    }
-  },
   "amazon.nova-2-5-sonic": {
     "provider": "Amazon",
     "name": "Nova 2.5 Sonic",
@@ -769,213 +733,6 @@
       "us-east-1": []
     }
   },
-  "anthropic.claude-3-5-sonnet-20240620-v1:0": {
-    "provider": "Anthropic",
-    "name": "Claude 3.5 Sonnet",
-    "input": [
-      "TEXT",
-      "IMAGE"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-06-20T08:00:00.000Z",
-    "availability": {
-      "ap-northeast-2": [
-        "ON_DEMAND"
-      ],
-      "ap-south-1": [
-        "INFERENCE_PROFILE"
-      ],
-      "ap-southeast-1": [
-        "ON_DEMAND"
-      ]
-    }
-  },
-  "anthropic.claude-3-5-sonnet-20241022-v2:0": {
-    "provider": "Anthropic",
-    "name": "Claude 3.5 Sonnet v2",
-    "input": [
-      "TEXT",
-      "IMAGE"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-10-22T08:00:00.000Z",
-    "availability": {
-      "ap-northeast-2": [
-        "INFERENCE_PROFILE"
-      ],
-      "ap-south-1": [
-        "INFERENCE_PROFILE"
-      ],
-      "ap-southeast-1": [
-        "INFERENCE_PROFILE"
-      ]
-    }
-  },
-  "anthropic.claude-3-7-sonnet-20250219-v1:0": {
-    "provider": "Anthropic",
-    "name": "Claude 3.7 Sonnet",
-    "input": [
-      "TEXT",
-      "IMAGE"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2025-02-19T08:00:00.000Z",
-    "availability": {
-      "ap-south-1": [
-        "INFERENCE_PROFILE"
-      ],
-      "eu-west-2": [
-        "ON_DEMAND"
-      ]
-    }
-  },
-  "anthropic.claude-3-haiku-20240307-v1:0": {
-    "provider": "Anthropic",
-    "name": "Claude 3 Haiku",
-    "input": [
-      "TEXT",
-      "IMAGE"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-03-13T08:00:00.000Z",
-    "availability": {
-      "ap-northeast-2": [
-        "ON_DEMAND"
-      ],
-      "ap-south-1": [
-        "ON_DEMAND"
-      ],
-      "ap-southeast-1": [
-        "ON_DEMAND"
-      ],
-      "ca-central-1": [
-        "ON_DEMAND"
-      ],
-      "sa-east-1": [
-        "ON_DEMAND"
-      ]
-    }
-  },
-  "anthropic.claude-3-haiku-20240307-v1:0:200k": {
-    "provider": "Anthropic",
-    "name": "Claude 3 Haiku",
-    "input": [
-      "TEXT",
-      "IMAGE"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-03-13T08:00:00.000Z",
-    "availability": {
-      "ap-northeast-2": []
-    }
-  },
-  "anthropic.claude-3-haiku-20240307-v1:0:48k": {
-    "provider": "Anthropic",
-    "name": "Claude 3 Haiku",
-    "input": [
-      "TEXT",
-      "IMAGE"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-03-13T08:00:00.000Z",
-    "availability": {
-      "ap-south-1": [
-        "PROVISIONED"
-      ]
-    }
-  },
-  "anthropic.claude-3-sonnet-20240229-v1:0": {
-    "provider": "Anthropic",
-    "name": "Claude 3 Sonnet",
-    "input": [
-      "TEXT",
-      "IMAGE"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-03-04T08:00:00.000Z",
-    "availability": {
-      "ap-south-1": [
-        "ON_DEMAND"
-      ],
-      "ap-southeast-1": [
-        "INFERENCE_PROFILE"
-      ],
-      "ca-central-1": [
-        "ON_DEMAND"
-      ],
-      "eu-west-2": [
-        "ON_DEMAND"
-      ],
-      "sa-east-1": [
-        "ON_DEMAND"
-      ]
-    }
-  },
-  "anthropic.claude-3-sonnet-20240229-v1:0:200k": {
-    "provider": "Anthropic",
-    "name": "Claude 3 Sonnet",
-    "input": [
-      "TEXT",
-      "IMAGE"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-03-04T08:00:00.000Z",
-    "availability": {
-      "ap-southeast-1": []
-    }
-  },
-  "anthropic.claude-3-sonnet-20240229-v1:0:28k": {
-    "provider": "Anthropic",
-    "name": "Claude 3 Sonnet",
-    "input": [
-      "TEXT",
-      "IMAGE"
-    ],
-    "output": [
-      "TEXT"
-    ],
-    "streaming": true,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2024-03-04T08:00:00.000Z",
-    "availability": {
-      "ap-south-1": [
-        "PROVISIONED"
-      ],
-      "ap-southeast-1": []
-    }
-  },
   "anthropic.claude-fable-5": {
     "provider": "Anthropic",
     "name": "Claude Fable 5",
@@ -1056,6 +813,73 @@
     "streaming": true,
     "lifecycle": "ACTIVE",
     "releasedAt": "2026-08-31T16:00:00.000Z",
+    "availability": {
+      "ap-northeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-south-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ca-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-north-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "sa-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-2": [
+        "INFERENCE_PROFILE"
+      ]
+    }
+  },
+  "anthropic.claude-fable-5-2": {
+    "provider": "Anthropic",
+    "name": "Claude Fable 5.2",
+    "input": [
+      "TEXT",
+      "IMAGE"
+    ],
+    "output": [
+      "TEXT"
+    ],
+    "streaming": true,
+    "lifecycle": "ACTIVE",
+    "releasedAt": "2026-10-14T10:00:00.000Z",
     "availability": {
       "ap-northeast-1": [
         "INFERENCE_PROFILE"
@@ -2218,7 +2042,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2025-03-10T08:00:00.000Z",
     "availability": {
       "us-east-1": [
@@ -2467,7 +2291,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-07-23T08:00:00.000Z",
     "availability": {
       "us-east-1": [
@@ -2492,7 +2316,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-07-23T08:00:00.000Z",
     "availability": {
       "us-east-2": [],
@@ -2511,7 +2335,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-07-23T08:00:00.000Z",
     "availability": {
       "us-east-1": [
@@ -2536,7 +2360,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-07-23T08:00:00.000Z",
     "availability": {
       "us-east-2": [],
@@ -2555,7 +2379,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-12-19T08:00:00.000Z",
     "availability": {
       "us-east-1": [
@@ -2580,7 +2404,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-12-19T08:00:00.000Z",
     "availability": {
       "us-west-2": []
@@ -2596,7 +2420,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-04-23T08:00:00.000Z",
     "availability": {
       "ap-south-1": [
@@ -2626,7 +2450,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-04-23T08:00:00.000Z",
     "availability": {
       "ap-south-1": [
@@ -2657,7 +2481,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2025-04-28T08:00:00.000Z",
     "availability": {
       "us-east-1": [
@@ -2685,7 +2509,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2025-04-28T08:00:00.000Z",
     "availability": {
       "us-west-1": []
@@ -2702,7 +2526,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2025-04-28T08:00:00.000Z",
     "availability": {
       "us-west-1": []
@@ -2719,7 +2543,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2025-04-28T08:00:00.000Z",
     "availability": {
       "us-east-1": [
@@ -2747,7 +2571,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2025-04-28T08:00:00.000Z",
     "availability": {
       "us-west-1": []
@@ -2764,7 +2588,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2025-04-28T08:00:00.000Z",
     "availability": {
       "us-west-1": []
@@ -3138,7 +2962,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-03-01T08:00:00.000Z",
     "availability": {
       "ap-south-1": [
@@ -3295,7 +3119,7 @@
       "TEXT"
     ],
     "streaming": true,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-03-01T08:00:00.000Z",
     "availability": {
       "ap-south-1": [
@@ -3542,6 +3366,73 @@
     "streaming": true,
     "lifecycle": "ACTIVE",
     "releasedAt": "2026-09-18T00:00:00.000Z",
+    "availability": {
+      "ap-northeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-south-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ca-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-north-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "sa-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-2": [
+        "INFERENCE_PROFILE"
+      ]
+    }
+  },
+  "moonshotai.kimi-k3.1": {
+    "provider": "Moonshot AI",
+    "name": "Kimi K3.1",
+    "input": [
+      "TEXT",
+      "IMAGE"
+    ],
+    "output": [
+      "TEXT"
+    ],
+    "streaming": true,
+    "lifecycle": "ACTIVE",
+    "releasedAt": "2026-11-06T23:59:59.000Z",
     "availability": {
       "ap-northeast-1": [
         "INFERENCE_PROFILE"
@@ -4374,6 +4265,207 @@
       ]
     }
   },
+  "openai.gpt-6.1-terra": {
+    "provider": "OpenAI",
+    "name": "GPT-6.1 Terra",
+    "input": [
+      "TEXT",
+      "IMAGE"
+    ],
+    "output": [
+      "TEXT"
+    ],
+    "streaming": true,
+    "lifecycle": "ACTIVE",
+    "releasedAt": "2026-10-23T10:00:00.000Z",
+    "availability": {
+      "ap-northeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-south-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ca-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-north-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "sa-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-2": [
+        "INFERENCE_PROFILE"
+      ]
+    }
+  },
+  "openai.gpt-6.2-astra": {
+    "provider": "OpenAI",
+    "name": "GPT-6.2 Astra",
+    "input": [
+      "TEXT",
+      "IMAGE"
+    ],
+    "output": [
+      "TEXT"
+    ],
+    "streaming": true,
+    "lifecycle": "ACTIVE",
+    "releasedAt": "2026-11-16T10:00:00.000Z",
+    "availability": {
+      "ap-northeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-south-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ca-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-north-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "sa-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-2": [
+        "INFERENCE_PROFILE"
+      ]
+    }
+  },
+  "openai.gpt-6.2-sol": {
+    "provider": "OpenAI",
+    "name": "GPT-6.2 Sol",
+    "input": [
+      "TEXT",
+      "IMAGE"
+    ],
+    "output": [
+      "TEXT"
+    ],
+    "streaming": true,
+    "lifecycle": "ACTIVE",
+    "releasedAt": "2026-11-16T10:00:00.000Z",
+    "availability": {
+      "ap-northeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-northeast-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-south-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "ap-southeast-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "ca-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-central-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-north-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "eu-west-3": [
+        "INFERENCE_PROFILE"
+      ],
+      "sa-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-east-2": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-1": [
+        "INFERENCE_PROFILE"
+      ],
+      "us-west-2": [
+        "INFERENCE_PROFILE"
+      ]
+    }
+  },
   "openai.gpt-oss-120b-1:0": {
     "provider": "OpenAI",
     "name": "gpt-oss-120b",
@@ -4845,7 +4937,7 @@
       "IMAGE"
     ],
     "streaming": false,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-12-12T08:00:00.000Z",
     "availability": {
       "us-west-2": [
@@ -4988,7 +5080,7 @@
       "IMAGE"
     ],
     "streaming": false,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-12-12T08:00:00.000Z",
     "availability": {
       "us-west-2": [
@@ -5156,7 +5248,7 @@
       "IMAGE"
     ],
     "streaming": false,
-    "lifecycle": "ACTIVE",
+    "lifecycle": "LEGACY",
     "releasedAt": "2024-02-22T08:00:00.000Z",
     "availability": {
       "us-west-2": [
@@ -5227,17 +5319,17 @@
       "EMBEDDING"
     ],
     "streaming": false,
-    "lifecycle": "LEGACY",
-    "releasedAt": "2025-07-15T00:00:00.000Z",
+    "lifecycle": "ACTIVE",
+    "releasedAt": "2025-07-15T08:00:00.000Z",
     "availability": {
       "ap-northeast-2": [
-        "INFERENCE_PROFILE"
+        "ON_DEMAND"
       ],
       "eu-west-1": [
-        "INFERENCE_PROFILE"
+        "ON_DEMAND"
       ],
       "us-east-1": [
-        "INFERENCE_PROFILE"
+        "ON_DEMAND"
       ]
     }
   },

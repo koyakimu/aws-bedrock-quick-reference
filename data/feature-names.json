@@ -27,7 +27,8 @@
     "promptCaching": "Prompt caching",
     "toolUse": "Tool use (function calling)",
     "asyncToolCalling": "Asynchronous tool calling",
-    "reasoningSummaries": "Reasoning Summaries"
+    "reasoningSummaries": "Reasoning Summaries",
+    "watermarking": "Watermarking"
   },
   "names": {
     "Response streaming": "streaming",
@@ -59,7 +60,8 @@
     "Prompt caching": "promptCaching",
     "Tool use (function calling)": "toolUse",
     "Asynchronous tool calling": "asyncToolCalling",
-    "Reasoning Summaries": "reasoningSummaries"
+    "Reasoning Summaries": "reasoningSummaries",
+    "Watermarking": "watermarking"
   },
   "defaultColumns": "all"
 }
