@@ -1,7 +1,7 @@
 ---
 spec_id: "FEATURE-001"
 context: "features"
-version: 3
+version: 4
 issue_ref: null
 title: "公式 docs のモデルカードにある機能表の取り込みと、表・詳細パネルでの表示"
 decision_refs:
@@ -52,6 +52,7 @@ docs は頻繁に変わるので、手で転記せず **週 1 回取り直して
   - 太字見出し「Features supported using `bedrock-runtime` endpoint」の直後の表 → `runtime`、同 `bedrock-mantle` → `mantle`。各セルを `<br />` で割り、`icon-yes.png` を true、`icon-no.png` を false とし、機能名は `[名前](リンク)` の名前
   - `Prompt Caching` を含む太字見出しの直後の表 → `promptCaching`（Explicit 対応 / Min tokens per checkpoint / Max checkpoints per request / Supported TTL / Fields）
   - `Computer use` を含む太字見出しの直後の表 → `computerUse`（Tool type / Beta header の行の配列）
+- **And**: リンク無しの平文の機能名の末尾の表示用ステータス「 — Yes」「 — No」は機能名に含めない（2026-12-28 の書式）。対応可否はアイコン、アイコンが無い場合は列の見出しで決め、名前の限定や対応表に無い未知名は保持する。
 - **And**: docs の機能名は表記が揺れる（`Knowledge base` / `Knowledge Bases`、`Structured outputs` / `Structured outputs (JSON Schema; see API configuration)` など）。手書きの `data/feature-names.json` の `names` で正規化キーに寄せ、キーごとの表示名を `labels`、既定で表に出す列を `defaultColumns` に持つ。`defaultColumns` は `"all"`（全機能）で、`features.json` には `features` の順に展開したキーの配列として書く
 - **And**: **対応表に無い機能名は推測で寄せない。** 名前から機械的に作ったキー `unknown:<slug>` で `features` に載せ、表示名は docs の英語名のまま、`unknownFeatures` に docs の名前を数える。新しい機能は自動で画面に出て、寄せるかどうかはメンテナが PR で判断する
 
