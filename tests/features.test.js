@@ -164,6 +164,57 @@ describe("AC-003 モデルカードのパース", () => {
     });
   });
 
+  it("Nova 2.5 Sonic / Grok 4.6: 平文末尾の対応可否を機能名に含めない", () => {
+    // 2026-12-28 docs の書式を間引いた固定入力。機能の対応可否は従来どおりアイコンで決める。
+    const yes = "![supported](images/icons/icon-yes.png)";
+    const no = "![not-supported](images/icons/icon-no.png)";
+    const nova = [
+      "## Capabilities and Features",
+      "**Features supported using `bedrock-runtime` endpoint**",
+      "| Supported | Not Supported |",
+      "| --- | --- |",
+      `| + ${yes} Tool use (function calling) — Yes<br />+ ${yes} Asynchronous tool calling — Yes | + ${no} Count tokens — No |`,
+    ].join("\n");
+    const grok = [
+      "## Capabilities and Features",
+      "**Features supported using `bedrock-mantle` endpoint**",
+      "| Supported | Not Supported |",
+      "| --- | --- |",
+      `| + ${yes} Response streaming — Yes<br />+ ${yes} Structured outputs — Yes<br />+ ${yes} Abuse detection — Yes | + ${no} [Guardrails](guardrails.html) — No |`,
+    ].join("\n");
+    const { features } = build({
+      cards: { "nova.html": nova, "grok.html": grok },
+      models: { "amazon.nova-2-5-sonic": {}, "xai.grok-4.6": {} },
+      map: { "nova.html": "amazon.nova-2-5-sonic", "grok.html": "xai.grok-4.6" },
+    });
+    expect(features.byModel["amazon.nova-2-5-sonic"].runtime).toEqual({
+      toolUse: true, asyncToolCalling: true, countTokens: false,
+    });
+    expect(features.byModel["xai.grok-4.6"].mantle).toEqual({
+      streaming: true, structuredOutputs: true, abuseDetection: true, guardrails: false,
+    });
+    expect(features.unknownFeatures).toEqual([]);
+    expect(features.features.guardrails.docs).toBe("guardrails.html");
+  });
+
+  it("平文の限定・未知の機能名は残し、対応可否はアイコンまたは列で決める", () => {
+    const yes = "![supported](images/icons/icon-yes.png)";
+    const no = "![not-supported](images/icons/icon-no.png)";
+    const md = [
+      "## Capabilities and Features",
+      "**Features supported using `bedrock-runtime` endpoint**",
+      "| Supported | Not Supported |",
+      "| --- | --- |",
+      `| + ${no} Count tokens — No<br />+ ${yes} Reasoning Summaries (Responses API) — Yes<br />+ ${yes} Foo bar — Yes | + ${yes} Projects (default project only) — Yes<br />+ Structured outputs — No |`,
+    ].join("\n");
+    const { features } = build({ cards: { [SONNET]: md }, map: { [SONNET]: "anthropic.claude-sonnet-5-5" } });
+    expect(features.byModel["anthropic.claude-sonnet-5-5"].runtime).toEqual({
+      countTokens: false, projectsDefaultOnly: true, structuredOutputs: false,
+      "unknown:reasoning-summaries-responses-api": true, "unknown:foo-bar": true,
+    });
+    expect(features.unknownFeatures).toEqual(["Foo bar", "Reasoning Summaries (Responses API)"]);
+  });
+
   it("prompt caching の表に 5 項目のどれも無ければ null (Implicit だけの表など)", () => {
     const md = [
       "## Capabilities and Features",

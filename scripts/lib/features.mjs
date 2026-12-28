@@ -220,7 +220,10 @@ function parseFeatureTable(table, links) {
           [label, link, plain] = bare.slice(1);
           value = columnValue[index];
         }
-        const name = unescape(label ?? plain).trim();
+        // 2026-12-28 の docs はリンク無しの機能名の末尾にも " — Yes"/" — No" を付ける。
+        // 対応可否は従来のアイコン/列で決め、平文の末尾の表示だけを除く。限定は残し、未知名は推測で寄せない。
+        const rawName = unescape(label ?? plain).trim();
+        const name = label == null ? rawName.replace(/\s+—\s+(?:Yes|No)$/i, "").trim() : rawName;
         if (!name) continue;
         result[name] = value;
         if (link && !(name in links)) links[name] = link;
